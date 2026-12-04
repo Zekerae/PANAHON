@@ -22,6 +22,8 @@ namespace Panahon.UI
         private static readonly Color TextSecondary = new Color(0.627f, 0.596f, 0.533f, 1f);
 
         private static Font cachedFont;
+        private static Sprite cachedCircleSprite;
+        private static Sprite cachedRoundedRectSprite;
 
         private static Font DefaultFont
         {
@@ -33,6 +35,30 @@ namespace Panahon.UI
                                  ?? Resources.GetBuiltinResource<Font>("Arial.ttf");
                 }
                 return cachedFont;
+            }
+        }
+
+        private static Sprite CircleSprite
+        {
+            get
+            {
+                if (cachedCircleSprite == null)
+                {
+                    cachedCircleSprite = Resources.Load<Sprite>("UI_Circle") ?? CreateCircleSprite(48);
+                }
+                return cachedCircleSprite;
+            }
+        }
+
+        private static Sprite RoundedRectSprite
+        {
+            get
+            {
+                if (cachedRoundedRectSprite == null)
+                {
+                    cachedRoundedRectSprite = Resources.Load<Sprite>("UI_RoundedRect");
+                }
+                return cachedRoundedRectSprite;
             }
         }
 
@@ -423,7 +449,11 @@ namespace Panahon.UI
                     rt.sizeDelta = new Vector2(22f, 22f);
                     rt.anchoredPosition = Vector2.zero;
 
-                    AddFrame(node, WebMapLayoutCatalog.GetTileDiscColor(t.TileType), WebMapLayoutCatalog.GetTileBorderColor(t.TileType));
+                    Image discImg = AddImage(node, WebMapLayoutCatalog.GetTileDiscColor(t.TileType));
+                    discImg.sprite = CircleSprite;
+                    Outline discRim = node.AddComponent<Outline>();
+                    discRim.effectColor = WebMapLayoutCatalog.GetTileBorderColor(t.TileType);
+                    discRim.effectDistance = new Vector2(1.4f, 1.4f);
                     AddText(CreateStretchRect("Symbol", node.transform), WebMapLayoutCatalog.GetTileSymbol(t.TileType), 10, Color.white, TextAnchor.MiddleCenter, FontStyle.Bold);
                 }
             }
@@ -528,10 +558,37 @@ namespace Panahon.UI
         private static Image AddFrame(GameObject obj, Color fillColor, Color borderColor)
         {
             Image img = AddImage(obj, fillColor);
+            if (RoundedRectSprite != null)
+            {
+                img.sprite = RoundedRectSprite;
+                img.type = Image.Type.Sliced;
+            }
             Outline outline = obj.AddComponent<Outline>();
             outline.effectColor = borderColor;
             outline.effectDistance = new Vector2(1.2f, 1.2f);
             return img;
+        }
+
+        private static Sprite CreateCircleSprite(int size)
+        {
+            Texture2D tex = new Texture2D(size, size, TextureFormat.RGBA32, false);
+            tex.wrapMode = TextureWrapMode.Clamp;
+            Color[] pixels = new Color[size * size];
+            float half = size * 0.5f;
+            float radius = half - 1.5f;
+            for (int y = 0; y < size; y++)
+            {
+                for (int x = 0; x < size; x++)
+                {
+                    float dx = x + 0.5f - half;
+                    float dy = y + 0.5f - half;
+                    float alpha = Mathf.Clamp01(radius - Mathf.Sqrt(dx * dx + dy * dy) + 0.8f);
+                    pixels[y * size + x] = new Color(1f, 1f, 1f, alpha);
+                }
+            }
+            tex.SetPixels(pixels);
+            tex.Apply();
+            return Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f));
         }
 
         private static Text AddText(GameObject obj, string text, int fontSize, Color color, TextAnchor alignment, FontStyle style = FontStyle.Normal)

@@ -7,15 +7,13 @@ using Panahon.Data;
 
 namespace Panahon.Editor
 {
-    /// <summary>
-    /// Ensures Assets/PANAHON/Resources/PanahonAssetManifest.asset and UI shape sprites stay populated.
-    /// </summary>
     [InitializeOnLoad]
     public static class PanahonWebAssetManifestSync
     {
         private const string ManifestPath = "Assets/PANAHON/Resources/PanahonAssetManifest.asset";
         private const string RoundedRectPngPath = "Assets/PANAHON/Resources/UI_RoundedRect.png";
         private const string RadialGlowPngPath = "Assets/PANAHON/Resources/UI_RadialGlow.png";
+        private const string CirclePngPath = "Assets/PANAHON/Resources/UI_Circle.png";
 
         static PanahonWebAssetManifestSync()
         {
@@ -35,6 +33,7 @@ namespace Panahon.Editor
                 AssetDatabase.CreateAsset(manifest, ManifestPath);
             }
 
+            manifest.LogoSprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/PANAHON/GameAssets/Branding/panahon_chrono_shift_logo.png");
             manifest.FullMapSprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/PANAHON/GameAssets/Map/Full Map.png");
             manifest.FullMapWithTilesSprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/PANAHON/GameAssets/Map/Full Map with Tiles.png");
             manifest.BgMusicClip = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/PANAHON/GameAssets/Audio/BgMusic.mp3");
@@ -47,9 +46,30 @@ namespace Panahon.Editor
                 manifest.RolePortraits.Add(AssetDatabase.LoadAssetAtPath<Sprite>(role.PortraitAssetPath));
             }
 
+            manifest.ArtifactIcons = new List<Sprite>();
+            foreach (var art in CastawayRoleCatalog.AllArtifacts)
+            {
+                manifest.ArtifactIcons.Add(AssetDatabase.LoadAssetAtPath<Sprite>(art.IconAssetPath));
+            }
+
+            manifest.SampleClueCards = LoadNumberedCards("Assets/PANAHON/GameAssets/Cards/UPDATED_CLUE_CARDS", 8);
+            manifest.SampleEventCards = LoadNumberedCards("Assets/PANAHON/GameAssets/Cards/UPDATED EVENT CARDS", 8);
+            manifest.SampleDangerCards = LoadNumberedCards("Assets/PANAHON/GameAssets/Cards/UPDATED DANGER CARDS", 8);
+
             EditorUtility.SetDirty(manifest);
             AssetDatabase.SaveAssets();
             return manifest;
+        }
+
+        private static List<Sprite> LoadNumberedCards(string folder, int maxCount)
+        {
+            var list = new List<Sprite>();
+            for (int i = 1; i <= maxCount; i++)
+            {
+                var s = AssetDatabase.LoadAssetAtPath<Sprite>($"{folder}/{i}.png");
+                if (s != null) list.Add(s);
+            }
+            return list;
         }
 
         private static void EnsureUiShapeSprites()
@@ -57,7 +77,7 @@ namespace Panahon.Editor
             if (!File.Exists(Path.Combine(Directory.GetCurrentDirectory(), RoundedRectPngPath)))
             {
                 int size = 48;
-                int radius = 12;
+                int radius = 8;
                 Texture2D tex = new Texture2D(size, size, TextureFormat.RGBA32, false);
                 Color[] pixels = new Color[size * size];
                 for (int y = 0; y < size; y++)
@@ -114,12 +134,43 @@ namespace Panahon.Editor
                     imp.SaveAndReimport();
                 }
             }
+
+            if (!File.Exists(Path.Combine(Directory.GetCurrentDirectory(), CirclePngPath)))
+            {
+                int size = 64;
+                Texture2D tex = new Texture2D(size, size, TextureFormat.RGBA32, false);
+                Color[] pixels = new Color[size * size];
+                float half = size * 0.5f;
+                float radius = half - 1.5f;
+                for (int y = 0; y < size; y++)
+                {
+                    for (int x = 0; x < size; x++)
+                    {
+                        float dx = x + 0.5f - half;
+                        float dy = y + 0.5f - half;
+                        float alpha = Mathf.Clamp01(radius - Mathf.Sqrt(dx * dx + dy * dy) + 0.8f);
+                        pixels[y * size + x] = new Color(1f, 1f, 1f, alpha);
+                    }
+                }
+                tex.SetPixels(pixels);
+                tex.Apply();
+                File.WriteAllBytes(Path.Combine(Directory.GetCurrentDirectory(), CirclePngPath), tex.EncodeToPNG());
+                Object.DestroyImmediate(tex);
+                AssetDatabase.ImportAsset(CirclePngPath, ImportAssetOptions.ForceUpdate);
+                if (AssetImporter.GetAtPath(CirclePngPath) is TextureImporter imp)
+                {
+                    imp.textureType = TextureImporterType.Sprite;
+                    imp.spriteImportMode = SpriteImportMode.Single;
+                    imp.mipmapEnabled = false;
+                    imp.SaveAndReimport();
+                }
+            }
         }
 
         private static void EnsureManifestExists()
         {
             var manifest = AssetDatabase.LoadAssetAtPath<PanahonAssetManifest>(ManifestPath);
-            if (manifest == null || manifest.FullMapSprite == null || manifest.RolePortraits == null || manifest.RolePortraits.Count < 4)
+            if (manifest == null || manifest.LogoSprite == null || manifest.RolePortraits == null || manifest.RolePortraits.Count < 6 || manifest.ArtifactIcons == null || manifest.ArtifactIcons.Count < 16)
             {
                 EnsureManifestAndReturn();
             }

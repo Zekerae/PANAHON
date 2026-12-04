@@ -17,11 +17,25 @@ namespace Panahon.UI.MainMenu
         [SerializeField] private LobbyRoomUI lobbyRoomUI;
         [SerializeField] private SettingsManager settingsManager;
         [SerializeField] private HowToPlayUI howToPlayUI;
+        [SerializeField] private TitleModalsUI titleModalsUI;
         [SerializeField] private GameObject gameBoardCanvas;
         [SerializeField] private GameObject missionPreviewModal;
         [SerializeField] private Text missionPreviewBodyText;
         [SerializeField] private Button missionPreviewCloseButton;
         [SerializeField] private ToastNotificationUI toastNotification;
+
+        [Header("Duelyst Navigation & Play Drawer")]
+        [SerializeField] private Button playDrawerToggleButton;
+        [SerializeField] private GameObject playDrawerPanel;
+        [SerializeField] private Text playDrawerArrowText;
+        [SerializeField] private Button spectatorObservatoryButton;
+        [SerializeField] private Button collectionButton;
+        [SerializeField] private Button dataBankButton;
+        [SerializeField] private Button questsButton;
+        [SerializeField] private Button profileButton;
+        [SerializeField] private Button friendsButton;
+        [SerializeField] private Button bugReportButton;
+        [SerializeField] private Button mapStudioButton;
 
         [Header("Main Menu Buttons")]
         [SerializeField] private Button playSoloButton;
@@ -42,6 +56,8 @@ namespace Panahon.UI.MainMenu
 
         [Header("Status & Feedback")]
         [SerializeField] private Text notificationBannerText;
+
+        private bool isPlayDrawerOpen = false;
 
         private void Start()
         {
@@ -78,6 +94,17 @@ namespace Panahon.UI.MainMenu
 
         private void BindButtons()
         {
+            if (playDrawerToggleButton != null) playDrawerToggleButton.onClick.AddListener(TogglePlayDrawer);
+            if (spectatorObservatoryButton != null) spectatorObservatoryButton.onClick.AddListener(OnObservatoryClicked);
+
+            if (collectionButton != null) collectionButton.onClick.AddListener(() => { PlayClick(); titleModalsUI?.OpenCollection(); });
+            if (dataBankButton != null) dataBankButton.onClick.AddListener(() => { PlayClick(); titleModalsUI?.OpenDataBank(); });
+            if (questsButton != null) questsButton.onClick.AddListener(() => { PlayClick(); titleModalsUI?.OpenQuests(); });
+            if (profileButton != null) profileButton.onClick.AddListener(() => { PlayClick(); titleModalsUI?.OpenProfile(); });
+            if (friendsButton != null) friendsButton.onClick.AddListener(() => { PlayClick(); titleModalsUI?.OpenFriends(); });
+            if (bugReportButton != null) bugReportButton.onClick.AddListener(() => { PlayClick(); titleModalsUI?.OpenBugReport(); });
+            if (mapStudioButton != null) mapStudioButton.onClick.AddListener(() => { PlayClick(); titleModalsUI?.OpenMapStudioNotice(); });
+
             if (playSoloButton != null) playSoloButton.onClick.AddListener(OnPlaySoloClicked);
             if (customGameButton != null) customGameButton.onClick.AddListener(OnCustomGameClicked);
             if (onlineMultiplayerButton != null) onlineMultiplayerButton.onClick.AddListener(OnOnlineMultiplayerClicked);
@@ -129,18 +156,32 @@ namespace Panahon.UI.MainMenu
             if (howToPlayUI != null) howToPlayUI.gameObject.SetActive(false);
             if (missionPreviewModal != null) missionPreviewModal.SetActive(false);
 
+            SetPlayDrawerOpen(false);
             ShowNotification("");
+        }
+
+        private void TogglePlayDrawer()
+        {
+            PlayClick();
+            SetPlayDrawerOpen(!isPlayDrawerOpen);
+        }
+
+        private void SetPlayDrawerOpen(bool open)
+        {
+            isPlayDrawerOpen = open;
+            if (playDrawerPanel != null) playDrawerPanel.SetActive(open);
+            if (playDrawerArrowText != null) playDrawerArrowText.text = open ? "▼" : "▶";
         }
 
         private void OnPlaySoloClicked()
         {
-            PlayClick();
+            PanahonAudioManager.Instance?.PlayPortalWhoosh();
+            SetPlayDrawerOpen(false);
             if (customLobbyUI != null)
             {
-                if (mainMenuPanel != null) mainMenuPanel.SetActive(false);
                 customLobbyUI.gameObject.SetActive(true);
                 customLobbyUI.ApplySoloVsBotsPreset();
-                ShowToast("Solo vs. Bots", "Configured 1 Human vs. 3 AI Castaways. Customize or Launch!", ToastType.Info);
+                ShowToast("Player vs. AI", "Solo expedition vs 3 automated bots ready.", ToastType.Info);
             }
             else if (NetworkManager.Instance != null)
             {
@@ -154,15 +195,27 @@ namespace Panahon.UI.MainMenu
             }
         }
 
+        private void OnObservatoryClicked()
+        {
+            PanahonAudioManager.Instance?.PlayPortalWhoosh();
+            SetPlayDrawerOpen(false);
+            if (customLobbyUI != null)
+            {
+                customLobbyUI.gameObject.SetActive(true);
+                customLobbyUI.ApplySpectatorPreset();
+                ShowToast("Chrono Observatory", "4-Bot AI Simulation configured.", ToastType.Info);
+            }
+        }
+
         private void OnCustomGameClicked()
         {
-            PlayClick();
+            PanahonAudioManager.Instance?.PlayPortalWhoosh();
+            SetPlayDrawerOpen(false);
             OpenCustomLobby();
         }
 
         private void OpenCustomLobby()
         {
-            if (mainMenuPanel != null) mainMenuPanel.SetActive(false);
             if (lobbyRoomUI != null) lobbyRoomUI.gameObject.SetActive(false);
             if (customLobbyUI != null)
             {
@@ -173,13 +226,13 @@ namespace Panahon.UI.MainMenu
 
         private void OnOnlineMultiplayerClicked()
         {
-            PlayClick();
+            PanahonAudioManager.Instance?.PlayPortalWhoosh();
+            SetPlayDrawerOpen(false);
             OpenOnlineLobby(false);
         }
 
         private void OpenOnlineLobby(bool joinMode)
         {
-            if (mainMenuPanel != null) mainMenuPanel.SetActive(false);
             if (customLobbyUI != null) customLobbyUI.gameObject.SetActive(false);
             if (lobbyRoomUI != null)
             {
@@ -191,12 +244,7 @@ namespace Panahon.UI.MainMenu
         private void OnHostGameClicked()
         {
             PlayClick();
-            if (NetworkManager.Instance != null)
-            {
-                NetworkManager.Instance.HostRoom();
-            }
-
-            if (mainMenuPanel != null) mainMenuPanel.SetActive(false);
+            NetworkManager.Instance?.HostRoom();
             if (lobbyRoomUI != null) lobbyRoomUI.gameObject.SetActive(true);
         }
 
@@ -224,13 +272,8 @@ namespace Panahon.UI.MainMenu
                 return;
             }
 
-            if (NetworkManager.Instance != null)
-            {
-                NetworkManager.Instance.JoinRoom(code);
-            }
-
+            NetworkManager.Instance?.JoinRoom(code);
             if (joinRoomDialogPanel != null) joinRoomDialogPanel.SetActive(false);
-            if (mainMenuPanel != null) mainMenuPanel.SetActive(false);
             if (lobbyRoomUI != null) lobbyRoomUI.gameObject.SetActive(true);
         }
 
@@ -267,10 +310,7 @@ namespace Panahon.UI.MainMenu
 
         private void UpdateAudioToggleLabel(bool muted)
         {
-            if (audioToggleText != null)
-            {
-                audioToggleText.text = muted ? "AUDIO OFF" : "AUDIO ON";
-            }
+            if (audioToggleText != null) audioToggleText.text = muted ? "AUDIO OFF" : "AUDIO ON";
         }
 
         private void OnQuitClicked()
@@ -288,14 +328,12 @@ namespace Panahon.UI.MainMenu
             PanahonAudioManager.Instance?.PlayPortalWhoosh();
             PanahonSessionConfig.SetFromSlots(configuredSlots, false);
 
-            // If a gameplay board canvas is wired in this scene, launch directly.
             if (gameBoardCanvas != null)
             {
                 LaunchGameBoard();
                 return;
             }
 
-            // If SampleScene is in Build Settings, transition straight to it.
             if (Application.CanStreamedLevelBeLoaded("SampleScene"))
             {
                 PanahonSessionConfig.PendingAutoLaunch = true;
@@ -303,7 +341,6 @@ namespace Panahon.UI.MainMenu
                 return;
             }
 
-            // Otherwise, show the Mission Ready / Migration Status modal in the MainMenu scene.
             ShowMissionPreviewModal(configuredSlots, false, "");
         }
 
@@ -320,7 +357,7 @@ namespace Panahon.UI.MainMenu
                         SlotIndex = s.SlotIndex,
                         SlotType = s.PlayerId.StartsWith("AI_") ? LobbySlotType.AI : LobbySlotType.Human,
                         PlayerName = s.PlayerName,
-                        RoleId = (CastawayRoleId)Mathf.Clamp(s.SelectedCharacterIndex, 0, 3),
+                        RoleId = (CastawayRoleId)Mathf.Clamp(s.SelectedCharacterIndex, 0, 5),
                         Difficulty = AIDifficulty.Normal
                     });
                 }
@@ -358,16 +395,14 @@ namespace Panahon.UI.MainMenu
                     ? $"<color=#E8C547><b>Online Mission Ready (Room: {roomCode})</b></color>"
                     : "<color=#E8C547><b>Local / Solo Mission Ready</b></color>");
                 sb.AppendLine();
-                sb.AppendLine("<b>Configured Castaway Roster:</b>");
+                sb.AppendLine("<b>Configured Operative Roster:</b>");
                 foreach (var s in activeList)
                 {
                     if (s.SlotType == LobbySlotType.Closed) continue;
                     var role = CastawayRoleCatalog.GetRole(s.RoleId);
-                    string tag = s.SlotType == LobbySlotType.AI ? $"BOT ({s.Difficulty})" : "HUMAN";
-                    sb.AppendLine($"• Slot {s.SlotIndex + 1} [{tag}]: <b>{s.PlayerName}</b> — <color=#8BE9FD>{role.DisplayName}</color>");
+                    string tag = s.SlotType == LobbySlotType.AI ? $"BOT ({s.Difficulty})" : "OPERATIVE";
+                    sb.AppendLine($"• Slot {s.SlotIndex + 1} [{tag}]: <b>{s.PlayerName}</b> — <color=#38BDF8>{role.DisplayName}</color>");
                 }
-                sb.AppendLine();
-                sb.AppendLine("<color=#A09888><i>Gameplay board & turn engine migration will connect here next!</i></color>");
                 missionPreviewBodyText.text = sb.ToString();
             }
 
@@ -403,25 +438,16 @@ namespace Panahon.UI.MainMenu
 
         public void ShowNotification(string msg)
         {
-            if (notificationBannerText != null)
-            {
-                notificationBannerText.text = msg;
-            }
-            Debug.Log($"[PANAHON Menu] {msg}");
+            if (notificationBannerText != null) notificationBannerText.text = msg;
+            if (!string.IsNullOrEmpty(msg)) Debug.Log($"[PANAHON Menu] {msg}");
         }
 
         public void ShowToast(string title, string message, ToastType type = ToastType.Info)
         {
-            if (toastNotification != null)
-            {
-                toastNotification.Show(title, message, type);
-            }
+            if (toastNotification != null) toastNotification.Show(title, message, type);
             ShowNotification($"{title}: {message}");
         }
 
-        private static void PlayClick()
-        {
-            PanahonAudioManager.Instance?.PlayButtonClick();
-        }
+        private static void PlayClick() => PanahonAudioManager.Instance?.PlayButtonClick();
     }
 }

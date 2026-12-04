@@ -22,6 +22,7 @@ namespace Panahon.UI.MainMenu
         [SerializeField] private Button connectRoomButton;
         [SerializeField] private Text connectRoomButtonText;
         [SerializeField] private Button backToMenuButton;
+        [SerializeField] private Button closeXButton;
         [SerializeField] private Button switchToLocalButton;
 
         [Header("Room Info")]
@@ -35,11 +36,13 @@ namespace Panahon.UI.MainMenu
         [SerializeField] private List<Text> slotCharacterTexts = new List<Text>();
         [SerializeField] private List<Image> slotReadyBanners = new List<Image>();
 
-        [Header("Character Selection Grid (Historian / Explorer / Guardian / Strategist)")]
+        [Header("Character Selection Grid (6 Operative Archetypes)")]
         [SerializeField] private Button selectMateoButton;
         [SerializeField] private Button selectTalaButton;
         [SerializeField] private Button selectAndresButton;
         [SerializeField] private Button selectMayaButton;
+        [SerializeField] private Button selectRogueButton;
+        [SerializeField] private Button selectChronomancerButton;
         [SerializeField] private List<Image> roleCardHighlights = new List<Image>();
 
         [Header("Crew Comms (Lobby Chat)")]
@@ -99,12 +102,15 @@ namespace Panahon.UI.MainMenu
             if (joinAnomalyTabButton != null) joinAnomalyTabButton.onClick.AddListener(() => { PlayClick(); ShowPreRoomSetup(true); });
             if (connectRoomButton != null) connectRoomButton.onClick.AddListener(OnConnectRoomClicked);
             if (backToMenuButton != null) backToMenuButton.onClick.AddListener(() => { PlayClick(); OnBackRequested?.Invoke(); });
+            if (closeXButton != null) closeXButton.onClick.AddListener(() => { PlayClick(); OnBackRequested?.Invoke(); });
             if (switchToLocalButton != null) switchToLocalButton.onClick.AddListener(() => { PlayClick(); OnSwitchToLocalRequested?.Invoke(); });
 
             if (selectMateoButton != null) selectMateoButton.onClick.AddListener(() => OnCharacterClicked(0));
             if (selectTalaButton != null) selectTalaButton.onClick.AddListener(() => OnCharacterClicked(1));
             if (selectAndresButton != null) selectAndresButton.onClick.AddListener(() => OnCharacterClicked(2));
             if (selectMayaButton != null) selectMayaButton.onClick.AddListener(() => OnCharacterClicked(3));
+            if (selectRogueButton != null) selectRogueButton.onClick.AddListener(() => OnCharacterClicked(4));
+            if (selectChronomancerButton != null) selectChronomancerButton.onClick.AddListener(() => OnCharacterClicked(5));
 
             if (readyButton != null) readyButton.onClick.AddListener(OnReadyClicked);
             if (startGameButton != null) startGameButton.onClick.AddListener(OnStartGameClicked);
@@ -157,7 +163,20 @@ namespace Panahon.UI.MainMenu
                 connectRoomButtonText.text = isJoinSubMode ? "JOIN ROOM" : "CREATE ROOM";
             }
 
+            SetSubTabVisual(hostMissionTabButton, !isJoinSubMode);
+            SetSubTabVisual(joinAnomalyTabButton, isJoinSubMode);
             UpdateRoleHighlight();
+        }
+
+        private static void SetSubTabVisual(Button tabBtn, bool active)
+        {
+            if (tabBtn == null) return;
+            var img = tabBtn.GetComponent<Image>();
+            var outline = tabBtn.GetComponent<Outline>();
+            var txt = tabBtn.GetComponentInChildren<Text>();
+            if (img != null) img.color = active ? new Color(0.91f, 0.77f, 0.28f, 0.18f) : new Color(1f, 1f, 1f, 0.05f);
+            if (outline != null) outline.effectColor = active ? new Color(0.91f, 0.77f, 0.28f, 0.9f) : new Color(1f, 1f, 1f, 0.14f);
+            if (txt != null) txt.color = active ? new Color(0.91f, 0.77f, 0.28f, 1f) : new Color(0.627f, 0.596f, 0.533f, 1f);
         }
 
         private void ShowWaitingRoom()
@@ -268,7 +287,7 @@ namespace Panahon.UI.MainMenu
         private void OnCharacterClicked(int characterIndex)
         {
             PlayClick();
-            selectedRoleIndex = Mathf.Clamp(characterIndex, 0, 3);
+            selectedRoleIndex = Mathf.Clamp(characterIndex, 0, CastawayRoleCatalog.AllRoles.Count - 1);
             UpdateRoleHighlight();
 
             if (NetworkManager.Instance != null && NetworkManager.Instance.CurrentState == NetworkState.InRoom)

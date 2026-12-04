@@ -1,0 +1,2544 @@
+fileFormatVersion: 2
+guid: 6dc8920327a01f841935a8ce3de65ec4
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 8717743854062458724
+    second: panahon_chrono_shift_logo_0
+  - first:
+      213: 1631023691945283162
+    second: panahon_chrono_shift_logo_1
+  - first:
+      213: 2299968818909668575
+    second: panahon_chrono_shift_logo_2
+  - first:
+      213: -3457666959025918241
+    second: panahon_chrono_shift_logo_3
+  - first:
+      213: 2570298593427194354
+    second: panahon_chrono_shift_logo_4
+  - first:
+      213: 2718713315244380214
+    second: panahon_chrono_shift_logo_5
+  - first:
+      213: 8706852777796195523
+    second: panahon_chrono_shift_logo_6
+  - first:
+      213: 5192877179197913386
+    second: panahon_chrono_shift_logo_7
+  - first:
+      213: -3178367332212363263
+    second: panahon_chrono_shift_logo_8
+  - first:
+      213: -2563073394082378281
+    second: panahon_chrono_shift_logo_9
+  - first:
+      213: 4330672559286359784
+    second: panahon_chrono_shift_logo_10
+  - first:
+      213: -1451452065099922592
+    second: panahon_chrono_shift_logo_11
+  - first:
+      213: 6694622451604303791
+    second: panahon_chrono_shift_logo_12
+  - first:
+      213: 2192026303626862452
+    second: panahon_chrono_shift_logo_13
+  - first:
+      213: 1040090879268944983
+    second: panahon_chrono_shift_logo_14
+  - first:
+      213: 7931703265374566923
+    second: panahon_chrono_shift_logo_15
+  - first:
+      213: -106566916773013106
+    second: panahon_chrono_shift_logo_16
+  - first:
+      213: 3211731293481640419
+    second: panahon_chrono_shift_logo_17
+  - first:
+      213: -1481836773628620624
+    second: panahon_chrono_shift_logo_18
+  - first:
+      213: -3356461678500891902
+    second: panahon_chrono_shift_logo_19
+  - first:
+      213: -9000120629230053759
+    second: panahon_chrono_shift_logo_20
+  - first:
+      213: -5262834672774459605
+    second: panahon_chrono_shift_logo_21
+  - first:
+      213: -8564268773957163088
+    second: panahon_chrono_shift_logo_22
+  - first:
+      213: 8703680940937726037
+    second: panahon_chrono_shift_logo_23
+  - first:
+      213: -3337856679778284854
+    second: panahon_chrono_shift_logo_24
+  - first:
+      213: -8548241032698896831
+    second: panahon_chrono_shift_logo_25
+  - first:
+      213: -1831165068212719567
+    second: panahon_chrono_shift_logo_26
+  - first:
+      213: -8553640750886508977
+    second: panahon_chrono_shift_logo_27
+  - first:
+      213: -7902667917025353461
+    second: panahon_chrono_shift_logo_28
+  - first:
+      213: 8769066373929509279
+    second: panahon_chrono_shift_logo_29
+  - first:
+      213: 2203493189382881391
+    second: panahon_chrono_shift_logo_30
+  - first:
+      213: 4124676751139337590
+    second: panahon_chrono_shift_logo_31
+  - first:
+      213: -5553594021623398793
+    second: panahon_chrono_shift_logo_32
+  - first:
+      213: -7030706867272254541
+    second: panahon_chrono_shift_logo_33
+  - first:
+      213: -7210464947503625976
+    second: panahon_chrono_shift_logo_34
+  - first:
+      213: -3414155740752015122
+    second: panahon_chrono_shift_logo_35
+  - first:
+      213: 5416510818818798586
+    second: panahon_chrono_shift_logo_36
+  - first:
+      213: -1879918049996005099
+    second: panahon_chrono_shift_logo_37
+  - first:
+      213: 3901251485910702772
+    second: panahon_chrono_shift_logo_38
+  - first:
+      213: -4496240553291552206
+    second: panahon_chrono_shift_logo_39
+  - first:
+      213: 8549938686956172168
+    second: panahon_chrono_shift_logo_40
+  - first:
+      213: 8572290753206865345
+    second: panahon_chrono_shift_logo_41
+  - first:
+      213: -3729180523742256312
+    second: panahon_chrono_shift_logo_42
+  - first:
+      213: -1418351027037507127
+    second: panahon_chrono_shift_logo_43
+  - first:
+      213: -7654155415437394922
+    second: panahon_chrono_shift_logo_44
+  - first:
+      213: -324485232075898842
+    second: panahon_chrono_shift_logo_45
+  - first:
+      213: -3225614724462473275
+    second: panahon_chrono_shift_logo_46
+  - first:
+      213: 4561439448124924668
+    second: panahon_chrono_shift_logo_47
+  - first:
+      213: -3215981632684372542
+    second: panahon_chrono_shift_logo_48
+  - first:
+      213: 1167150445134953737
+    second: panahon_chrono_shift_logo_49
+  - first:
+      213: -6275212657832935306
+    second: panahon_chrono_shift_logo_50
+  - first:
+      213: 34493152729843605
+    second: panahon_chrono_shift_logo_51
+  - first:
+      213: -3073415150901494566
+    second: panahon_chrono_shift_logo_52
+  - first:
+      213: 4457863151927610509
+    second: panahon_chrono_shift_logo_53
+  - first:
+      213: -8765333454935200771
+    second: panahon_chrono_shift_logo_54
+  - first:
+      213: 6105322354469491207
+    second: panahon_chrono_shift_logo_55
+  - first:
+      213: 5764536486973722168
+    second: panahon_chrono_shift_logo_56
+  - first:
+      213: -3741295447167568912
+    second: panahon_chrono_shift_logo_57
+  - first:
+      213: -5782625547470839437
+    second: panahon_chrono_shift_logo_58
+  - first:
+      213: 6620116229637568127
+    second: panahon_chrono_shift_logo_59
+  - first:
+      213: 4779746573238435653
+    second: panahon_chrono_shift_logo_60
+  - first:
+      213: -4151331108734877498
+    second: panahon_chrono_shift_logo_61
+  - first:
+      213: 3799109935371223981
+    second: panahon_chrono_shift_logo_62
+  - first:
+      213: -7683050412978087971
+    second: panahon_chrono_shift_logo_63
+  - first:
+      213: 3147569227618193667
+    second: panahon_chrono_shift_logo_64
+  - first:
+      213: -1270154640748844367
+    second: panahon_chrono_shift_logo_65
+  - first:
+      213: 8758945567870445552
+    second: panahon_chrono_shift_logo_66
+  - first:
+      213: -8357558357880240510
+    second: panahon_chrono_shift_logo_67
+  - first:
+      213: -5953814924850283003
+    second: panahon_chrono_shift_logo_68
+  - first:
+      213: 6105744925615675556
+    second: panahon_chrono_shift_logo_69
+  - first:
+      213: 9047275237562123065
+    second: panahon_chrono_shift_logo_70
+  - first:
+      213: -2212350159452647349
+    second: panahon_chrono_shift_logo_71
+  - first:
+      213: 132465235488806996
+    second: panahon_chrono_shift_logo_72
+  - first:
+      213: 331655024218111858
+    second: panahon_chrono_shift_logo_73
+  - first:
+      213: -7473276023428928702
+    second: panahon_chrono_shift_logo_74
+  - first:
+      213: -6273253849571630444
+    second: panahon_chrono_shift_logo_75
+  - first:
+      213: 4729738815111233082
+    second: panahon_chrono_shift_logo_76
+  - first:
+      213: -8868993736520416777
+    second: panahon_chrono_shift_logo_77
+  - first:
+      213: 2058915552673344251
+    second: panahon_chrono_shift_logo_78
+  - first:
+      213: 4236712572356380103
+    second: panahon_chrono_shift_logo_79
+  - first:
+      213: 9152759337406427807
+    second: panahon_chrono_shift_logo_80
+  - first:
+      213: -4114699455552715359
+    second: panahon_chrono_shift_logo_81
+  - first:
+      213: 5567978120403595280
+    second: panahon_chrono_shift_logo_82
+  - first:
+      213: 7917607771844268550
+    second: panahon_chrono_shift_logo_83
+  - first:
+      213: 8898572092155814500
+    second: panahon_chrono_shift_logo_84
+  - first:
+      213: 2423370077116841093
+    second: panahon_chrono_shift_logo_85
+  - first:
+      213: -8197767582284072849
+    second: panahon_chrono_shift_logo_86
+  - first:
+      213: -6588138977796994911
+    second: panahon_chrono_shift_logo_87
+  - first:
+      213: 3654191866227170710
+    second: panahon_chrono_shift_logo_88
+  - first:
+      213: 1331111492147122751
+    second: panahon_chrono_shift_logo_89
+  - first:
+      213: 2216518841264067265
+    second: panahon_chrono_shift_logo_90
+  - first:
+      213: -3026952587418106616
+    second: panahon_chrono_shift_logo_91
+  - first:
+      213: 576328290524476133
+    second: panahon_chrono_shift_logo_92
+  - first:
+      213: -7300644350563676688
+    second: panahon_chrono_shift_logo_93
+  - first:
+      213: -24452335459884642
+    second: panahon_chrono_shift_logo_94
+  - first:
+      213: -7594190795839586101
+    second: panahon_chrono_shift_logo_95
+  - first:
+      213: -1082188531429400245
+    second: panahon_chrono_shift_logo_96
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 1
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: panahon_chrono_shift_logo_0
+      rect:
+        serializedVersion: 2
+        x: 7
+        y: 552
+        width: 26
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 467dc30c8d5abf870800000000000000
+      internalID: 8717743854062458724
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: panahon_chrono_shift_logo_1
+      rect:
+        serializedVersion: 2
+        x: 19
+        y: 562
+        width: 2102
+        height: 789
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a5e05a2086f82a610800000000000000
+      internalID: 1631023691945283162
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: panahon_chrono_shift_logo_2
+      rect:
+        serializedVersion: 2
+        x: 42
+        y: 534
+        width: 335
+        height: 31
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fd4e59d74712bef10800000000000000
+      internalID: 2299968818909668575
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: panahon_chrono_shift_logo_3
+      rect:
+        serializedVersion: 2
+        x: 168
+        y: 560
+        width: 59
+        height: 115
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fdea7a36836e300d0800000000000000
+      internalID: -3457666959025918241
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: panahon_chrono_shift_logo_4
+      rect:
+        serializedVersion: 2
+        x: 220
+        y: 560
+        width: 37
+        height: 118
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2f10ae3e3f88ba320800000000000000
+      internalID: 2570298593427194354
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: panahon_chrono_shift_logo_5
+      rect:
+        serializedVersion: 2
+        x: 266
+        y: 561
+        width: 20
+        height: 28
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 63014491b5fcab520800000000000000
+      internalID: 2718713315244380214
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: panahon_chrono_shift_logo_6
+      rect:
+        serializedVersion: 2
+        x: 295
+        y: 561
+        width: 21
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3c45a247874f4d870800000000000000
+      internalID: 8706852777796195523
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: panahon_chrono_shift_logo_7
+      rect:
+        serializedVersion: 2
+        x: 324
+        y: 561
+        width: 19
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a29f25c084ec01840800000000000000
+      internalID: 5192877179197913386
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: panahon_chrono_shift_logo_8
+      rect:
+        serializedVersion: 2
+        x: 351
+        y: 561
+        width: 25
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 100b6c540cb24e3d0800000000000000
+      internalID: -3178367332212363263
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: panahon_chrono_shift_logo_9
+      rect:
+        serializedVersion: 2
+        x: 415
+        y: 470
+        width: 94
+        height: 95
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7dd077ce3522e6cd0800000000000000
+      internalID: -2563073394082378281
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: panahon_chrono_shift_logo_10
+      rect:
+        serializedVersion: 2
+        x: 529
+        y: 470
+        width: 95
+        height: 95
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8e69bce6fb3a91c30800000000000000
+      internalID: 4330672559286359784
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: panahon_chrono_shift_logo_11
+      rect:
+        serializedVersion: 2
+        x: 645
+        y: 470
+        width: 94
+        height: 95
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 063463379086bdbe0800000000000000
+      internalID: -1451452065099922592
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: panahon_chrono_shift_logo_12
+      rect:
+        serializedVersion: 2
+        x: 759
+        y: 470
+        width: 94
+        height: 95
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fafaa3d66a318ec50800000000000000
+      internalID: 6694622451604303791
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: panahon_chrono_shift_logo_13
+      rect:
+        serializedVersion: 2
+        x: 879
+        y: 470
+        width: 95
+        height: 95
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 47fddfd2f44ab6e10800000000000000
+      internalID: 2192026303626862452
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: panahon_chrono_shift_logo_14
+      rect:
+        serializedVersion: 2
+        x: 994
+        y: 470
+        width: 95
+        height: 95
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 75cf2f0e4252f6e00800000000000000
+      internalID: 1040090879268944983
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: panahon_chrono_shift_logo_15
+      rect:
+        serializedVersion: 2
+        x: 1194
+        y: 471
+        width: 95
+        height: 94
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b0af47c8812131e60800000000000000
+      internalID: 7931703265374566923
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: panahon_chrono_shift_logo_16
+      rect:
+        serializedVersion: 2
+        x: 1309
+        y: 470
+        width: 95
+        height: 95
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e899fec24f5658ef0800000000000000
+      internalID: -106566916773013106
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: panahon_chrono_shift_logo_17
+      rect:
+        serializedVersion: 2
+        x: 1424
+        y: 470
+        width: 71
+        height: 95
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3e1aafd489c529c20800000000000000
+      internalID: 3211731293481640419
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: panahon_chrono_shift_logo_18
+      rect:
+        serializedVersion: 2
+        x: 1515
+        y: 470
+        width: 95
+        height: 95
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0b051c43e457f6be0800000000000000
+      internalID: -1481836773628620624
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: panahon_chrono_shift_logo_19
+      rect:
+        serializedVersion: 2
+        x: 1632
+        y: 470
+        width: 87
+        height: 95
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2033ebef2e37b61d0800000000000000
+      internalID: -3356461678500891902
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: panahon_chrono_shift_logo_20
+      rect:
+        serializedVersion: 2
+        x: 1751
+        y: 534
+        width: 335
+        height: 31
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 186d31fe8f5291380800000000000000
+      internalID: -9000120629230053759
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: panahon_chrono_shift_logo_21
+      rect:
+        serializedVersion: 2
+        x: 2094
+        y: 552
+        width: 27
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b2f4ba1bfb7a6f6b0800000000000000
+      internalID: -5262834672774459605
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: panahon_chrono_shift_logo_22
+      rect:
+        serializedVersion: 2
+        x: 65
+        y: 505
+        width: 15
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0b7205fecea952980800000000000000
+      internalID: -8564268773957163088
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: panahon_chrono_shift_logo_23
+      rect:
+        serializedVersion: 2
+        x: 88
+        y: 505
+        width: 14
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5584ee2a3bfa9c870800000000000000
+      internalID: 8703680940937726037
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: panahon_chrono_shift_logo_24
+      rect:
+        serializedVersion: 2
+        x: 122
+        y: 505
+        width: 255
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: aca86a2d80d8da1d0800000000000000
+      internalID: -3337856679778284854
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: panahon_chrono_shift_logo_25
+      rect:
+        serializedVersion: 2
+        x: 1751
+        y: 505
+        width: 255
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 14e509f321c8e5980800000000000000
+      internalID: -8548241032698896831
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: panahon_chrono_shift_logo_26
+      rect:
+        serializedVersion: 2
+        x: 2025
+        y: 505
+        width: 15
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 130b31882156696e0800000000000000
+      internalID: -1831165068212719567
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: panahon_chrono_shift_logo_27
+      rect:
+        serializedVersion: 2
+        x: 2049
+        y: 505
+        width: 14
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f46aa136e0d5b4980800000000000000
+      internalID: -8553640750886508977
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: panahon_chrono_shift_logo_28
+      rect:
+        serializedVersion: 2
+        x: 111
+        y: 436
+        width: 31
+        height: 49
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b01e3db4665145290800000000000000
+      internalID: -7902667917025353461
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: panahon_chrono_shift_logo_29
+      rect:
+        serializedVersion: 2
+        x: 139
+        y: 436
+        width: 32
+        height: 49
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f9124e5186bf1b970800000000000000
+      internalID: 8769066373929509279
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: panahon_chrono_shift_logo_30
+      rect:
+        serializedVersion: 2
+        x: 167
+        y: 471
+        width: 210
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f60c8229161649e10800000000000000
+      internalID: 2203493189382881391
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: panahon_chrono_shift_logo_31
+      rect:
+        serializedVersion: 2
+        x: 1751
+        y: 471
+        width: 209
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 675f8f4d6abcd3930800000000000000
+      internalID: 4124676751139337590
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: panahon_chrono_shift_logo_32
+      rect:
+        serializedVersion: 2
+        x: 1945
+        y: 436
+        width: 105
+        height: 49
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 77e776a59abade2b0800000000000000
+      internalID: -5553594021623398793
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: panahon_chrono_shift_logo_33
+      rect:
+        serializedVersion: 2
+        x: 185
+        y: 436
+        width: 23
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3bb7650ca59ed6e90800000000000000
+      internalID: -7030706867272254541
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: panahon_chrono_shift_logo_34
+      rect:
+        serializedVersion: 2
+        x: 220
+        y: 437
+        width: 31
+        height: 26
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 80904aa35584feb90800000000000000
+      internalID: -7210464947503625976
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: panahon_chrono_shift_logo_35
+      rect:
+        serializedVersion: 2
+        x: 248
+        y: 437
+        width: 44
+        height: 26
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ee09d98517b7e90d0800000000000000
+      internalID: -3414155740752015122
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: panahon_chrono_shift_logo_36
+      rect:
+        serializedVersion: 2
+        x: 299
+        y: 437
+        width: 26
+        height: 26
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: af331cd44ef4b2b40800000000000000
+      internalID: 5416510818818798586
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: panahon_chrono_shift_logo_37
+      rect:
+        serializedVersion: 2
+        x: 341
+        y: 437
+        width: 24
+        height: 26
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 511a4276e7039e5e0800000000000000
+      internalID: -1879918049996005099
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: panahon_chrono_shift_logo_38
+      rect:
+        serializedVersion: 2
+        x: 369
+        y: 437
+        width: 26
+        height: 25
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4ba1c258e87042630800000000000000
+      internalID: 3901251485910702772
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: panahon_chrono_shift_logo_39
+      rect:
+        serializedVersion: 2
+        x: 1792
+        y: 436
+        width: 24
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 23ae954f9052a91c0800000000000000
+      internalID: -4496240553291552206
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: panahon_chrono_shift_logo_40
+      rect:
+        serializedVersion: 2
+        x: 1832
+        y: 436
+        width: 30
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 883746fafeb77a670800000000000000
+      internalID: 8549938686956172168
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: panahon_chrono_shift_logo_41
+      rect:
+        serializedVersion: 2
+        x: 1884
+        y: 436
+        width: 33
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1cdc248a505e6f670800000000000000
+      internalID: 8572290753206865345
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: panahon_chrono_shift_logo_42
+      rect:
+        serializedVersion: 2
+        x: 135
+        y: 384
+        width: 33
+        height: 39
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 843a90b521a4f3cc0800000000000000
+      internalID: -3729180523742256312
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: panahon_chrono_shift_logo_43
+      rect:
+        serializedVersion: 2
+        x: 172
+        y: 384
+        width: 32
+        height: 39
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9c17e927141015ce0800000000000000
+      internalID: -1418351027037507127
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: panahon_chrono_shift_logo_44
+      rect:
+        serializedVersion: 2
+        x: 209
+        y: 384
+        width: 33
+        height: 39
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 61cb83ff33af6c590800000000000000
+      internalID: -7654155415437394922
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: panahon_chrono_shift_logo_45
+      rect:
+        serializedVersion: 2
+        x: 247
+        y: 384
+        width: 32
+        height: 39
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 620814f86623f7bf0800000000000000
+      internalID: -324485232075898842
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: panahon_chrono_shift_logo_46
+      rect:
+        serializedVersion: 2
+        x: 283
+        y: 384
+        width: 31
+        height: 38
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5cf05268f705c33d0800000000000000
+      internalID: -3225614724462473275
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: panahon_chrono_shift_logo_47
+      rect:
+        serializedVersion: 2
+        x: 321
+        y: 384
+        width: 28
+        height: 39
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cf2a0f1b20d7d4f30800000000000000
+      internalID: 4561439448124924668
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: panahon_chrono_shift_logo_48
+      rect:
+        serializedVersion: 2
+        x: 371
+        y: 384
+        width: 31
+        height: 38
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2cdcaab7eb98e53d0800000000000000
+      internalID: -3215981632684372542
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: panahon_chrono_shift_logo_49
+      rect:
+        serializedVersion: 2
+        x: 408
+        y: 384
+        width: 32
+        height: 39
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 90d35b1652d823010800000000000000
+      internalID: 1167150445134953737
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: panahon_chrono_shift_logo_50
+      rect:
+        serializedVersion: 2
+        x: 445
+        y: 384
+        width: 31
+        height: 39
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 67045dfc557f9e8a0800000000000000
+      internalID: -6275212657832935306
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: panahon_chrono_shift_logo_51
+      rect:
+        serializedVersion: 2
+        x: 482
+        y: 384
+        width: 34
+        height: 39
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 59745a3f65b8a7000800000000000000
+      internalID: 34493152729843605
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: panahon_chrono_shift_logo_52
+      rect:
+        serializedVersion: 2
+        x: 522
+        y: 384
+        width: 32
+        height: 38
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: adc763334390955d0800000000000000
+      internalID: -3073415150901494566
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: panahon_chrono_shift_logo_53
+      rect:
+        serializedVersion: 2
+        x: 560
+        y: 384
+        width: 29
+        height: 39
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d8cc2fbfae28ddd30800000000000000
+      internalID: 4457863151927610509
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: panahon_chrono_shift_logo_54
+      rect:
+        serializedVersion: 2
+        x: 588
+        y: 384
+        width: 31
+        height: 39
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dfb6db8d9a74b5680800000000000000
+      internalID: -8765333454935200771
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: panahon_chrono_shift_logo_55
+      rect:
+        serializedVersion: 2
+        x: 641
+        y: 384
+        width: 33
+        height: 39
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 702d76185567ab450800000000000000
+      internalID: 6105322354469491207
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: panahon_chrono_shift_logo_56
+      rect:
+        serializedVersion: 2
+        x: 680
+        y: 384
+        width: 31
+        height: 38
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 83ec8d0a46fbfff40800000000000000
+      internalID: 5764536486973722168
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: panahon_chrono_shift_logo_57
+      rect:
+        serializedVersion: 2
+        x: 717
+        y: 384
+        width: 33
+        height: 39
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0f37acfec9f341cc0800000000000000
+      internalID: -3741295447167568912
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: panahon_chrono_shift_logo_58
+      rect:
+        serializedVersion: 2
+        x: 753
+        y: 384
+        width: 22
+        height: 39
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 371e6e5c3bcffbfa0800000000000000
+      internalID: -5782625547470839437
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: panahon_chrono_shift_logo_59
+      rect:
+        serializedVersion: 2
+        x: 780
+        y: 384
+        width: 32
+        height: 39
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f76785fc2a06fdb50800000000000000
+      internalID: 6620116229637568127
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: panahon_chrono_shift_logo_60
+      rect:
+        serializedVersion: 2
+        x: 817
+        y: 384
+        width: 32
+        height: 38
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 54f74462f22155240800000000000000
+      internalID: 4779746573238435653
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: panahon_chrono_shift_logo_61
+      rect:
+        serializedVersion: 2
+        x: 853
+        y: 384
+        width: 32
+        height: 39
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6c044dee9528366c0800000000000000
+      internalID: -4151331108734877498
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: panahon_chrono_shift_logo_62
+      rect:
+        serializedVersion: 2
+        x: 890
+        y: 384
+        width: 22
+        height: 39
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: da385709b5629b430800000000000000
+      internalID: 3799109935371223981
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: panahon_chrono_shift_logo_63
+      rect:
+        serializedVersion: 2
+        x: 916
+        y: 384
+        width: 32
+        height: 39
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dd7d50f1b52506590800000000000000
+      internalID: -7683050412978087971
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: panahon_chrono_shift_logo_64
+      rect:
+        serializedVersion: 2
+        x: 953
+        y: 384
+        width: 33
+        height: 39
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 301122639896eab20800000000000000
+      internalID: 3147569227618193667
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: panahon_chrono_shift_logo_65
+      rect:
+        serializedVersion: 2
+        x: 1009
+        y: 384
+        width: 31
+        height: 38
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1bae95475118f5ee0800000000000000
+      internalID: -1270154640748844367
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: panahon_chrono_shift_logo_66
+      rect:
+        serializedVersion: 2
+        x: 1045
+        y: 384
+        width: 33
+        height: 39
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0f766eb46960e8970800000000000000
+      internalID: 8758945567870445552
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: panahon_chrono_shift_logo_67
+      rect:
+        serializedVersion: 2
+        x: 1084
+        y: 384
+        width: 31
+        height: 39
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 28683f824fcf30c80800000000000000
+      internalID: -8357558357880240510
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: panahon_chrono_shift_logo_68
+      rect:
+        serializedVersion: 2
+        x: 1138
+        y: 384
+        width: 32
+        height: 39
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 50e31e9dedccf5da0800000000000000
+      internalID: -5953814924850283003
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: panahon_chrono_shift_logo_69
+      rect:
+        serializedVersion: 2
+        x: 1175
+        y: 384
+        width: 22
+        height: 39
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4a8577409a6fbb450800000000000000
+      internalID: 6105744925615675556
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: panahon_chrono_shift_logo_70
+      rect:
+        serializedVersion: 2
+        x: 1202
+        y: 384
+        width: 33
+        height: 39
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9330410e4e06e8d70800000000000000
+      internalID: 9047275237562123065
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: panahon_chrono_shift_logo_71
+      rect:
+        serializedVersion: 2
+        x: 1237
+        y: 384
+        width: 34
+        height: 39
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b40db0360472c41e0800000000000000
+      internalID: -2212350159452647349
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: panahon_chrono_shift_logo_72
+      rect:
+        serializedVersion: 2
+        x: 1275
+        y: 384
+        width: 32
+        height: 39
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 458166a0e6c96d100800000000000000
+      internalID: 132465235488806996
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: panahon_chrono_shift_logo_73
+      rect:
+        serializedVersion: 2
+        x: 1312
+        y: 384
+        width: 32
+        height: 39
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 27f7e72cc764a9400800000000000000
+      internalID: 331655024218111858
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: panahon_chrono_shift_logo_74
+      rect:
+        serializedVersion: 2
+        x: 1349
+        y: 384
+        width: 22
+        height: 39
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 24b23134d07994890800000000000000
+      internalID: -7473276023428928702
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: panahon_chrono_shift_logo_75
+      rect:
+        serializedVersion: 2
+        x: 1376
+        y: 384
+        width: 32
+        height: 39
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4926e666cdce0f8a0800000000000000
+      internalID: -6273253849571630444
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: panahon_chrono_shift_logo_76
+      rect:
+        serializedVersion: 2
+        x: 1414
+        y: 384
+        width: 31
+        height: 38
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a3ef413a46863a140800000000000000
+      internalID: 4729738815111233082
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: panahon_chrono_shift_logo_77
+      rect:
+        serializedVersion: 2
+        x: 1451
+        y: 384
+        width: 28
+        height: 39
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7f14983cf210be480800000000000000
+      internalID: -8868993736520416777
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: panahon_chrono_shift_logo_78
+      rect:
+        serializedVersion: 2
+        x: 1502
+        y: 384
+        width: 31
+        height: 38
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bfa2f9b59ccb29c10800000000000000
+      internalID: 2058915552673344251
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: panahon_chrono_shift_logo_79
+      rect:
+        serializedVersion: 2
+        x: 1538
+        y: 384
+        width: 32
+        height: 39
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7c5cbb233a3dbca30800000000000000
+      internalID: 4236712572356380103
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: panahon_chrono_shift_logo_80
+      rect:
+        serializedVersion: 2
+        x: 1575
+        y: 384
+        width: 22
+        height: 39
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f92ffbcbf12250f70800000000000000
+      internalID: 9152759337406427807
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: panahon_chrono_shift_logo_81
+      rect:
+        serializedVersion: 2
+        x: 1602
+        y: 384
+        width: 32
+        height: 38
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1a5894255a6a5e6c0800000000000000
+      internalID: -4114699455552715359
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: panahon_chrono_shift_logo_82
+      rect:
+        serializedVersion: 2
+        x: 1640
+        y: 384
+        width: 22
+        height: 39
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 010bdcf999e654d40800000000000000
+      internalID: 5567978120403595280
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: panahon_chrono_shift_logo_83
+      rect:
+        serializedVersion: 2
+        x: 1668
+        y: 384
+        width: 33
+        height: 39
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 60256a7b15ef0ed60800000000000000
+      internalID: 7917607771844268550
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: panahon_chrono_shift_logo_84
+      rect:
+        serializedVersion: 2
+        x: 1725
+        y: 384
+        width: 32
+        height: 39
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 462e621db241e7b70800000000000000
+      internalID: 8898572092155814500
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: panahon_chrono_shift_logo_85
+      rect:
+        serializedVersion: 2
+        x: 1762
+        y: 384
+        width: 32
+        height: 39
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 58c3cddde3a81a120800000000000000
+      internalID: 2423370077116841093
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: panahon_chrono_shift_logo_86
+      rect:
+        serializedVersion: 2
+        x: 1798
+        y: 384
+        width: 32
+        height: 39
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f68beba41ddab3e80800000000000000
+      internalID: -8197767582284072849
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: panahon_chrono_shift_logo_87
+      rect:
+        serializedVersion: 2
+        x: 1836
+        y: 384
+        width: 23
+        height: 39
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1a84181518a3294a0800000000000000
+      internalID: -6588138977796994911
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: panahon_chrono_shift_logo_88
+      rect:
+        serializedVersion: 2
+        x: 1858
+        y: 384
+        width: 16
+        height: 39
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 69d979f342c46b230800000000000000
+      internalID: 3654191866227170710
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: panahon_chrono_shift_logo_89
+      rect:
+        serializedVersion: 2
+        x: 1880
+        y: 384
+        width: 32
+        height: 39
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f329edd79de097210800000000000000
+      internalID: 1331111492147122751
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: panahon_chrono_shift_logo_90
+      rect:
+        serializedVersion: 2
+        x: 1917
+        y: 384
+        width: 32
+        height: 39
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1c2518b7428a2ce10800000000000000
+      internalID: 2216518841264067265
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: panahon_chrono_shift_logo_91
+      rect:
+        serializedVersion: 2
+        x: 1955
+        y: 384
+        width: 33
+        height: 39
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8058ef2c8aa1ef5d0800000000000000
+      internalID: -3026952587418106616
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: panahon_chrono_shift_logo_92
+      rect:
+        serializedVersion: 2
+        x: 1998
+        y: 402
+        width: 13
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5e238b6d6878ff700800000000000000
+      internalID: 576328290524476133
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: panahon_chrono_shift_logo_93
+      rect:
+        serializedVersion: 2
+        x: 134
+        y: 7
+        width: 1855
+        height: 364
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0fd8035c4a6eeaa90800000000000000
+      internalID: -7300644350563676688
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: panahon_chrono_shift_logo_94
+      rect:
+        serializedVersion: 2
+        x: 1991
+        y: 321
+        width: 49
+        height: 64
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e912cfefab029aff0800000000000000
+      internalID: -24452335459884642
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: panahon_chrono_shift_logo_95
+      rect:
+        serializedVersion: 2
+        x: 2003
+        y: 264
+        width: 42
+        height: 26
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bc0c079f4b30c9690800000000000000
+      internalID: -7594190795839586101
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: panahon_chrono_shift_logo_96
+      rect:
+        serializedVersion: 2
+        x: 1991
+        y: 184
+        width: 26
+        height: 26
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b41262ca34b4bf0f0800000000000000
+      internalID: -1082188531429400245
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable: {}
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

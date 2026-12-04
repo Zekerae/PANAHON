@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4798964bed68a1b4985d9858c353fd9d, type: 3}
   m_Name: PanahonAssetManifest
   m_EditorClassIdentifier: Panahon.Scripts::Panahon.Data.PanahonAssetManifest
+  LogoSprite: {fileID: 21300000, guid: 7b028dedaf8a4ba429c9a2c900c88d8a, type: 3}
   FullMapSprite: {fileID: 21300000, guid: 697629a0a21c800449f778443244300d, type: 3}
   FullMapWithTilesSprite: {fileID: 21300000, guid: 193315d6df0ee954582c93815b63727f, type: 3}
   BgMusicClip: {fileID: 8300000, guid: 369931b7584d5454785233987f90148c, type: 3}
@@ -20,5 +21,51 @@ MonoBehaviour:
   RolePortraits:
   - {fileID: 21300000, guid: 8aedaa295e4a9d5429af2ac5140bac12, type: 3}
   - {fileID: 21300000, guid: a0e1b6675e5053246a498dbe76118a75, type: 3}
-  - {fileID: 21300000, guid: 22b2a010ec9344846a6da43df1525f66, type: 3}
+  - {fileID: 21300000, guid: 0bc7602cb313bd7419d1058888cfc460, type: 3}
   - {fileID: 21300000, guid: 887bbb0c211c1a049a1fba85b6cb0f16, type: 3}
+  - {fileID: 21300000, guid: e2489b8d6af60e4438a46eb7653b74a5, type: 3}
+  - {fileID: 21300000, guid: a14b31a5381b7924594b03eea3e72369, type: 3}
+  ArtifactIcons:
+  - {fileID: 21300000, guid: a7caeb98e571bbd4085e528a09b6be1b, type: 3}
+  - {fileID: 21300000, guid: f62f4f90c7018cd49a8f263001406be1, type: 3}
+  - {fileID: 21300000, guid: 9f327834fa90c0e4a80e60513e463fe5, type: 3}
+  - {fileID: 21300000, guid: 8740f514b0c460b4b8547853adeddb7e, type: 3}
+  - {fileID: 21300000, guid: cf865fafff8d8f34d996016d59e849d1, type: 3}
+  - {fileID: 21300000, guid: 399d731b615600c49999de037a960616, type: 3}
+  - {fileID: 21300000, guid: 6af851fdf9851e847bc2ba420bba0ad4, type: 3}
+  - {fileID: 21300000, guid: ae213b14aebee5843821b322f2d4f51a, type: 3}
+  - {fileID: 21300000, guid: a7bdd0b5f1b0cdd48a86c08bba866794, type: 3}
+  - {fileID: 21300000, guid: bbb121fdb0abc3442addb91ed47665ff, type: 3}
+  - {fileID: 21300000, guid: 5f2b842581e03104982e22da0afd3959, type: 3}
+  - {fileID: 21300000, guid: 4e7313feddacf5b49a7d9482fbca59ab, type: 3}
+  - {fileID: 21300000, guid: ea4812b1b15ae0b41ba154f406c6e8bb, type: 3}
+  - {fileID: 21300000, guid: a3cee96134325414baff417931ab9d73, type: 3}
+  - {fileID: 21300000, guid: 29c40774417e6b2409ab4c0871ab292e, type: 3}
+  - {fileID: 21300000, guid: c3f182e6917a4944cb569922f7b7ba15, type: 3}
+  SampleClueCards:
+  - {fileID: 21300000, guid: 18385266e57c14848bf4855c55d571ca, type: 3}
+  - {fileID: 21300000, guid: 7b5a2ece3c6a8344fa4ce1bac91dfc57, type: 3}
+  - {fileID: 21300000, guid: d4c921577c6c6694580b507143b90060, type: 3}
+  - {fileID: 21300000, guid: 68b7929858ae19342ba117f36f3142a5, type: 3}
+  - {fileID: 21300000, guid: 654dcf6f2f4b0dc4fa09ff9363473fcc, type: 3}
+  - {fileID: 21300000, guid: 34fc4c903da192b43a213eabc8b3c4f5, type: 3}
+  - {fileID: 21300000, guid: d0cde7b092c66d348a4599ad4540c684, type: 3}
+  - {fileID: 21300000, guid: 1a64e4ff099c1944aa488cbba6b0b4c8, type: 3}
+  SampleEventCards:
+  - {fileID: 21300000, guid: 75dda9c90fe796042b106be7e14237dc, type: 3}
+  - {fileID: 21300000, guid: 158f0d4fd187ac648b698062f2754cc2, type: 3}
+  - {fileID: 21300000, guid: 43ccaebf3f8edb441a66411d9961e0c4, type: 3}
+  - {fileID: 21300000, guid: 76466e2fe5074fc498575eb20c007f67, type: 3}
+  - {fileID: 21300000, guid: 2774e54a97681d940bd74589eb84e0a3, type: 3}
+  - {fileID: 21300000, guid: 8a7ae6e2a9cf7784c82c320909adce74, type: 3}
+  - {fileID: 21300000, guid: 85e015e9c90d8bc4f81ec964bd8513fc, type: 3}
+  - {fileID: 21300000, guid: 08d9984fdfad88f42b44ad01aa37e71f, type: 3}
+  SampleDangerCards:
+  - {fileID: 21300000, guid: cbca103643729204483240e5aa6db0c5, type: 3}
+  - {fileID: 21300000, guid: 5865dbdfa9b2e8e478ec12921dd5b199, type: 3}
+  - {fileID: 21300000, guid: 4b464f16116b3e241af2b47727748634, type: 3}
+  - {fileID: 21300000, guid: 4c1a23ad7c9cd6a43bdcda4623864e1f, type: 3}
+  - {fileID: 21300000, guid: ff381e4b8e15038409273805812bec92, type: 3}
+  - {fileID: 21300000, guid: c824225a1c880824d83bbd0766d97aa2, type: 3}
+  - {fileID: 21300000, guid: 6bbaf2da4fffd4549bdcf8a027314405, type: 3}
+  - {fileID: 21300000, guid: 1b54c0fe61bbead4da9e8ef11843de0c, type: 3}

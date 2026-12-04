@@ -24,8 +24,11 @@ namespace Panahon.UI.MainMenu
         [SerializeField] private Button closeButton;
         [SerializeField] private Button secondaryCloseButton;
 
-        private readonly Color activeTabColor = new Color(0.91f, 0.77f, 0.28f, 0.28f);
-        private readonly Color inactiveTabColor = new Color(0.14f, 0.16f, 0.24f, 0.9f);
+        [Header("Tab Underlines (Optional)")]
+        [SerializeField] private List<Image> tabUnderlines = new List<Image>();
+
+        private readonly Color activeTabTextColor = new Color(0.91f, 0.77f, 0.28f, 1f);
+        private readonly Color inactiveTabTextColor = new Color(0.627f, 0.596f, 0.533f, 1f);
 
         private void Start()
         {
@@ -90,19 +93,25 @@ namespace Panahon.UI.MainMenu
         public void ShowCharacters()
         {
             HighlightTab(tabCharactersButton);
-            SetContent("<b>CASTAWAY ROLES (4 PLAYABLE ARCHETYPES)</b>",
+            SetContent("<b>OPERATIVE PROTOCOLS (6 PLAYABLE ARCHETYPES)</b>",
                 "<color=#E74C3C><b>1. The Historian</b></color> — <i>Master of historical knowledge</i>\n" +
                 "• <b>Passive (Decoy Discard):</b> Discard a drawn Decoy Card (2 Turn CD).\n" +
-                "• <b>Active (Clue Decipher):</b> Select 1 of 3 face-down Clue Cards to keep and shuffle the rest (Cost: 2 Energy, 3 Turn CD).\n\n" +
+                "• <b>Active (Clue Decipher):</b> Select 1 of 3 face-down Clue Cards to keep and shuffle the rest (2 Energy, 3 Turn CD).\n\n" +
                 "<color=#3498DB><b>2. The Explorer</b></color> — <i>Thrives on movement and discovery</i>\n" +
                 "• <b>Passive (Chrono-Stride):</b> Reduced Time Gate travel cost to 1 Energy (instead of 2).\n" +
-                "• <b>Active (Momentum):</b> Pause movement to interact with a tile, then continue moving remaining spaces (Cost: 2 Energy, 2 Turn CD).\n\n" +
+                "• <b>Active (Momentum):</b> Pause movement to interact with a tile, then continue moving remaining spaces (2 Energy, 2 Turn CD).\n\n" +
                 "<color=#2ECC71><b>3. The Guardian</b></color> — <i>Protects timeline stability</i>\n" +
                 "• <b>Passive (Aegis Shield):</b> Reduce any Hazard/Danger Card penalty by 1.\n" +
                 "• <b>Active (Temporal Repair):</b> Spend 2 Energy to reduce Paradox by 1, OR restore 1 Energy (3 Turn CD).\n\n" +
-                "<color=#F39C12><b>4. The Strategist</b></color> — <i>Manipulates resources and controls spaces</i>\n" +
-                "• <b>Passive (Trap Mastery):</b> Gain +1 Energy whenever another player triggers your Trap.\n" +
-                "• <b>Active (Temporal Trap):</b> Plant a Danger Trap on your current tile (Cost: 2 Energy, 2 Turn CD).");
+                "<color=#F39C12><b>4. The Strategist</b></color> — <i>Controls tactical territory & supply lines</i>\n" +
+                "• <b>Passive (Supply Line):</b> Gain +1 Energy whenever any operative survives a Danger Card.\n" +
+                "• <b>Active (Command Post):</b> Fortify tile (+2 Energy for you, 1 Energy toll for rivals, 2 Turn CD).\n\n" +
+                "<color=#9B59B6><b>5. The Rogue</b></color> — <i>Master of shadows, traps, and opportunism</i>\n" +
+                "• <b>Passive (Trap Mastery):</b> +1 Energy when someone triggers your Trap, and immune to traps.\n" +
+                "• <b>Active (Temporal Trap):</b> Plant a Trap (Danger Tile) on your current tile (2 Energy, 2 Turn CD).\n\n" +
+                "<color=#1ABC9C><b>6. The Chronomancer</b></color> — <i>Bends time and alters destiny</i>\n" +
+                "• <b>Passive (Temporal Foresight):</b> Once per 3 turns, adjust rolled die result by +1 or -1 (1–6).\n" +
+                "• <b>Active (Time Stop):</b> Skip the next turn of a chosen operative (3 Energy, 3 Turn CD).");
         }
 
         public void ShowTiles()
@@ -147,13 +156,19 @@ namespace Panahon.UI.MainMenu
                 tabOverviewButton, tabErasButton, tabCharactersButton, tabTilesButton, tabTimelineButton
             };
 
-            foreach (var btn in buttons)
+            for (int i = 0; i < buttons.Count; i++)
             {
+                var btn = buttons[i];
                 if (btn == null) continue;
-                var img = btn.GetComponent<Image>();
-                if (img != null)
+                bool isActive = (btn == activeBtn);
+                var txt = btn.GetComponentInChildren<Text>();
+                if (txt != null)
                 {
-                    img.color = (btn == activeBtn) ? activeTabColor : inactiveTabColor;
+                    txt.color = isActive ? activeTabTextColor : inactiveTabTextColor;
+                }
+                if (tabUnderlines != null && i < tabUnderlines.Count && tabUnderlines[i] != null)
+                {
+                    tabUnderlines[i].gameObject.SetActive(isActive);
                 }
             }
 

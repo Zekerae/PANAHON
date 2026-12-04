@@ -79,8 +79,15 @@ namespace Panahon.Editor
 
         private static MainMenuAssetRefs LoadAssetRefs()
         {
+            var manifest = PanahonWebAssetManifestSync.EnsureManifestAndReturn();
+            if (manifest != null)
+            {
+                return manifest.ToMainMenuRefs();
+            }
+
             var refs = new MainMenuAssetRefs
             {
+                LogoSprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/PANAHON/GameAssets/Branding/panahon_chrono_shift_logo.png"),
                 MapBackground = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/PANAHON/GameAssets/Map/Full Map.png"),
                 BgMusic = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/PANAHON/GameAssets/Audio/BgMusic.mp3"),
                 EnergyIcon = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/PANAHON/GameAssets/Metrics/ENERGY.png"),

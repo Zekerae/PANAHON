@@ -67,7 +67,7 @@ namespace Panahon.Core
             var menuMgr = FindAnyObjectByType<MainMenuManager>(FindObjectsInactive.Include);
             var webBoard = FindAnyObjectByType<WebGameBoardController>(FindObjectsInactive.Include);
             bool hasNewTitleLayout = menuMgr != null && menuMgr.transform.parent != null &&
-                                     menuMgr.transform.parent.Find("MainMenuPanel/WebTitleBackdrop") != null;
+                                     menuMgr.transform.parent.Find("MainMenuPanel/DuelystTitleV3") != null;
 
             if (webBoard == null || !hasNewTitleLayout)
             {

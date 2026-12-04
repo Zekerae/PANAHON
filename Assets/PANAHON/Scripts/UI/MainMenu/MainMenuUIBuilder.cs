@@ -9,31 +9,43 @@ namespace Panahon.UI.MainMenu
 {
     public class MainMenuAssetRefs
     {
+        public Sprite LogoSprite;
         public Sprite MapBackground;
         public AudioClip BgMusic;
-        public List<Sprite> RolePortraits = new List<Sprite>(4);
+        public List<Sprite> RolePortraits = new List<Sprite>(6);
         public Sprite EnergyIcon;
         public Sprite ParadoxIcon;
+        public List<Sprite> ArtifactIcons = new List<Sprite>(16);
+        public List<Sprite> SampleClueCards = new List<Sprite>();
+        public List<Sprite> SampleEventCards = new List<Sprite>();
+        public List<Sprite> SampleDangerCards = new List<Sprite>();
     }
 
     /// <summary>
-    /// Builds the complete PANAHON: Chrono Shift Main Menu, Custom Lobby, Online Lobby,
-    /// Rules & Field Manual, Settings, Toast, and Audio hierarchy on a Canvas.
+    /// Builds the PANAHON: Chrono Shift Duelyst-style Title Screen, Modals (Collection, Data Bank, Quests,
+    /// Field Manual, Settings, Profile/Friends/Notices), Chrono Expedition Staging (Custom Lobby),
+    /// Online Multiplayer Lobby, Pause Menu, and Toast HUD to match origin/main (3f719a4).
     /// </summary>
     public static class MainMenuUIBuilder
     {
-        private static readonly Color BgDark = new Color(0.039f, 0.039f, 0.071f, 1f);
-        private static readonly Color PanelDark = new Color(0.065f, 0.070f, 0.115f, 0.95f);
-        private static readonly Color CardDark = new Color(0.095f, 0.105f, 0.165f, 0.96f);
-        private static readonly Color GlassBg = new Color(1f, 1f, 1f, 0.06f);
-        private static readonly Color GoldAccent = new Color(0.910f, 0.773f, 0.278f, 1f);
-        private static readonly Color GoldBorder = new Color(0.831f, 0.627f, 0.090f, 0.45f);
-        private static readonly Color TextPrimary = new Color(0.910f, 0.894f, 0.863f, 1f);
-        private static readonly Color TextSecondary = new Color(0.627f, 0.596f, 0.533f, 1f);
+        // Authentic Duelyst Retro Palette (#14100D / #241913 / #C2974D / #5A422D / #F59E0B / #38BDF8)
+        private static readonly Color BgDark = new Color(0.055f, 0.043f, 0.035f, 1f);
+        private static readonly Color PanelDark = new Color(0.098f, 0.075f, 0.059f, 0.97f);
+        private static readonly Color HeaderDark = new Color(0.145f, 0.106f, 0.078f, 0.98f);
+        private static readonly Color CardDark = new Color(0.125f, 0.094f, 0.071f, 0.96f);
+        private static readonly Color BtnDark = new Color(0.176f, 0.129f, 0.094f, 0.94f);
+        private static readonly Color GlassBg = new Color(1f, 0.95f, 0.85f, 0.06f);
+        private static readonly Color GoldAccent = new Color(0.961f, 0.720f, 0.180f, 1f);
+        private static readonly Color GoldBorder = new Color(0.761f, 0.592f, 0.302f, 0.92f);
+        private static readonly Color BronzeBorder = new Color(0.353f, 0.259f, 0.176f, 1f);
+        private static readonly Color CyanAccent = new Color(0.220f, 0.741f, 0.973f, 1f);
+        private static readonly Color TextPrimary = new Color(0.965f, 0.937f, 0.875f, 1f);
+        private static readonly Color TextSecondary = new Color(0.722f, 0.651f, 0.565f, 1f);
 
         private static Font cachedFont;
         private static Sprite cachedRoundedRect;
         private static Sprite cachedRadialGlow;
+        private static Sprite cachedCircle;
 
         private static Font DefaultFont
         {
@@ -54,7 +66,7 @@ namespace Panahon.UI.MainMenu
             {
                 if (cachedRoundedRect == null)
                 {
-                    cachedRoundedRect = Resources.Load<Sprite>("UI_RoundedRect") ?? CreateRoundedRectSprite(48, 12);
+                    cachedRoundedRect = Resources.Load<Sprite>("UI_RoundedRect") ?? CreateRoundedRectSprite(48, 6);
                 }
                 return cachedRoundedRect;
             }
@@ -69,6 +81,18 @@ namespace Panahon.UI.MainMenu
                     cachedRadialGlow = Resources.Load<Sprite>("UI_RadialGlow") ?? CreateRadialGlowSprite(256);
                 }
                 return cachedRadialGlow;
+            }
+        }
+
+        private static Sprite CircleSprite
+        {
+            get
+            {
+                if (cachedCircle == null)
+                {
+                    cachedCircle = Resources.Load<Sprite>("UI_Circle") ?? CreateCircleSprite(128);
+                }
+                return cachedCircle;
             }
         }
 
@@ -122,11 +146,8 @@ namespace Panahon.UI.MainMenu
             menuMgrObj.transform.SetParent(parent, false);
             MainMenuManager menuMgr = menuMgrObj.AddComponent<MainMenuManager>();
 
-            // 1. Title / Main Menu Root Panel
-            GameObject mainPanel = BuildTitleScreen(parent, assets,
-                out Button btnSolo, out Button btnCustom, out Button btnOnline,
-                out Button btnRules, out Button btnSettings, out Button btnAudio,
-                out Text audioToggleTxt, out Button btnQuit, out Text statusTxt);
+            // 1. Title / Main Menu Root Panel (Duelyst V3)
+            GameObject mainPanel = BuildTitleScreen(parent, assets, menuMgr);
 
             // 2. Modals & Sub-screens
             CustomLobbyUI customLobby = BuildCustomLobbyPanel(parent, assets);
@@ -134,32 +155,24 @@ namespace Panahon.UI.MainMenu
             GameObject joinDialog = CreateJoinRoomDialog(parent);
             SettingsManager settingsMgr = BuildSettingsModal(parent);
             HowToPlayUI fieldManual = BuildFieldManualModal(parent);
+            TitleModalsUI titleModals = BuildTitleModals(parent, assets);
             BuildPauseMenu(parent, settingsMgr, fieldManual, allowPause: gameplayHUD != null);
             BuildMissionPreviewModal(parent, out GameObject missionModal, out Text missionBodyTxt, out Button missionCloseBtn);
             ToastNotificationUI toastUI = BuildToastBanner(parent);
 
-            // 3. Wire MainMenuManager
+            // 3. Wire MainMenuManager Panels & Sub-controllers
             SetPrivateField(menuMgr, "mainMenuPanel", mainPanel);
             SetPrivateField(menuMgr, "joinRoomDialogPanel", joinDialog);
             SetPrivateField(menuMgr, "customLobbyUI", customLobby);
             SetPrivateField(menuMgr, "lobbyRoomUI", onlineLobby);
             SetPrivateField(menuMgr, "settingsManager", settingsMgr);
             SetPrivateField(menuMgr, "howToPlayUI", fieldManual);
+            SetPrivateField(menuMgr, "titleModalsUI", titleModals);
             SetPrivateField(menuMgr, "gameBoardCanvas", gameplayHUD);
             SetPrivateField(menuMgr, "missionPreviewModal", missionModal);
             SetPrivateField(menuMgr, "missionPreviewBodyText", missionBodyTxt);
             SetPrivateField(menuMgr, "missionPreviewCloseButton", missionCloseBtn);
             SetPrivateField(menuMgr, "toastNotification", toastUI);
-
-            SetPrivateField(menuMgr, "playSoloButton", btnSolo);
-            SetPrivateField(menuMgr, "customGameButton", btnCustom);
-            SetPrivateField(menuMgr, "onlineMultiplayerButton", btnOnline);
-            SetPrivateField(menuMgr, "howToPlayButton", btnRules);
-            SetPrivateField(menuMgr, "settingsButton", btnSettings);
-            SetPrivateField(menuMgr, "audioToggleButton", btnAudio);
-            SetPrivateField(menuMgr, "audioToggleText", audioToggleTxt);
-            SetPrivateField(menuMgr, "quitGameButton", btnQuit);
-            SetPrivateField(menuMgr, "notificationBannerText", statusTxt);
 
             InputField codeInput = joinDialog.GetComponentInChildren<InputField>();
             Button confirmJoinBtn = joinDialog.transform.Find("Box/Btn_ConfirmJoin")?.GetComponent<Button>();
@@ -199,161 +212,659 @@ namespace Panahon.UI.MainMenu
         }
 
         // ==========================================
-        // 1. TITLE / MAIN MENU SCREEN (Matches Web main.js & style.css)
+        // 1. DUELYST TITLE SCREEN (Matches TitleScreen.jsx / real_title_clean.png & real_title_drawer.png)
         // ==========================================
-        private static GameObject BuildTitleScreen(
-            Transform parent, MainMenuAssetRefs assets,
-            out Button btnSolo, out Button btnCustom, out Button btnOnline,
-            out Button btnRules, out Button btnSettings, out Button btnAudio,
-            out Text audioToggleTxt, out Button btnQuit, out Text statusTxt)
+        private static GameObject BuildTitleScreen(Transform parent, MainMenuAssetRefs assets, MainMenuManager menuMgr)
         {
-            // Deep #0A0A12 dark base
             GameObject mainPanel = CreateStretchPanel("MainMenuPanel", parent, BgDark);
 
-            // Soft circular #1A1025 radial glow in center (matches radial-gradient(ellipse at center, #1a1025 0%, #0a0a12 70%))
-            GameObject radialBackdrop = CreateRect("WebTitleBackdrop", mainPanel.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(1400, 1000), Vector2.zero);
-            Image radialImg = AddImage(radialBackdrop, new Color(0.18f, 0.10f, 0.28f, 0.65f));
-            radialImg.sprite = RadialGlowSprite;
-            radialImg.raycastTarget = false;
+            // Runtime upgrade marker checked by GameManager.Start()
+            GameObject marker = CreateStretchRect("DuelystTitleV3", mainPanel.transform);
 
-            // Subtle circular portal ambient glow behind logo (no sharp square!)
-            GameObject portalGlow = CreateRect("PortalAmbientGlow", mainPanel.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(820, 820), new Vector2(0, 60));
-            Image portalImg = AddImage(portalGlow, new Color(0.91f, 0.77f, 0.28f, 0.08f));
-            portalImg.sprite = RadialGlowSprite;
-            portalImg.raycastTarget = false;
-            var portalAnim = portalGlow.AddComponent<RotatingPortalGraphic>();
-            SetPrivateField(portalAnim, "rotationSpeed", 0f);
-            SetPrivateField(portalAnim, "pulseSpeed", 1.2f);
-            SetPrivateField(portalAnim, "pulseAmplitude", 0.05f);
+            // 1A. Panning Full Map Background
+            GameObject mapContainer = CreateStretchRect("MapBackdropRoot", marker.transform);
+            mapContainer.AddComponent<RectMask2D>();
+            GameObject mapImgObj = CreateRect("PanningMapImage", mapContainer.transform,
+                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(2280, 1280), Vector2.zero);
+            Image mapImg = AddImage(mapImgObj, new Color(0.52f, 0.48f, 0.44f, 1f));
+            mapImg.raycastTarget = false;
+            if (assets != null && assets.MapBackground != null)
+            {
+                mapImg.sprite = assets.MapBackground;
+                mapImg.preserveAspect = false;
+            }
+            mapImgObj.AddComponent<PanningMapBackdrop>();
 
-            // Centered Floating Content Container (NO box background, matching .title-content)
-            GameObject content = CreateRect("TitleContent", mainPanel.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(720, 720), Vector2.zero);
+            // Left-to-right Duelyst scrim overlay (darker behind menu stack, clearer over map)
+            GameObject scrimLeft = CreateRect("ScrimLeft", marker.transform, new Vector2(0f, 0f), new Vector2(0.46f, 1f), Vector2.zero, Vector2.zero);
+            scrimLeft.GetComponent<RectTransform>().offsetMin = Vector2.zero;
+            scrimLeft.GetComponent<RectTransform>().offsetMax = Vector2.zero;
+            Image scrimLeftImg = AddImage(scrimLeft, new Color(0.055f, 0.043f, 0.035f, 0.72f));
+            scrimLeftImg.raycastTarget = false;
 
-            // Title Logo: PANAHON
-            GameObject titleObj = CreateRect("TitleLogo", content.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(680, 100), new Vector2(0, 245));
-            Text logoTxt = AddText(titleObj, "PANAHON", 82, GoldAccent, TextAnchor.MiddleCenter, FontStyle.Bold);
-            AddTextGlow(logoTxt, new Color(0.91f, 0.77f, 0.28f, 0.45f));
+            GameObject scrimFull = CreateStretchPanel("ScrimFull", marker.transform, new Color(0.05f, 0.04f, 0.035f, 0.36f));
+            scrimFull.GetComponent<Image>().raycastTarget = false;
 
-            // Subtitle: CHRONO SHIFT
-            GameObject subObj = CreateRect("TitleSubtitle", content.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(640, 32), new Vector2(0, 182));
-            AddText(subObj, "C H R O N O   S H I F T", 18, TextSecondary, TextAnchor.MiddleCenter, FontStyle.Bold);
+            // 1B. Top-Right Utility Nav Bar: QUESTS | PROFILE | SETTINGS | FRIENDS
+            GameObject topBar = CreateRect("TopRightUtilityBar", marker.transform,
+                new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(680, 44), new Vector2(-374, -44));
 
-            // Acronym
-            GameObject acronymObj = CreateRect("TitleAcronym", content.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(660, 26), new Vector2(0, 146));
-            AddText(acronymObj, "Portal Anomaly Navigation and Historical Origin Network", 13, new Color(0.627f, 0.596f, 0.533f, 0.65f), TextAnchor.MiddleCenter);
+            Button btnQuests = CreateUtilityNavButton("QUESTS", "[Q]", topBar.transform, new Vector2(-246, 0), 146);
+            Button btnProfile = CreateUtilityNavButton("PROFILE", "[P]", topBar.transform, new Vector2(-88, 0), 146);
+            Button btnSettings = CreateUtilityNavButton("SETTINGS", "[*]", topBar.transform, new Vector2(72, 0), 152);
+            Button btnFriends = CreateUtilityNavButton("FRIENDS", "[+]", topBar.transform, new Vector2(236, 0), 152);
 
-            // Vertical Button Stack (matching .title-buttons in main.js)
-            btnSolo = CreateMenuButton("PLAYER VS. AI (SOLO VS. BOTS)", content.transform, new Vector2(0, 62), 360, 50,
-                new Color(0.435f, 0.212f, 0.875f, 0.95f), new Color(0.62f, 0.44f, 1.0f, 0.85f), Color.white, 13);
+            // 1C. Left Column Brand Logo (panahon_chrono_shift_logo.png)
+            GameObject logoBox = CreateRect("BrandLogoContainer", marker.transform,
+                new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(460, 224), new Vector2(292, -168));
+            if (assets != null && assets.LogoSprite != null)
+            {
+                Image logoImg = AddImage(logoBox, Color.white);
+                logoImg.sprite = assets.LogoSprite;
+                logoImg.preserveAspect = true;
+                logoImg.raycastTarget = false;
+            }
+            else
+            {
+                AddPanelFrame(logoBox, new Color(0.11f, 0.08f, 0.06f, 0.85f), GoldBorder);
+                AddText(CreateRect("LogoTitle", logoBox.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(440, 88), new Vector2(0, 24)),
+                    "PANAHON", 64, GoldAccent, TextAnchor.MiddleCenter, FontStyle.Bold);
+                AddText(CreateRect("LogoSub", logoBox.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(420, 28), new Vector2(0, -34)),
+                    "C H R O N O   S H I F T", 16, TextPrimary, TextAnchor.MiddleCenter, FontStyle.Bold);
+            }
 
-            btnCustom = CreateMenuButton("CUSTOM GAME", content.transform, new Vector2(0, -2), 360, 48,
-                new Color(1f, 1f, 1f, 0.055f), new Color(1f, 1f, 1f, 0.14f), TextPrimary, 13);
+            // 1D. Left Vertical Navigation Column + Expandable PLAY Drawer
+            GameObject navCol = CreateRect("LeftNavColumn", marker.transform,
+                new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(470, 560), new Vector2(296, -78));
+            VerticalLayoutGroup navVlg = navCol.AddComponent<VerticalLayoutGroup>();
+            navVlg.spacing = 14f;
+            navVlg.childAlignment = TextAnchor.UpperLeft;
+            navVlg.childControlWidth = true;
+            navVlg.childControlHeight = false;
+            navVlg.childForceExpandWidth = true;
+            navVlg.childForceExpandHeight = false;
 
-            btnOnline = CreateMenuButton("ONLINE MULTIPLAYER", content.transform, new Vector2(0, -64), 360, 48,
-                new Color(1f, 1f, 1f, 0.055f), new Color(1f, 1f, 1f, 0.14f), TextPrimary, 13);
+            // PLAY button
+            Button btnPlayDrawer = CreateDuelystMainNavRow("PLAY", "▶", null, Color.clear, navCol.transform, out Text playArrowTxt);
 
-            btnRules = CreateMenuButton("RULES & FIELD MANUAL", content.transform, new Vector2(0, -126), 360, 48,
-                new Color(1f, 1f, 1f, 0.055f), new Color(1f, 1f, 1f, 0.14f), TextPrimary, 13);
+            // Expandable Play Drawer panel (starts closed, toggled by MainMenuManager.TogglePlayDrawer)
+            GameObject playDrawer = new GameObject("PlayDrawerPanel");
+            playDrawer.transform.SetParent(navCol.transform, false);
+            playDrawer.AddComponent<RectTransform>().sizeDelta = new Vector2(470, 294);
+            AddPanelFrame(playDrawer, new Color(0.086f, 0.063f, 0.047f, 0.96f), GoldBorder);
+            LayoutElement drawerLe = playDrawer.AddComponent<LayoutElement>();
+            drawerLe.preferredHeight = 294;
+            drawerLe.minHeight = 294;
 
-            btnAudio = CreateMenuButton("AUDIO ON", content.transform, new Vector2(0, -186), 190, 38,
-                new Color(1f, 1f, 1f, 0.05f), new Color(1f, 1f, 1f, 0.12f), TextPrimary, 12);
-            audioToggleTxt = btnAudio.GetComponentInChildren<Text>();
+            VerticalLayoutGroup drawerVlg = playDrawer.AddComponent<VerticalLayoutGroup>();
+            drawerVlg.padding = new RectOffset(12, 12, 12, 12);
+            drawerVlg.spacing = 8f;
+            drawerVlg.childControlWidth = true;
+            drawerVlg.childControlHeight = false;
+            drawerVlg.childForceExpandWidth = true;
+            drawerVlg.childForceExpandHeight = false;
 
-            // Footer matching web version
-            GameObject versionObj = CreateRect("VersionFooter", content.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(600, 26), new Vector2(0, -245));
-            AddText(versionObj, "Pixel Crew • BSIT 3-8 • Version 0.3", 12, TextSecondary, TextAnchor.MiddleCenter);
+            Button btnSolo = CreatePlaySubOption("PLAYER VS. AI", "SOLO EXPEDITION VS 3 AUTOMATED BOTS", new Color(0.85f, 0.58f, 0.98f), playDrawer.transform);
+            Button btnOnline = CreatePlaySubOption("ONLINE MULTIPLAYER", "HOST OR JOIN PHOTON RELAY LOBBY", CyanAccent, playDrawer.transform);
+            Button btnCustom = CreatePlaySubOption("CUSTOM GAME", "LOCAL PASS-AND-PLAY MATCH CONFIGURATION", new Color(0.45f, 0.68f, 0.98f), playDrawer.transform);
+            Button btnObservatory = CreatePlaySubOption("CHRONO OBSERVATORY", "SPECTATE ONLINE MATCH OR 4-BOT AI SIMULATION", new Color(0.75f, 0.62f, 0.92f), playDrawer.transform);
+            playDrawer.SetActive(false);
 
-            // Subtle corner utility buttons for Unity desktop (Settings + Quit) & status banner
-            btnSettings = CreateMenuButton("SETTINGS", mainPanel.transform, new Vector2(0, 0), 116, 32,
-                new Color(1f, 1f, 1f, 0.05f), new Color(1f, 1f, 1f, 0.12f), TextSecondary, 11);
-            var setRt = btnSettings.GetComponent<RectTransform>();
-            setRt.anchorMin = new Vector2(1f, 0f);
-            setRt.anchorMax = new Vector2(1f, 0f);
-            setRt.anchoredPosition = new Vector2(-192, 28);
+            // Primary stack buttons below Play
+            Button btnCollection = CreateDuelystMainNavRow("COLLECTION", null, "16 RELICS", new Color(0.28f, 0.22f, 0.17f, 0.95f), navCol.transform, out _);
+            Button btnDataBank = CreateDuelystMainNavRow("DATA BANK", null, "104 CARDS", new Color(0.08f, 0.30f, 0.44f, 0.95f), navCol.transform, out _);
+            Button btnManual = CreateDuelystMainNavRow("MANUAL", null, "FIELD GUIDE", new Color(0.28f, 0.22f, 0.17f, 0.95f), navCol.transform, out _);
 
-            btnQuit = CreateMenuButton("QUIT", mainPanel.transform, new Vector2(0, 0), 96, 32,
-                new Color(0.45f, 0.14f, 0.16f, 0.55f), new Color(0.91f, 0.30f, 0.24f, 0.35f), new Color(1f, 0.84f, 0.84f), 11);
+            // 1E. Center-Right Chrono Orb ("0 / TIMELINE STABLE" + Spinning Rings + Hourglass Badge)
+            GameObject orbRoot = CreateRect("ChronoOrbCluster", marker.transform,
+                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(210, 210), new Vector2(-240, -14));
+
+            GameObject countBadge = CreateRect("BreachCountBadge", orbRoot.transform,
+                new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(28, 28), new Vector2(0, -14));
+            Image cbImg = AddImage(countBadge, PanelDark);
+            cbImg.sprite = CircleSprite;
+            cbImg.raycastTarget = false;
+            Outline cbOut = countBadge.AddComponent<Outline>();
+            cbOut.effectColor = GoldBorder;
+            AddText(CreateStretchRect("Txt", countBadge.transform), "0", 13, TextPrimary, TextAnchor.MiddleCenter, FontStyle.Bold);
+
+            GameObject orbLbl = CreateRect("TimelineStableLabel", orbRoot.transform,
+                new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(220, 24), new Vector2(0, -40));
+            AddText(orbLbl, "T I M E L I N E   S T A B L E", 11, TextPrimary, TextAnchor.MiddleCenter, FontStyle.Bold);
+
+            GameObject outerRing = CreateRect("OrbOuterRing", orbRoot.transform,
+                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(118, 118), new Vector2(0, -24));
+            Image outerRingImg = AddImage(outerRing, new Color(0.961f, 0.720f, 0.180f, 0.38f));
+            outerRingImg.sprite = CreateRingSprite(128, 0.88f, 0.96f);
+            outerRingImg.raycastTarget = false;
+            var animOuter = outerRing.AddComponent<RotatingPortalGraphic>();
+            SetPrivateField(animOuter, "rotationSpeed", 16f);
+            SetPrivateField(animOuter, "pulseSpeed", 1.2f);
+            SetPrivateField(animOuter, "pulseAmplitude", 0.03f);
+
+            GameObject innerRing = CreateRect("OrbInnerRing", orbRoot.transform,
+                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(88, 88), new Vector2(0, -24));
+            Image innerRingImg = AddImage(innerRing, new Color(0.961f, 0.720f, 0.180f, 0.72f));
+            innerRingImg.sprite = CreateRingSprite(128, 0.85f, 0.98f);
+            innerRingImg.raycastTarget = false;
+            var animInner = innerRing.AddComponent<RotatingPortalGraphic>();
+            SetPrivateField(animInner, "rotationSpeed", -24f);
+            SetPrivateField(animInner, "pulseSpeed", 1.6f);
+            SetPrivateField(animInner, "pulseAmplitude", 0.02f);
+
+            GameObject orbCore = CreateRect("OrbCore", orbRoot.transform,
+                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(64, 64), new Vector2(0, -24));
+            Image coreImg = AddImage(orbCore, new Color(0.18f, 0.12f, 0.05f, 0.94f));
+            coreImg.sprite = CircleSprite;
+            coreImg.raycastTarget = false;
+            GameObject coreGlow = CreateStretchPanel("CoreGlow", orbCore.transform, new Color(0.961f, 0.65f, 0.14f, 0.45f));
+            coreGlow.GetComponent<Image>().sprite = RadialGlowSprite;
+            coreGlow.GetComponent<Image>().raycastTarget = false;
+            AddText(CreateStretchRect("HourglassIcon", orbCore.transform), "⌛", 24, GoldAccent, TextAnchor.MiddleCenter, FontStyle.Bold);
+
+            // 1F. Bottom-Left Version & Utility Links + Discreet Desktop Audio/Quit
+            GameObject footerRow = CreateRect("BottomLeftFooter", marker.transform,
+                new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(660, 28), new Vector2(394, 34));
+            AddText(CreateRect("VerText", footerRow.transform, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(290, 24), new Vector2(145, 0)),
+                "Pixel Crew  •  BSIT 3-8  •  Version 0.3", 12, new Color(0.65f, 0.60f, 0.54f, 0.85f), TextAnchor.MiddleLeft);
+
+            Button btnBugReport = CreateGhostTextButton("Bug Report", footerRow.transform, new Vector2(22, 0), 110);
+            Button btnMapStudio = CreateGhostTextButton("Map Studio", footerRow.transform, new Vector2(140, 0), 110);
+
+            Button btnAudio = CreateUtilityNavButton("AUDIO ON", null, marker.transform, new Vector2(0, 0), 118);
+            var audioRt = btnAudio.GetComponent<RectTransform>();
+            audioRt.anchorMin = new Vector2(1f, 0f);
+            audioRt.anchorMax = new Vector2(1f, 0f);
+            audioRt.anchoredPosition = new Vector2(-194, 34);
+            Text audioToggleTxt = btnAudio.GetComponentInChildren<Text>();
+
+            Button btnQuit = CreateMenuButton("QUIT", marker.transform, Vector2.zero, 94, 34,
+                new Color(0.35f, 0.11f, 0.11f, 0.88f), new Color(0.86f, 0.32f, 0.27f, 0.72f), new Color(1f, 0.85f, 0.85f, 0.95f), 11);
             var quitRt = btnQuit.GetComponent<RectTransform>();
             quitRt.anchorMin = new Vector2(1f, 0f);
             quitRt.anchorMax = new Vector2(1f, 0f);
-            quitRt.anchoredPosition = new Vector2(-72, 28);
+            quitRt.anchoredPosition = new Vector2(-78, 34);
 
-            GameObject statusObj = CreateRect("StatusText", mainPanel.transform, new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(620, 24), new Vector2(326, 28));
-            statusTxt = AddText(statusObj, "", 11, new Color(0.627f, 0.596f, 0.533f, 0.7f), TextAnchor.MiddleLeft);
+            GameObject statusObj = CreateRect("StatusText", marker.transform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(540, 24), new Vector2(100, 34));
+            Text statusTxt = AddText(statusObj, "", 11, TextSecondary, TextAnchor.MiddleCenter);
+
+            // Wire Duelyst Main Menu refs into MainMenuManager
+            SetPrivateField(menuMgr, "playDrawerToggleButton", btnPlayDrawer);
+            SetPrivateField(menuMgr, "playDrawerPanel", playDrawer);
+            SetPrivateField(menuMgr, "playDrawerArrowText", playArrowTxt);
+            SetPrivateField(menuMgr, "spectatorObservatoryButton", btnObservatory);
+            SetPrivateField(menuMgr, "collectionButton", btnCollection);
+            SetPrivateField(menuMgr, "dataBankButton", btnDataBank);
+            SetPrivateField(menuMgr, "questsButton", btnQuests);
+            SetPrivateField(menuMgr, "profileButton", btnProfile);
+            SetPrivateField(menuMgr, "friendsButton", btnFriends);
+            SetPrivateField(menuMgr, "bugReportButton", btnBugReport);
+            SetPrivateField(menuMgr, "mapStudioButton", btnMapStudio);
+
+            SetPrivateField(menuMgr, "playSoloButton", btnSolo);
+            SetPrivateField(menuMgr, "customGameButton", btnCustom);
+            SetPrivateField(menuMgr, "onlineMultiplayerButton", btnOnline);
+            SetPrivateField(menuMgr, "howToPlayButton", btnManual);
+            SetPrivateField(menuMgr, "settingsButton", btnSettings);
+            SetPrivateField(menuMgr, "audioToggleButton", btnAudio);
+            SetPrivateField(menuMgr, "audioToggleText", audioToggleTxt);
+            SetPrivateField(menuMgr, "quitGameButton", btnQuit);
+            SetPrivateField(menuMgr, "notificationBannerText", statusTxt);
 
             return mainPanel;
         }
 
+        private static Button CreateUtilityNavButton(string label, string prefixIcon, Transform parent, Vector2 anchoredPos, float width)
+        {
+            GameObject btnObj = CreateRect("Util_" + label.Replace(" ", ""), parent, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(width, 38), anchoredPos);
+            Image bg = AddPanelFrame(btnObj, BtnDark, GoldBorder);
+            Button btn = btnObj.AddComponent<Button>();
+            btn.targetGraphic = bg;
+
+            ColorBlock cb = btn.colors;
+            cb.normalColor = Color.white;
+            cb.highlightedColor = new Color(1.22f, 1.12f, 0.92f, 1f);
+            cb.pressedColor = new Color(0.86f, 0.80f, 0.72f, 1f);
+            btn.colors = cb;
+
+            string text = string.IsNullOrEmpty(prefixIcon) ? label : $"<color=#C2974D>{prefixIcon}</color>  {label}";
+            AddText(CreateStretchRect("Txt", btnObj.transform), text, 12, TextPrimary, TextAnchor.MiddleCenter, FontStyle.Bold);
+            return btn;
+        }
+
+        private static Button CreateDuelystMainNavRow(string title, string arrow, string tagLabel, Color tagBgColor, Transform parent, out Text arrowTxt)
+        {
+            GameObject rowObj = CreateRect("NavRow_" + title.Replace(" ", ""), parent, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(470, 58), Vector2.zero);
+            LayoutElement le = rowObj.AddComponent<LayoutElement>();
+            le.preferredHeight = 58;
+            le.minHeight = 58;
+
+            Image bg = AddPanelFrame(rowObj, new Color(0.165f, 0.122f, 0.086f, 0.93f), GoldBorder);
+            Button btn = rowObj.AddComponent<Button>();
+            btn.targetGraphic = bg;
+            ColorBlock cb = btn.colors;
+            cb.normalColor = Color.white;
+            cb.highlightedColor = new Color(1.22f, 1.12f, 0.90f, 1f);
+            cb.pressedColor = new Color(0.85f, 0.80f, 0.72f, 1f);
+            btn.colors = cb;
+
+            AddText(CreateRect("Chevron", rowObj.transform, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(28, 40), new Vector2(28, 0)),
+                ">", 16, TextSecondary, TextAnchor.MiddleCenter, FontStyle.Bold);
+
+            AddText(CreateRect("Title", rowObj.transform, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(220, 40), new Vector2(162, 0)),
+                title, 18, TextPrimary, TextAnchor.MiddleLeft, FontStyle.Bold);
+
+            arrowTxt = null;
+            if (!string.IsNullOrEmpty(arrow))
+            {
+                GameObject arrObj = CreateRect("Arrow", rowObj.transform, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(26, 26), new Vector2(158, 0));
+                arrowTxt = AddText(arrObj, arrow, 12, TextSecondary, TextAnchor.MiddleCenter, FontStyle.Bold);
+            }
+
+            if (!string.IsNullOrEmpty(tagLabel))
+            {
+                GameObject tagObj = CreateRect("PillTag", rowObj.transform, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(138, 24), new Vector2(310, 0));
+                Image tagImg = AddPanelFrame(tagObj, tagBgColor, tagLabel == "104 CARDS" ? CyanAccent : BronzeBorder);
+                tagImg.raycastTarget = false;
+                Color tagTxtColor = tagLabel == "104 CARDS" ? new Color(0.75f, 0.95f, 1f) : TextSecondary;
+                AddText(CreateStretchRect("Txt", tagObj.transform), tagLabel, 11, tagTxtColor, TextAnchor.MiddleCenter, FontStyle.Bold);
+            }
+
+            return btn;
+        }
+
+        private static Button CreatePlaySubOption(string title, string subtitle, Color accentColor, Transform parent)
+        {
+            GameObject btnObj = CreateRect("Sub_" + title.Replace(" ", ""), parent, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(440, 62), Vector2.zero);
+            LayoutElement le = btnObj.AddComponent<LayoutElement>();
+            le.preferredHeight = 62;
+            le.minHeight = 62;
+
+            Image bg = AddPanelFrame(btnObj, BtnDark, GoldBorder);
+            Button btn = btnObj.AddComponent<Button>();
+            btn.targetGraphic = bg;
+            ColorBlock cb = btn.colors;
+            cb.normalColor = Color.white;
+            cb.highlightedColor = new Color(1.25f, 1.15f, 0.92f, 1f);
+            cb.pressedColor = new Color(0.84f, 0.78f, 0.70f, 1f);
+            btn.colors = cb;
+
+            GameObject dot = CreateRect("Icon", btnObj.transform, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(16, 16), new Vector2(24, 0));
+            Image dotImg = AddImage(dot, accentColor);
+            dotImg.sprite = CircleSprite;
+            dotImg.raycastTarget = false;
+
+            AddText(CreateRect("Title", btnObj.transform, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(374, 22), new Vector2(236, 12)),
+                title, 14, TextPrimary, TextAnchor.MiddleLeft, FontStyle.Bold);
+            AddText(CreateRect("Sub", btnObj.transform, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(374, 24), new Vector2(236, -12)),
+                subtitle, 10, TextSecondary, TextAnchor.MiddleLeft);
+
+            return btn;
+        }
+
+        private static Button CreateGhostTextButton(string label, Transform parent, Vector2 anchoredPos, float width)
+        {
+            GameObject obj = CreateRect("Link_" + label.Replace(" ", ""), parent, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(width, 24), anchoredPos);
+            Image hit = AddImage(obj, Color.clear);
+            Button btn = obj.AddComponent<Button>();
+            btn.targetGraphic = hit;
+            AddText(CreateStretchRect("Txt", obj.transform), "•  " + label, 12, TextSecondary, TextAnchor.MiddleLeft);
+            return btn;
+        }
+
         // ==========================================
-        // 2. CUSTOM GAME LOBBY (PASS & PLAY / BOTS)
+        // 2. TITLE MODALS (COLLECTION 16 RELICS, DATA BANK, QUESTS, INFO)
+        // ==========================================
+        private static TitleModalsUI BuildTitleModals(Transform parent, MainMenuAssetRefs assets)
+        {
+            GameObject host = CreateStretchRect("TitleModalsController", parent);
+            TitleModalsUI ctrl = host.AddComponent<TitleModalsUI>();
+            ctrl.SetAssetRefs(assets);
+
+            // --- A. Collection (Historical Artifact Codex - 16 Relics) ---
+            GameObject colModal = CreateStretchPanel("CollectionModal", host.transform, new Color(0f, 0f, 0f, 0.80f));
+            GameObject colBox = CreateRect("Box", colModal.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(1060, 740), Vector2.zero);
+            AddPanelFrame(colBox, PanelDark, GoldBorder);
+
+            BuildModalHeader(colBox.transform, "HISTORICAL ARTIFACT CODEX", "Archival repository of all 16 authentic Philippine historical relics across timelines",
+                "16 RELICS CATALOGED", out Button colXBtn);
+
+            GameObject filterRow = CreateRect("FilterRow", colBox.transform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(1000, 38), new Vector2(0, -108));
+            string[] filterLabels = { "All Relics (16)", "Spanish Era (4)", "American Era (4)", "Japanese Era (4)", "Myth & Legend (4)" };
+            List<Button> filterBtns = new List<Button>(5);
+            for (int f = 0; f < 5; f++)
+            {
+                float fx = -396f + f * 198f;
+                Button fb = CreateMenuButton(filterLabels[f], filterRow.transform, new Vector2(fx, 0), 188, 32,
+                    f == 0 ? new Color(0.961f, 0.720f, 0.180f, 0.20f) : BtnDark,
+                    f == 0 ? GoldAccent : BronzeBorder,
+                    f == 0 ? GoldAccent : TextPrimary, 11);
+                filterBtns.Add(fb);
+            }
+
+            // Scrollable 4-column grid for all 16 relics
+            GameObject colScrollObj = CreateRect("RelicsScroll", colBox.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(1000, 500), new Vector2(0, -32));
+            AddPanelFrame(colScrollObj, new Color(0.06f, 0.045f, 0.035f, 0.85f), BronzeBorder);
+            ScrollRect colSr = colScrollObj.AddComponent<ScrollRect>();
+            colSr.horizontal = false;
+            colSr.scrollSensitivity = 28f;
+
+            GameObject colViewport = CreateStretchPanel("Viewport", colScrollObj.transform, Color.clear);
+            colViewport.AddComponent<Mask>().showMaskGraphic = false;
+            colSr.viewport = colViewport.GetComponent<RectTransform>();
+
+            GameObject colContent = CreateRect("Content", colViewport.transform, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0, 800), Vector2.zero);
+            colContent.GetComponent<RectTransform>().pivot = new Vector2(0.5f, 1f);
+            colSr.content = colContent.GetComponent<RectTransform>();
+
+            GridLayoutGroup colGrid = colContent.AddComponent<GridLayoutGroup>();
+            colGrid.padding = new RectOffset(16, 16, 16, 16);
+            colGrid.cellSize = new Vector2(230, 214);
+            colGrid.spacing = new Vector2(14, 14);
+            colGrid.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
+            colGrid.constraintCount = 4;
+
+            ContentSizeFitter colCsf = colContent.AddComponent<ContentSizeFitter>();
+            colCsf.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+
+            var artifacts = CastawayRoleCatalog.AllArtifacts;
+            List<GameObject> relicCards = new List<GameObject>(artifacts.Count);
+            List<EraType> relicEras = new List<EraType>(artifacts.Count);
+
+            for (int i = 0; i < artifacts.Count; i++)
+            {
+                var art = artifacts[i];
+                GameObject card = new GameObject($"RelicCard_{i + 1}");
+                card.transform.SetParent(colContent.transform, false);
+                AddPanelFrame(card, CardDark, BronzeBorder);
+
+                GameObject iconBox = CreateRect("IconBox", card.transform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(82, 82), new Vector2(0, -52));
+                AddPanelFrame(iconBox, new Color(0.07f, 0.055f, 0.045f, 0.9f), BronzeBorder);
+                GameObject iconImgObj = CreateRect("Sprite", iconBox.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(68, 68), Vector2.zero);
+                Image iconImg = AddImage(iconImgObj, Color.white);
+                iconImg.preserveAspect = true;
+                if (assets != null && assets.ArtifactIcons != null && i < assets.ArtifactIcons.Count && assets.ArtifactIcons[i] != null)
+                {
+                    iconImg.sprite = assets.ArtifactIcons[i];
+                }
+
+                AddText(CreateRect("Nick", card.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(210, 32), new Vector2(0, -14)),
+                    art.Nickname.ToUpper(), 12, GoldAccent, TextAnchor.MiddleCenter, FontStyle.Bold);
+                AddText(CreateRect("Name", card.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(210, 32), new Vector2(0, -44)),
+                    art.Name, 11, TextPrimary, TextAnchor.MiddleCenter);
+
+                Color eraColor = GetEraAccent(art.Era);
+                GameObject eraBadge = CreateRect("EraBadge", card.transform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(150, 24), new Vector2(0, 22));
+                AddPanelFrame(eraBadge, new Color(eraColor.r * 0.25f, eraColor.g * 0.25f, eraColor.b * 0.25f, 0.9f), eraColor);
+                AddText(CreateStretchRect("Txt", eraBadge.transform), GetEraLabel(art.Era), 10, eraColor, TextAnchor.MiddleCenter, FontStyle.Bold);
+
+                relicCards.Add(card);
+                relicEras.Add(art.Era);
+            }
+
+            Button colCloseBtn = CreateMenuButton("CLOSE CODEX", colBox.transform, new Vector2(0, -330), 960, 42,
+                BtnDark, GoldBorder, TextPrimary, 12);
+            colModal.SetActive(false);
+
+            // --- B. Historical Data Bank Modal (Clues, Events, Dangers) ---
+            GameObject dbModal = CreateStretchPanel("DataBankModal", host.transform, new Color(0f, 0f, 0f, 0.80f));
+            GameObject dbBox = CreateRect("Box", dbModal.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(1060, 720), Vector2.zero);
+            AddPanelFrame(dbBox, PanelDark, GoldBorder);
+
+            BuildModalHeader(dbBox.transform, "HISTORICAL DATA BANK", "Archival repository of Clues, Historic Encounters, and Hazard Anomalies",
+                "104 RECORDS ARCHIVED", out Button dbXBtn);
+
+            GameObject dbTabs = CreateRect("CategoryTabs", dbBox.transform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(980, 40), new Vector2(0, -108));
+            Button dbCluesBtn = CreateMenuButton("CLUES & DECOYS (64)", dbTabs.transform, new Vector2(-320, 0), 300, 36,
+                new Color(0.961f, 0.720f, 0.180f, 0.22f), GoldAccent, GoldAccent, 12);
+            Button dbEventsBtn = CreateMenuButton("HISTORICAL EVENTS (20)", dbTabs.transform, new Vector2(0, 0), 300, 36,
+                BtnDark, BronzeBorder, TextPrimary, 12);
+            Button dbDangersBtn = CreateMenuButton("HAZARDS & DANGERS (20)", dbTabs.transform, new Vector2(320, 0), 300, 36,
+                BtnDark, BronzeBorder, TextPrimary, 12);
+
+            GameObject dbGridArea = CreateRect("CardGrid", dbBox.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(1000, 470), new Vector2(0, -28));
+            AddPanelFrame(dbGridArea, new Color(0.06f, 0.045f, 0.035f, 0.85f), BronzeBorder);
+            List<Image> dbCardImages = new List<Image>(8);
+            List<Text> dbCardLabels = new List<Text>(8);
+
+            for (int i = 0; i < 8; i++)
+            {
+                int col = i % 4;
+                int row = i / 4;
+                float cx = -354f + col * 236f;
+                float cy = (row == 0) ? 114f : -114f;
+
+                GameObject slot = CreateRect($"CardSlot_{i + 1}", dbGridArea.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(216, 212), new Vector2(cx, cy));
+                AddPanelFrame(slot, CardDark, BronzeBorder);
+
+                GameObject cardSpriteObj = CreateRect("CardArtwork", slot.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(180, 152), new Vector2(0, 14));
+                Image cardImg = AddImage(cardSpriteObj, Color.white);
+                cardImg.preserveAspect = true;
+                dbCardImages.Add(cardImg);
+
+                Text lbl = AddText(CreateRect("Label", slot.transform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(196, 28), new Vector2(0, 18)),
+                    $"Record #{i + 1}", 11, GoldAccent, TextAnchor.MiddleCenter, FontStyle.Bold);
+                dbCardLabels.Add(lbl);
+            }
+
+            Button dbCloseBtn = CreateMenuButton("CLOSE DATA BANK", dbBox.transform, new Vector2(0, -318), 320, 42,
+                BtnDark, GoldBorder, TextPrimary, 12);
+            dbModal.SetActive(false);
+
+            // --- C. Chronosphere Directives (Quests Modal) ---
+            GameObject qModal = CreateStretchPanel("QuestsModal", host.transform, new Color(0f, 0f, 0f, 0.80f));
+            GameObject qBox = CreateRect("Box", qModal.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(760, 560), Vector2.zero);
+            AddPanelFrame(qBox, PanelDark, GoldBorder);
+
+            BuildModalHeader(qBox.transform, "CHRONOSPHERE DIRECTIVES", "Daily operational mandates to keep spacetime entropy below critical breach",
+                "4 DIRECTIVES", out Button qXBtn);
+
+            string[] qTitles =
+            {
+                "Timeline Stabilizer",
+                "Relic Excavation Unit",
+                "Temporal Pathfinder",
+                "Anomaly Containment"
+            };
+            string[] qDescs =
+            {
+                "Complete 1 Expedition match against AI or human operatives (+250 Chrono Shards)",
+                "Collect 3 matching Artifact Clues in a single timeline run (+150 Chrono Shards)",
+                "Traverse 4 Time Gates across distinct Philippine eras (+200 Chrono Shards)",
+                "Clear a Hazard encounter using Aegis Shield or Strategist support (+175 Chrono Shards)"
+            };
+            string[] qProgs = { "1 / 1 COMPLETE", "2 / 3", "1 / 4", "0 / 1" };
+
+            Button claimBtn1 = null;
+            Text claimTxt1 = null;
+
+            for (int q = 0; q < 4; q++)
+            {
+                float qy = 92f - q * 88f;
+                GameObject qCard = CreateRect($"Directive_{q + 1}", qBox.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(690, 76), new Vector2(0, qy));
+                AddPanelFrame(qCard, CardDark, q == 0 ? GoldAccent : BronzeBorder);
+
+                AddText(CreateRect("Title", qCard.transform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(460, 24), new Vector2(246, -20)),
+                    qTitles[q], 14, q == 0 ? GoldAccent : TextPrimary, TextAnchor.MiddleLeft, FontStyle.Bold);
+                AddText(CreateRect("Desc", qCard.transform, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(490, 32), new Vector2(261, -12)),
+                    qDescs[q], 11, TextSecondary, TextAnchor.MiddleLeft);
+
+                if (q == 0)
+                {
+                    claimBtn1 = CreateMenuButton("CLAIM REWARD", qCard.transform, new Vector2(260, 0), 146, 36,
+                        new Color(0.961f, 0.720f, 0.180f, 0.24f), GoldAccent, GoldAccent, 11);
+                    claimTxt1 = claimBtn1.GetComponentInChildren<Text>();
+                }
+                else
+                {
+                    GameObject pill = CreateRect("Progress", qCard.transform, new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(110, 28), new Vector2(-72, 0));
+                    AddPanelFrame(pill, BtnDark, BronzeBorder);
+                    AddText(CreateStretchRect("Txt", pill.transform), qProgs[q], 11, TextSecondary, TextAnchor.MiddleCenter, FontStyle.Bold);
+                }
+            }
+
+            Button qCloseBtn = CreateMenuButton("ACKNOWLEDGE DIRECTIVES", qBox.transform, new Vector2(0, -234), 320, 42,
+                new Color(0.961f, 0.720f, 0.180f, 0.18f), GoldAccent, GoldAccent, 12);
+            qModal.SetActive(false);
+
+            // --- D. Simple Info Modal (Profile, Friends, Bug Report, Map Studio) ---
+            GameObject iModal = CreateStretchPanel("InfoModal", host.transform, new Color(0f, 0f, 0f, 0.80f));
+            GameObject iBox = CreateRect("Box", iModal.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(620, 380), Vector2.zero);
+            AddPanelFrame(iBox, PanelDark, GoldBorder);
+
+            Text iTitle = null;
+            Text iSub = null;
+            GameObject hdrBar = CreateRect("HeaderBar", iBox.transform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(620, 80), new Vector2(0, -40));
+            AddImage(hdrBar, HeaderDark);
+            AddImage(CreateRect("HdrRule", hdrBar.transform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(620, 2), Vector2.zero), BronzeBorder);
+            iTitle = AddText(CreateRect("Title", hdrBar.transform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(480, 30), new Vector2(264, -24)),
+                "OPERATIVE DOSSIER", 18, TextPrimary, TextAnchor.MiddleLeft, FontStyle.Bold);
+            iSub = AddText(CreateRect("Sub", hdrBar.transform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(480, 22), new Vector2(264, -52)),
+                "Field Notice", 11, TextSecondary, TextAnchor.MiddleLeft);
+            Button iXBtn = CreateMenuButton("X", hdrBar.transform, new Vector2(276, 0), 34, 34, BtnDark, GoldBorder, GoldAccent, 12);
+
+            Text iBody = AddText(CreateRect("Body", iBox.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(560, 180), new Vector2(0, -10)),
+                "Notice details...", 13, TextPrimary, TextAnchor.UpperLeft);
+
+            Button iCloseBtn = CreateMenuButton("CLOSE", iBox.transform, new Vector2(0, -148), 220, 40,
+                BtnDark, GoldBorder, GoldAccent, 12);
+            iModal.SetActive(false);
+
+            // Wire TitleModalsUI serialized fields
+            SetPrivateField(ctrl, "collectionModal", colModal);
+            SetPrivateField(ctrl, "collectionCloseBtn", colCloseBtn);
+            SetPrivateField(ctrl, "collectionCloseXBtn", colXBtn);
+            SetPrivateField(ctrl, "collectionFilterBtns", filterBtns);
+            SetPrivateField(ctrl, "collectionCards", relicCards);
+            SetPrivateField(ctrl, "collectionCardEras", relicEras);
+
+            SetPrivateField(ctrl, "dataBankModal", dbModal);
+            SetPrivateField(ctrl, "dataBankCloseBtn", dbCloseBtn);
+            SetPrivateField(ctrl, "dataBankCloseXBtn", dbXBtn);
+            SetPrivateField(ctrl, "dataTabCluesBtn", dbCluesBtn);
+            SetPrivateField(ctrl, "dataTabEventsBtn", dbEventsBtn);
+            SetPrivateField(ctrl, "dataTabDangersBtn", dbDangersBtn);
+            SetPrivateField(ctrl, "dataCardImages", dbCardImages);
+            SetPrivateField(ctrl, "dataCardLabels", dbCardLabels);
+
+            SetPrivateField(ctrl, "questsModal", qModal);
+            SetPrivateField(ctrl, "questsCloseBtn", qCloseBtn);
+            SetPrivateField(ctrl, "questsCloseXBtn", qXBtn);
+            SetPrivateField(ctrl, "claimQuest1Btn", claimBtn1);
+            SetPrivateField(ctrl, "claimQuest1Text", claimTxt1);
+
+            SetPrivateField(ctrl, "infoModal", iModal);
+            SetPrivateField(ctrl, "infoTitleText", iTitle);
+            SetPrivateField(ctrl, "infoSubtitleText", iSub);
+            SetPrivateField(ctrl, "infoBodyText", iBody);
+            SetPrivateField(ctrl, "infoCloseBtn", iCloseBtn);
+            SetPrivateField(ctrl, "infoCloseXBtn", iXBtn);
+
+            return ctrl;
+        }
+
+        private static void BuildModalHeader(Transform boxTransform, string title, string subtitle, string rightPill, out Button closeXBtn)
+        {
+            RectTransform boxRt = boxTransform.GetComponent<RectTransform>();
+            float width = boxRt.sizeDelta.x;
+
+            GameObject hdr = CreateRect("ModalHeader", boxTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(width, 80), new Vector2(0, -40));
+            AddImage(hdr, HeaderDark);
+            AddImage(CreateRect("BottomRule", hdr.transform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(width, 2), Vector2.zero), BronzeBorder);
+
+            GameObject iconBox = CreateRect("HdrIcon", hdr.transform, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(44, 44), new Vector2(42, 0));
+            AddPanelFrame(iconBox, BtnDark, GoldBorder);
+            AddText(CreateStretchRect("Txt", iconBox.transform), "★", 18, GoldAccent, TextAnchor.MiddleCenter, FontStyle.Bold);
+
+            AddText(CreateRect("Title", hdr.transform, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(620, 28), new Vector2(388, 12)),
+                title, 20, TextPrimary, TextAnchor.MiddleLeft, FontStyle.Bold);
+            AddText(CreateRect("Subtitle", hdr.transform, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(680, 20), new Vector2(418, -14)),
+                subtitle, 11, TextSecondary, TextAnchor.MiddleLeft);
+
+            if (!string.IsNullOrEmpty(rightPill))
+            {
+                GameObject pill = CreateRect("HeaderBadge", hdr.transform, new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(190, 32), new Vector2(-168, 0));
+                AddPanelFrame(pill, BtnDark, GoldBorder);
+                AddText(CreateStretchRect("Txt", pill.transform), rightPill, 11, GoldAccent, TextAnchor.MiddleCenter, FontStyle.Bold);
+            }
+
+            closeXBtn = CreateMenuButton("X", hdr.transform, Vector2.zero, 36, 36, BtnDark, GoldBorder, GoldAccent, 13);
+            RectTransform xRt = closeXBtn.GetComponent<RectTransform>();
+            xRt.anchorMin = new Vector2(1f, 0.5f);
+            xRt.anchorMax = new Vector2(1f, 0.5f);
+            xRt.anchoredPosition = new Vector2(-36, 0);
+        }
+
+        // ==========================================
+        // 3. CUSTOM GAME LOBBY (Matches latest_lobby_custom.png)
         // ==========================================
         private static CustomLobbyUI BuildCustomLobbyPanel(Transform parent, MainMenuAssetRefs assets)
         {
-            GameObject root = CreateStretchPanel("CustomLobbyPanel", parent, BgDark);
+            GameObject root = CreateStretchPanel("CustomLobbyPanel", parent, new Color(0.03f, 0.024f, 0.02f, 0.88f));
             CustomLobbyUI lobbyUI = root.AddComponent<CustomLobbyUI>();
-
             if (assets != null && assets.RolePortraits != null)
             {
                 lobbyUI.SetRolePortraits(assets.RolePortraits);
             }
 
-            GameObject headerObj = CreateRect("LobbyTitle", root.transform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(700, 46), new Vector2(0, -34));
-            AddText(headerObj, "MISSION BRIEFING", 30, GoldAccent, TextAnchor.MiddleCenter, FontStyle.Bold);
-
-            // Top Mode Tabs
-            GameObject tabRow = CreateRect("ModeTabs", root.transform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(760, 38), new Vector2(0, -82));
-            Button localTab = CreateMenuButton("PASS & PLAY (LOCAL / BOTS)", tabRow.transform, new Vector2(-192, 0), 372, 36,
-                new Color(0.91f, 0.77f, 0.28f, 0.18f), GoldAccent, GoldAccent);
-            localTab.interactable = false;
-
-            Button onlineTab = CreateMenuButton("ONLINE MULTIPLAYER", tabRow.transform, new Vector2(192, 0), 372, 36,
-                GlassBg, new Color(1f, 1f, 1f, 0.18f), TextSecondary);
-
-            // Main Panel Box
-            GameObject box = CreateRect("LobbyPanelBox", root.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(1040, 620), new Vector2(0, -24));
+            GameObject box = CreateRect("StagingFrame", root.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(1140, 820), Vector2.zero);
             AddPanelFrame(box, PanelDark, GoldBorder);
 
-            GameObject secTitle = CreateRect("SectionTitle", box.transform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(960, 26), new Vector2(0, -24));
-            AddText(secTitle, "CUSTOM LOBBY: CONFIGURE CASTAWAY SLOTS (HUMAN / AI / CLOSED)", 13, TextSecondary, TextAnchor.MiddleLeft, FontStyle.Bold);
+            BuildModalHeader(box.transform, "CHRONO EXPEDITION STAGING",
+                "Operative Cadre Configuration & Spacetime Timeline Synchronization", "4 OPERATIVES", out Button closeXBtn);
 
-            // Preset Bar
-            GameObject presetBar = CreateRect("PresetBar", box.transform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(960, 36), new Vector2(0, -60));
-            Button p1v3 = CreateMenuButton("1 Player vs 3 Bots", presetBar.transform, new Vector2(-366, 0), 220, 32, GlassBg, new Color(1f, 1f, 1f, 0.16f), TextPrimary, 11);
-            Button p2v2 = CreateMenuButton("2 Players vs 2 Bots", presetBar.transform, new Vector2(-122, 0), 220, 32, GlassBg, new Color(1f, 1f, 1f, 0.16f), TextPrimary, 11);
-            Button p4h = CreateMenuButton("4 Humans (Pass & Play)", presetBar.transform, new Vector2(122, 0), 220, 32, GlassBg, new Color(1f, 1f, 1f, 0.16f), TextPrimary, 11);
-            Button pShuffle = CreateMenuButton("Shuffle Roles", presetBar.transform, new Vector2(366, 0), 220, 32, GlassBg, GoldBorder, GoldAccent, 11);
+            // Mode tabs
+            GameObject tabRow = CreateRect("ModeTabs", box.transform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(1070, 40), new Vector2(0, -108));
+            Button localTab = CreateMenuButton("LOCAL EXPEDITION", tabRow.transform, new Vector2(-270, 0), 526, 36,
+                new Color(0.55f, 0.40f, 0.14f, 0.45f), GoldAccent, GoldAccent, 12);
+            localTab.interactable = false;
 
-            // 2x2 Slot Cards Grid
+            Button onlineTab = CreateMenuButton("ONLINE MULTIPLAYER", tabRow.transform, new Vector2(270, 0), 526, 36,
+                BtnDark, BronzeBorder, TextPrimary, 12);
+
+            // Section badge + active count
+            GameObject dossierLbl = CreateRect("DossierBadge", box.transform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(270, 26), new Vector2(170, -148));
+            AddPanelFrame(dossierLbl, BtnDark, GoldBorder);
+            AddText(CreateStretchRect("Txt", dossierLbl.transform), "OPERATIVE CADRE DOSSIER", 11, GoldAccent, TextAnchor.MiddleCenter, FontStyle.Bold);
+
+            Text countTxt = AddText(CreateRect("ActiveCount", box.transform, new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(260, 26), new Vector2(-164, -148)),
+                "4 / 4 OPERATIVES READY", 11, GoldAccent, TextAnchor.MiddleRight, FontStyle.Bold);
+
+            // 6 Presets (matching LobbyScreen.jsx)
+            GameObject presetBar = CreateRect("PresetBar", box.transform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(1070, 74), new Vector2(0, -206));
+            Button p1v3 = CreateMenuButton("Solo (1 Human + 3 AI)", presetBar.transform, new Vector2(-362, 18), 344, 30, BtnDark, GoldBorder, TextPrimary, 11);
+            Button pRogueChrono = CreateMenuButton("Rogue & Chronomancer", presetBar.transform, new Vector2(0, 18), 344, 30, BtnDark, GoldBorder, GoldAccent, 11);
+            Button p2v2 = CreateMenuButton("Dual Strike (2H + 2 AI)", presetBar.transform, new Vector2(362, 18), 344, 30, BtnDark, GoldBorder, TextPrimary, 11);
+            Button p4h = CreateMenuButton("Full Cadre (4 Humans)", presetBar.transform, new Vector2(-362, -18), 344, 30, BtnDark, GoldBorder, TextPrimary, 11);
+            Button pSpec = CreateMenuButton("Spectator Sim (AI Bots)", presetBar.transform, new Vector2(0, -18), 344, 30, BtnDark, GoldBorder, TextPrimary, 11);
+            Button pShuffle = CreateMenuButton("Rebalance Roles", presetBar.transform, new Vector2(362, -18), 344, 30, BtnDark, GoldBorder, GoldAccent, 11);
+
+            // 4 Wide Horizontal Slot Cards (matching latest_lobby_custom.png)
             List<CustomLobbySlotWidgets> widgets = new List<CustomLobbySlotWidgets>(4);
             for (int i = 0; i < 4; i++)
             {
-                int col = i % 2;
-                int row = i / 2;
-                float x = (col == 0) ? -245f : 245f;
-                float y = (row == 0) ? 95f : -95f;
-
-                var slotW = CreateCustomLobbySlotCard(box.transform, i, new Vector2(x, y), assets);
+                float y = 104f - i * 116f;
+                var slotW = CreateCustomLobbyHorizontalCard(box.transform, i, new Vector2(0, y), assets);
                 widgets.Add(slotW);
             }
 
-            // Footer
-            Button btnBack = CreateMenuButton("BACK TO MENU", box.transform, new Vector2(-370, -264), 190, 42,
-                GlassBg, new Color(1f, 1f, 1f, 0.2f), TextPrimary, 12);
-
-            GameObject countObj = CreateRect("ActiveCount", box.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(240, 32), new Vector2(40, -264));
-            Text countTxt = AddText(countObj, "Active Castaways: 4 / 4", 13, TextSecondary, TextAnchor.MiddleRight);
-
-            Button btnLaunch = CreateMenuButton("LAUNCH MISSION (4 CASTAWAYS)", box.transform, new Vector2(320, -264), 300, 44,
-                new Color(0.91f, 0.77f, 0.28f, 0.22f), GoldAccent, GoldAccent, 12);
+            // Footer actions
+            Button btnBack = CreateMenuButton("RETURN TO MENU", box.transform, new Vector2(-370, -372), 230, 42,
+                BtnDark, BronzeBorder, TextPrimary, 12);
+            Button btnLaunch = CreateMenuButton("LAUNCH EXPEDITION (4 OPERATIVES)", box.transform, new Vector2(210, -372), 510, 44,
+                new Color(0.961f, 0.720f, 0.180f, 0.24f), GoldAccent, GoldAccent, 13);
             Text launchTxt = btnLaunch.GetComponentInChildren<Text>();
 
             SetPrivateField(lobbyUI, "preset1v3Button", p1v3);
+            SetPrivateField(lobbyUI, "presetRogueChronoButton", pRogueChrono);
             SetPrivateField(lobbyUI, "preset2v2Button", p2v2);
             SetPrivateField(lobbyUI, "preset4HumanButton", p4h);
+            SetPrivateField(lobbyUI, "presetSpectatorButton", pSpec);
             SetPrivateField(lobbyUI, "presetShuffleButton", pShuffle);
             SetPrivateField(lobbyUI, "slotWidgets", widgets);
             SetPrivateField(lobbyUI, "activeCastawaysCountText", countTxt);
             SetPrivateField(lobbyUI, "backButton", btnBack);
+            SetPrivateField(lobbyUI, "closeXButton", closeXBtn);
             SetPrivateField(lobbyUI, "switchToOnlineButton", onlineTab);
             SetPrivateField(lobbyUI, "launchMissionButton", btnLaunch);
             SetPrivateField(lobbyUI, "launchMissionButtonText", launchTxt);
@@ -362,62 +873,63 @@ namespace Panahon.UI.MainMenu
             return lobbyUI;
         }
 
-        private static CustomLobbySlotWidgets CreateCustomLobbySlotCard(Transform parent, int index, Vector2 anchoredPos, MainMenuAssetRefs assets)
+        private static CustomLobbySlotWidgets CreateCustomLobbyHorizontalCard(Transform parent, int index, Vector2 anchoredPos, MainMenuAssetRefs assets)
         {
             var w = new CustomLobbySlotWidgets();
-            GameObject card = CreateRect($"CustomSlot_{index + 1}", parent, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(470, 174), anchoredPos);
-            AddPanelFrame(card, CardDark, new Color(1f, 1f, 1f, 0.14f));
+            GameObject card = CreateRect($"CustomSlot_{index + 1}", parent, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(1070, 106), anchoredPos);
+            AddPanelFrame(card, CardDark, BronzeBorder);
             w.Root = card;
 
-            GameObject stripe = CreateRect("AccentBorder", card.transform, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(6, 174), new Vector2(3, 0));
+            GameObject stripe = CreateRect("AccentBorder", card.transform, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(6, 106), new Vector2(3, 0));
             w.AccentBorder = AddImage(stripe, CastawayRoleCatalog.PlayerSlotColors[index]);
 
-            // Header row
-            GameObject hdrObj = CreateRect("SlotHeader", card.transform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(150, 24), new Vector2(94, -20));
-            w.SlotHeaderText = AddText(hdrObj, $"SLOT {index + 1}", 12, CastawayRoleCatalog.PlayerSlotColors[index], TextAnchor.MiddleLeft, FontStyle.Bold);
-
-            GameObject badgeObj = CreateRect("Badge", card.transform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(68, 20), new Vector2(205, -20));
-            w.BadgeBackground = AddImage(badgeObj, new Color(0.2f, 0.5f, 0.9f, 0.25f));
-            w.BadgeText = AddText(CreateStretchRect("Txt", badgeObj.transform), "HUMAN", 10, Color.white, TextAnchor.MiddleCenter, FontStyle.Bold);
-
-            w.SlotTypeDropdown = CreateDropdown("SlotTypeDropdown", card.transform, new Vector2(154, -20), 140, 26,
-                new[] { "Human", "Computer (AI)", "Closed" }, new Vector2(1f, 1f));
-            w.SlotTypeDropdown.GetComponent<RectTransform>().anchoredPosition = new Vector2(-84, -20);
-
-            // Active Body Group
+            // Left portrait box
             GameObject activeGroup = CreateStretchRect("ActiveBody", card.transform);
             w.ActiveBodyGroup = activeGroup;
 
-            GameObject portraitObj = CreateRect("Portrait", activeGroup.transform, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(68, 68), new Vector2(50, 8));
-            AddPanelFrame(portraitObj, new Color(0.05f, 0.06f, 0.1f, 0.9f), new Color(1f, 1f, 1f, 0.15f));
-            GameObject portraitImgObj = CreateStretchPanel("Sprite", portraitObj.transform, Color.white);
-            w.PortraitImage = portraitImgObj.GetComponent<Image>();
+            GameObject portraitObj = CreateRect("Portrait", activeGroup.transform, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(72, 72), new Vector2(56, 0));
+            AddPanelFrame(portraitObj, new Color(0.06f, 0.045f, 0.035f, 0.95f), BronzeBorder);
+            GameObject portraitImgObj = CreateRect("Sprite", portraitObj.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(60, 60), Vector2.zero);
+            w.PortraitImage = AddImage(portraitImgObj, Color.white);
             w.PortraitImage.preserveAspect = true;
             if (assets != null && assets.RolePortraits != null && index < assets.RolePortraits.Count)
             {
                 w.PortraitImage.sprite = assets.RolePortraits[index];
             }
 
-            w.PlayerNameInput = CreateInputField("NameInput", activeGroup.transform, new Vector2(46, 20), 232, 28, $"Player {index + 1}", 12);
+            // Slot Header + Badge + SlotTypeDropdown (Top row of card)
+            w.SlotHeaderText = AddText(CreateRect("SlotHeader", card.transform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(88, 22), new Vector2(150, -18)),
+                $"SLOT {index + 1}", 11, CastawayRoleCatalog.PlayerSlotColors[index], TextAnchor.MiddleLeft, FontStyle.Bold);
 
-            w.AiDifficultyDropdown = CreateDropdown("DifficultyDropdown", activeGroup.transform, new Vector2(194, 20), 86, 28,
-                new[] { "Easy", "Normal", "Hard" }, new Vector2(0.5f, 0.5f));
-            w.AiDifficultyDropdown.GetComponent<RectTransform>().anchoredPosition = new Vector2(180, 20);
+            GameObject badgeObj = CreateRect("Badge", card.transform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(114, 22), new Vector2(238, -18));
+            w.BadgeBackground = AddPanelFrame(badgeObj, BtnDark, GoldBorder);
+            w.BadgeText = AddText(CreateStretchRect("Txt", badgeObj.transform), "OPERATIVE", 10, GoldAccent, TextAnchor.MiddleCenter, FontStyle.Bold);
+
+            w.SlotTypeDropdown = CreateDropdown("SlotTypeDropdown", card.transform, new Vector2(-106, -18), 184, 26,
+                new[] { "Human Player", "CPU Bot", "Deactivated" }, new Vector2(1f, 1f));
+
+            // Middle row inside ActiveBody: Name Input | Difficulty Dropdown (bots) | 6-Role Dropdown
+            w.PlayerNameInput = CreateInputField("NameInput", activeGroup.transform, new Vector2(-292, 0), 272, 32, $"Operative {index + 1}", 12);
+
+            w.AiDifficultyDropdown = CreateDropdown("DifficultyDropdown", activeGroup.transform, new Vector2(-62, 0), 168, 32,
+                new[] { "Easy AI", "Standard AI", "Hard AI" }, new Vector2(0.5f, 0.5f));
+            w.AiDifficultyDropdown.GetComponent<RectTransform>().anchoredPosition = new Vector2(-62, 0);
 
             var roles = CastawayRoleCatalog.AllRoles;
             string[] roleLabels = new string[roles.Count];
-            for (int r = 0; r < roles.Count; r++) roleLabels[r] = $"{roles[r].DisplayName} ({roles[r].PassiveName})";
+            for (int r = 0; r < roles.Count; r++) roleLabels[r] = $"{roles[r].DisplayName}";
 
-            w.RoleDropdown = CreateDropdown("RoleDropdown", activeGroup.transform, new Vector2(88, -16), 336, 28,
+            w.RoleDropdown = CreateDropdown("RoleDropdown", activeGroup.transform, new Vector2(274, 0), 482, 32,
                 roleLabels, new Vector2(0.5f, 0.5f));
 
-            GameObject abObj = CreateRect("Abilities", activeGroup.transform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(430, 38), new Vector2(8, 22));
-            w.AbilitiesSummaryText = AddText(abObj, "Active & Passive", 11, TextSecondary, TextAnchor.MiddleLeft);
+            // Bottom row: Passive / Active summary
+            GameObject abObj = CreateRect("Abilities", activeGroup.transform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(936, 22), new Vector2(46, 16));
+            w.AbilitiesSummaryText = AddText(abObj, "Passive & Active", 11, TextSecondary, TextAnchor.MiddleLeft);
 
-            // Closed Body Group
+            // Closed body
             GameObject closedGroup = CreateStretchRect("ClosedBody", card.transform);
-            AddText(CreateRect("ClosedMsg", closedGroup.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(380, 40), new Vector2(0, -10)),
-                "Slot deactivated (will not participate in match)", 12, TextSecondary, TextAnchor.MiddleCenter);
+            AddText(CreateRect("ClosedMsg", closedGroup.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(540, 30), new Vector2(0, -6)),
+                "Slot deactivated (will not deploy into the timeline expedition)", 12, TextSecondary, TextAnchor.MiddleCenter);
             closedGroup.SetActive(false);
             w.ClosedBodyGroup = closedGroup;
 
@@ -425,58 +937,61 @@ namespace Panahon.UI.MainMenu
         }
 
         // ==========================================
-        // 3. ONLINE MULTIPLAYER LOBBY
+        // 4. ONLINE MULTIPLAYER LOBBY (6 Roles + Duelyst Frame)
         // ==========================================
         private static LobbyRoomUI BuildOnlineLobbyPanel(Transform parent, MainMenuAssetRefs assets)
         {
-            GameObject lobbyObj = CreateStretchPanel("LobbyRoomPanel", parent, BgDark);
+            GameObject lobbyObj = CreateStretchPanel("LobbyRoomPanel", parent, new Color(0.03f, 0.024f, 0.02f, 0.88f));
             LobbyRoomUI lobbyUI = lobbyObj.AddComponent<LobbyRoomUI>();
 
-            GameObject headerObj = CreateRect("LobbyTitle", lobbyObj.transform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(700, 46), new Vector2(0, -34));
-            AddText(headerObj, "MISSION BRIEFING", 30, GoldAccent, TextAnchor.MiddleCenter, FontStyle.Bold);
-
-            GameObject tabRow = CreateRect("ModeTabs", lobbyObj.transform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(760, 38), new Vector2(0, -82));
-            Button localTab = CreateMenuButton("PASS & PLAY (LOCAL / BOTS)", tabRow.transform, new Vector2(-192, 0), 372, 36,
-                GlassBg, new Color(1f, 1f, 1f, 0.18f), TextSecondary);
-            Button onlineTab = CreateMenuButton("ONLINE MULTIPLAYER", tabRow.transform, new Vector2(192, 0), 372, 36,
-                new Color(0.91f, 0.77f, 0.28f, 0.18f), GoldAccent, GoldAccent);
-            onlineTab.interactable = false;
-
-            GameObject box = CreateRect("CenterBox", lobbyObj.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(960, 620), new Vector2(0, -24));
+            GameObject box = CreateRect("CenterBox", lobbyObj.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(1140, 820), Vector2.zero);
             AddPanelFrame(box, PanelDark, GoldBorder);
 
+            BuildModalHeader(box.transform, "CHRONO EXPEDITION STAGING",
+                "Host an anomaly relay room or synchronize via 5-character peer code", "ONLINE RELAY", out Button closeXBtn);
+
+            GameObject tabRow = CreateRect("ModeTabs", box.transform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(1070, 40), new Vector2(0, -108));
+            Button localTab = CreateMenuButton("LOCAL EXPEDITION", tabRow.transform, new Vector2(-270, 0), 526, 36,
+                BtnDark, BronzeBorder, TextPrimary, 12);
+            Button onlineTab = CreateMenuButton("ONLINE MULTIPLAYER", tabRow.transform, new Vector2(270, 0), 526, 36,
+                new Color(0.55f, 0.40f, 0.14f, 0.45f), GoldAccent, GoldAccent, 12);
+            onlineTab.interactable = false;
+
+            GameObject innerBox = CreateRect("BodyArea", box.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(1070, 640), new Vector2(0, -64));
+
             // --- A. Pre-Room Setup Panel ---
-            GameObject setupPanel = CreateStretchRect("SetupPanel", box.transform);
+            GameObject setupPanel = CreateStretchRect("SetupPanel", innerBox.transform);
 
-            Button tabHost = CreateMenuButton("HOST MISSION", setupPanel.transform, new Vector2(-195, 255), 370, 36,
-                new Color(0.91f, 0.77f, 0.28f, 0.18f), GoldAccent, GoldAccent, 12);
-            Button tabJoin = CreateMenuButton("JOIN ANOMALY", setupPanel.transform, new Vector2(195, 255), 370, 36,
-                GlassBg, new Color(1f, 1f, 1f, 0.18f), TextPrimary, 12);
+            Button tabHost = CreateMenuButton("HOST MISSION", setupPanel.transform, new Vector2(-264, 286), 520, 36,
+                new Color(0.961f, 0.720f, 0.180f, 0.22f), GoldAccent, GoldAccent, 12);
+            Button tabJoin = CreateMenuButton("JOIN ANOMALY", setupPanel.transform, new Vector2(264, 286), 520, 36,
+                BtnDark, BronzeBorder, TextPrimary, 12);
 
-            AddText(CreateRect("NameLbl", setupPanel.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(760, 22), new Vector2(0, 205)),
+            AddText(CreateRect("NameLbl", setupPanel.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(1050, 20), new Vector2(0, 240)),
                 "YOUR CASTAWAY CALLSIGN:", 11, TextSecondary, TextAnchor.MiddleLeft, FontStyle.Bold);
-            InputField nameInput = CreateInputField("OnlineNameInput", setupPanel.transform, new Vector2(0, 174), 760, 36, "Temporal Castaway", 14);
+            InputField nameInput = CreateInputField("OnlineNameInput", setupPanel.transform, new Vector2(0, 210), 1050, 36, "Temporal Castaway", 13);
             nameInput.text = "Temporal Castaway";
 
-            AddText(CreateRect("RoleLbl", setupPanel.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(760, 22), new Vector2(0, 130)),
-                "CHOOSE YOUR CASTAWAY ROLE:", 11, TextSecondary, TextAnchor.MiddleLeft, FontStyle.Bold);
+            AddText(CreateRect("RoleLbl", setupPanel.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(1050, 20), new Vector2(0, 170)),
+                "CHOOSE YOUR CASTAWAY ROLE (6 ARCHETYPES):", 11, TextSecondary, TextAnchor.MiddleLeft, FontStyle.Bold);
 
-            Button[] roleBtns = new Button[4];
-            List<Image> roleHighlights = new List<Image>(4);
+            // 6 Role Cards (3 columns x 2 rows)
             var roles = CastawayRoleCatalog.AllRoles;
-            for (int i = 0; i < 4; i++)
+            List<Button> roleBtns = new List<Button>(roles.Count);
+            List<Image> roleHighlights = new List<Image>(roles.Count);
+            for (int i = 0; i < roles.Count; i++)
             {
-                int col = i % 2;
-                int row = i / 2;
-                float rx = (col == 0) ? -192f : 192f;
-                float ry = (row == 0) ? 74f : -8f;
+                int col = i % 3;
+                int row = i / 3;
+                float rx = -354f + (col * 354f);
+                float ry = (row == 0) ? 114f : 34f;
                 var role = roles[i];
 
-                GameObject rCard = CreateRect($"RoleCard_{role.RoleKey}", setupPanel.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(372, 70), new Vector2(rx, ry));
-                Image rBg = AddPanelFrame(rCard, CardDark, new Color(role.ThemeColor.r, role.ThemeColor.g, role.ThemeColor.b, 0.45f));
+                GameObject rCard = CreateRect($"RoleCard_{role.RoleKey}", setupPanel.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(342, 70), new Vector2(rx, ry));
+                Image rBg = AddPanelFrame(rCard, CardDark, new Color(role.ThemeColor.r, role.ThemeColor.g, role.ThemeColor.b, 0.6f));
                 roleHighlights.Add(rBg);
                 Button rBtn = rCard.AddComponent<Button>();
-                roleBtns[i] = rBtn;
+                roleBtns.Add(rBtn);
 
                 GameObject avObj = CreateRect("Avatar", rCard.transform, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(48, 48), new Vector2(34, 0));
                 Image avImg = AddImage(avObj, Color.white);
@@ -486,41 +1001,39 @@ namespace Panahon.UI.MainMenu
                     avImg.sprite = assets.RolePortraits[i];
                 }
 
-                AddText(CreateRect("Info", rCard.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(280, 54), new Vector2(30, 0)),
-                    $"<b>{role.DisplayName}</b>\n<size=11><color=#A09888>{role.PassiveName} • {role.ActiveName}</color></size>", 13, TextPrimary, TextAnchor.MiddleLeft);
+                AddText(CreateRect("Info", rCard.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(262, 54), new Vector2(30, 0)),
+                    $"<b>{role.DisplayName}</b>\n<size=10><color=#B8A690>{role.PassiveName} • {role.ActiveName}</color></size>", 12, TextPrimary, TextAnchor.MiddleLeft);
             }
 
-            // Room Code input (visible on Join)
-            GameObject joinCodeBox = CreateRect("JoinCodeContainer", setupPanel.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(760, 70), new Vector2(0, -90));
-            AddText(CreateRect("CodeLbl", joinCodeBox.transform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(760, 20), new Vector2(0, -10)),
+            GameObject joinCodeBox = CreateRect("JoinCodeContainer", setupPanel.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(1050, 70), new Vector2(0, -64));
+            AddText(CreateRect("CodeLbl", joinCodeBox.transform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(1050, 20), new Vector2(0, -10)),
                 "ANOMALY ROOM CODE:", 11, TextSecondary, TextAnchor.MiddleLeft, FontStyle.Bold);
-            InputField joinCodeInput = CreateInputField("JoinCodeInput", joinCodeBox.transform, new Vector2(0, -12), 760, 38, "e.g. KY72P", 16);
+            InputField joinCodeInput = CreateInputField("JoinCodeInput", joinCodeBox.transform, new Vector2(0, -12), 1050, 38, "e.g. KY72P", 16);
 
-            // Cloud Relay Badge
-            GameObject relayBadge = CreateRect("RelayBadge", setupPanel.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(760, 44), new Vector2(0, -162));
-            AddPanelFrame(relayBadge, new Color(0.23f, 0.51f, 0.96f, 0.12f), new Color(0.23f, 0.51f, 0.96f, 0.35f));
+            GameObject relayBadge = CreateRect("RelayBadge", setupPanel.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(1050, 44), new Vector2(0, -152));
+            AddPanelFrame(relayBadge, new Color(0.11f, 0.25f, 0.36f, 0.45f), CyanAccent);
             AddText(CreateStretchRect("Txt", relayBadge.transform),
-                "  Photon Fusion Cloud / Local Relay Ready • Configure App ID in Settings for live remote sessions.",
-                11, new Color(0.55f, 0.78f, 1f), TextAnchor.MiddleLeft);
+                "  Photon Fusion Cloud / Local Relay Ready  •  Configure App ID in SETTINGS for remote matchmaking.",
+                11, new Color(0.65f, 0.88f, 1f), TextAnchor.MiddleLeft);
 
-            Button btnSetupBack = CreateMenuButton("BACK", setupPanel.transform, new Vector2(-260, -242), 180, 42, GlassBg, new Color(1f, 1f, 1f, 0.2f), TextPrimary, 12);
-            Button btnConnect = CreateMenuButton("CREATE ROOM", setupPanel.transform, new Vector2(240, -242), 240, 44,
-                new Color(0.91f, 0.77f, 0.28f, 0.22f), GoldAccent, GoldAccent, 13);
+            Button btnSetupBack = CreateMenuButton("RETURN TO MENU", setupPanel.transform, new Vector2(-370, -280), 230, 42, BtnDark, BronzeBorder, TextPrimary, 12);
+            Button btnConnect = CreateMenuButton("CREATE ROOM", setupPanel.transform, new Vector2(210, -280), 510, 44,
+                new Color(0.961f, 0.720f, 0.180f, 0.24f), GoldAccent, GoldAccent, 13);
             Text connectTxt = btnConnect.GetComponentInChildren<Text>();
 
             // --- B. Waiting Room Panel ---
-            GameObject waitingPanel = CreateStretchRect("WaitingRoomPanel", box.transform);
+            GameObject waitingPanel = CreateStretchRect("WaitingRoomPanel", innerBox.transform);
 
-            GameObject codeBanner = CreateRect("RoomCodeBanner", waitingPanel.transform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(460, 66), new Vector2(258, -56));
+            GameObject codeBanner = CreateRect("RoomCodeBanner", waitingPanel.transform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(540, 62), new Vector2(270, -34));
             AddPanelFrame(codeBanner, CardDark, GoldBorder);
-            Text codeTxt = AddText(CreateRect("RoomCodeText", codeBanner.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(340, 44), new Vector2(-42, 0)),
-                "ANOMALY SYNC CODE: <color=#E8C547><b>PANAH</b></color>", 18, TextPrimary, TextAnchor.MiddleCenter);
-            Button btnCopy = CreateMenuButton("COPY", codeBanner.transform, new Vector2(176, 0), 76, 32, GlassBg, GoldBorder, GoldAccent, 11);
+            Text codeTxt = AddText(CreateRect("RoomCodeText", codeBanner.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(410, 40), new Vector2(-46, 0)),
+                "ANOMALY SYNC CODE: <color=#F5B82E><b>PANAH</b></color>", 18, TextPrimary, TextAnchor.MiddleCenter);
+            Button btnCopy = CreateMenuButton("COPY", codeBanner.transform, new Vector2(214, 0), 82, 32, BtnDark, GoldBorder, GoldAccent, 11);
 
-            Text statusTxt = AddText(CreateRect("Status", waitingPanel.transform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(880, 24), new Vector2(0, -104)),
-                "Waiting for players to connect and select Castaways...", 12, new Color(0.55f, 0.85f, 1f), TextAnchor.MiddleCenter);
+            Text statusTxt = AddText(CreateRect("Status", waitingPanel.transform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(1000, 24), new Vector2(0, -82)),
+                "Waiting for operatives to synchronize and select Castaways...", 12, CyanAccent, TextAnchor.MiddleCenter);
 
-            Text crewHdr = AddText(CreateRect("CrewHeader", waitingPanel.transform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(440, 24), new Vector2(258, -134)),
+            Text crewHdr = AddText(CreateRect("CrewHeader", waitingPanel.transform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(500, 24), new Vector2(250, -114)),
                 "CONNECTED CREW (1/4)", 12, TextSecondary, TextAnchor.MiddleLeft, FontStyle.Bold);
 
             List<Text> nameTexts = new List<Text>();
@@ -529,54 +1042,54 @@ namespace Panahon.UI.MainMenu
 
             for (int i = 0; i < 4; i++)
             {
-                float y = 112f - (i * 64f);
-                GameObject slotObj = CreateRect($"Slot_{i + 1}", waitingPanel.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(460, 54), new Vector2(-216, y));
-                Image slotBg = AddPanelFrame(slotObj, CardDark, new Color(1f, 1f, 1f, 0.14f));
+                float y = 130f - (i * 70f);
+                GameObject slotObj = CreateRect($"Slot_{i + 1}", waitingPanel.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(540, 58), new Vector2(-260, y));
+                Image slotBg = AddPanelFrame(slotObj, CardDark, BronzeBorder);
                 banners.Add(slotBg);
 
-                Text nTxt = AddText(CreateRect("Name", slotObj.transform, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(210, 36), new Vector2(118, 0)),
+                Text nTxt = AddText(CreateRect("Name", slotObj.transform, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(250, 36), new Vector2(138, 0)),
                     $"Slot {i + 1}: Waiting...", 13, TextPrimary, TextAnchor.MiddleLeft);
                 nameTexts.Add(nTxt);
 
-                Text cTxt = AddText(CreateRect("Role", slotObj.transform, new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(210, 36), new Vector2(-114, 0)),
+                Text cTxt = AddText(CreateRect("Role", slotObj.transform, new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(240, 36), new Vector2(-130, 0)),
                     "No Role Selected", 12, GoldAccent, TextAnchor.MiddleRight);
                 charTexts.Add(cTxt);
             }
 
-            // Crew Comms Chat Box (Right column)
-            GameObject commsBox = CreateRect("CrewCommsBox", waitingPanel.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(410, 370), new Vector2(246, 30));
-            AddPanelFrame(commsBox, CardDark, new Color(1f, 1f, 1f, 0.14f));
-            AddText(CreateRect("CommsHeader", commsBox.transform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(380, 26), new Vector2(0, -18)),
+            // Crew Comms Chat Box
+            GameObject commsBox = CreateRect("CrewCommsBox", waitingPanel.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(490, 390), new Vector2(276, 16));
+            AddPanelFrame(commsBox, CardDark, BronzeBorder);
+            AddText(CreateRect("CommsHeader", commsBox.transform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(450, 26), new Vector2(0, -18)),
                 "CREW COMMS  <color=#2ECC71>● LIVE</color>", 12, GoldAccent, TextAnchor.MiddleLeft, FontStyle.Bold);
 
-            GameObject chatLogObj = CreateRect("ChatLog", commsBox.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(380, 210), new Vector2(0, 28));
-            AddPanelFrame(chatLogObj, new Color(0.04f, 0.05f, 0.08f, 0.85f), new Color(1f, 1f, 1f, 0.08f));
-            Text chatLogTxt = AddText(CreateRect("Txt", chatLogObj.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(364, 196), Vector2.zero),
+            GameObject chatLogObj = CreateRect("ChatLog", commsBox.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(454, 224), new Vector2(0, 28));
+            AddPanelFrame(chatLogObj, new Color(0.05f, 0.04f, 0.03f, 0.9f), BronzeBorder);
+            Text chatLogTxt = AddText(CreateRect("Txt", chatLogObj.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(436, 208), Vector2.zero),
                 "Crew Comms ready.", 11, TextPrimary, TextAnchor.LowerLeft);
 
             List<Button> chipBtns = new List<Button>();
             string[] chips = { "Ready!", "Need 1 more", "Target Artifact", "Chrono Shift!" };
             for (int c = 0; c < chips.Length; c++)
             {
-                float cx = -142f + (c * 95f);
-                Button chip = CreateMenuButton(chips[c], commsBox.transform, new Vector2(cx, -104), 90, 24, GlassBg, GoldBorder, GoldAccent, 9);
+                float cx = -168f + (c * 112f);
+                Button chip = CreateMenuButton(chips[c], commsBox.transform, new Vector2(cx, -110), 106, 24, BtnDark, GoldBorder, GoldAccent, 9);
                 chipBtns.Add(chip);
             }
 
-            InputField chatIn = CreateInputField("ChatInput", commsBox.transform, new Vector2(-46, -150), 290, 32, "Transmit to crew...", 12);
-            Button chatSend = CreateMenuButton("SEND", commsBox.transform, new Vector2(146, -150), 80, 32,
-                new Color(0.91f, 0.77f, 0.28f, 0.22f), GoldAccent, GoldAccent, 11);
+            InputField chatIn = CreateInputField("ChatInput", commsBox.transform, new Vector2(-50, -156), 344, 34, "Transmit to crew...", 12);
+            Button chatSend = CreateMenuButton("SEND", commsBox.transform, new Vector2(174, -156), 94, 34,
+                new Color(0.961f, 0.720f, 0.180f, 0.22f), GoldAccent, GoldAccent, 11);
 
-            Button btnReady = CreateMenuButton("<b>READY UP</b>", waitingPanel.transform, new Vector2(-150, -242), 200, 44,
+            Button btnReady = CreateMenuButton("<b>READY UP</b>", waitingPanel.transform, new Vector2(-210, -280), 210, 44,
                 new Color(0.18f, 0.65f, 0.38f, 0.9f), new Color(0.18f, 0.8f, 0.44f), Color.white, 13);
-            Button btnStart = CreateMenuButton("<b>LAUNCH MISSION</b>", waitingPanel.transform, new Vector2(90, -242), 220, 44,
-                new Color(0.91f, 0.77f, 0.28f, 0.24f), GoldAccent, GoldAccent, 13);
-            Button btnLeave = CreateMenuButton("LEAVE ROOM", waitingPanel.transform, new Vector2(330, -242), 160, 44,
-                GlassBg, new Color(0.91f, 0.30f, 0.24f, 0.5f), new Color(1f, 0.75f, 0.75f), 12);
+            Button btnStart = CreateMenuButton("<b>LAUNCH MISSION</b>", waitingPanel.transform, new Vector2(40, -280), 250, 44,
+                new Color(0.961f, 0.720f, 0.180f, 0.24f), GoldAccent, GoldAccent, 13);
+            Button btnLeave = CreateMenuButton("LEAVE ROOM", waitingPanel.transform, new Vector2(310, -280), 180, 44,
+                BtnDark, new Color(0.91f, 0.30f, 0.24f, 0.7f), new Color(1f, 0.78f, 0.78f), 12);
 
             waitingPanel.SetActive(false);
 
-            // Wire fields
+            // Wire LobbyRoomUI fields
             SetPrivateField(lobbyUI, "setupPanel", setupPanel);
             SetPrivateField(lobbyUI, "waitingRoomPanel", waitingPanel);
             SetPrivateField(lobbyUI, "hostMissionTabButton", tabHost);
@@ -587,6 +1100,7 @@ namespace Panahon.UI.MainMenu
             SetPrivateField(lobbyUI, "connectRoomButton", btnConnect);
             SetPrivateField(lobbyUI, "connectRoomButtonText", connectTxt);
             SetPrivateField(lobbyUI, "backToMenuButton", btnSetupBack);
+            SetPrivateField(lobbyUI, "closeXButton", closeXBtn);
             SetPrivateField(lobbyUI, "switchToLocalButton", localTab);
 
             SetPrivateField(lobbyUI, "roomCodeText", codeTxt);
@@ -602,6 +1116,8 @@ namespace Panahon.UI.MainMenu
             SetPrivateField(lobbyUI, "selectTalaButton", roleBtns[1]);
             SetPrivateField(lobbyUI, "selectAndresButton", roleBtns[2]);
             SetPrivateField(lobbyUI, "selectMayaButton", roleBtns[3]);
+            SetPrivateField(lobbyUI, "selectRogueButton", roleBtns.Count > 4 ? roleBtns[4] : null);
+            SetPrivateField(lobbyUI, "selectChronomancerButton", roleBtns.Count > 5 ? roleBtns[5] : null);
             SetPrivateField(lobbyUI, "roleCardHighlights", roleHighlights);
 
             SetPrivateField(lobbyUI, "chatLogText", chatLogTxt);
@@ -619,93 +1135,111 @@ namespace Panahon.UI.MainMenu
         }
 
         // ==========================================
-        // 4. RULES & FIELD MANUAL MODAL
+        // 5. RULES & FIELD MANUAL MODAL (Matches latest_manual.png)
         // ==========================================
         private static HowToPlayUI BuildFieldManualModal(Transform parent)
         {
-            GameObject modal = CreateStretchPanel("HowToPlayModal", parent, new Color(0f, 0f, 0f, 0.85f));
-            GameObject box = CreateRect("Box", modal.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(820, 620), Vector2.zero);
+            GameObject modal = CreateStretchPanel("HowToPlayModal", parent, new Color(0f, 0f, 0f, 0.80f));
+            GameObject box = CreateRect("Box", modal.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(880, 660), Vector2.zero);
             AddPanelFrame(box, PanelDark, GoldBorder);
 
             HowToPlayUI codexUI = modal.AddComponent<HowToPlayUI>();
 
-            Button btnTab1 = CreateMenuButton("Overview", box.transform, new Vector2(-304, 266), 144, 34, GlassBg, GoldBorder, GoldAccent, 11);
-            Button btnTab2 = CreateMenuButton("The 4 Eras", box.transform, new Vector2(-152, 266), 144, 34, GlassBg, GoldBorder, TextPrimary, 11);
-            Button btnTab3 = CreateMenuButton("Castaway Roles", box.transform, new Vector2(0, 266), 144, 34, GlassBg, GoldBorder, TextPrimary, 11);
-            Button btnTab4 = CreateMenuButton("Meters & Rules", box.transform, new Vector2(152, 266), 144, 34, GlassBg, GoldBorder, TextPrimary, 11);
-            Button btnTab5 = CreateMenuButton("Scoring", box.transform, new Vector2(304, 266), 144, 34, GlassBg, GoldBorder, TextPrimary, 11);
+            BuildModalHeader(box.transform, "CHRONO FIELD MANUAL & CODEX",
+                "Operational directives, operative protocols, and timeline stabilization rules", "DIRECTIVE V0.3", out Button xBtn);
 
-            GameObject titleObj = CreateRect("Title", box.transform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(760, 36), new Vector2(0, -82));
-            Text titleTxt = AddText(titleObj, "<b>PANAHON FIELD MANUAL (V0.3)</b>", 18, GoldAccent, TextAnchor.MiddleCenter);
+            Text titleTxt = AddText(CreateRect("SubTitle", box.transform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(800, 26), new Vector2(0, -96)),
+                "MISSION OBJECTIVE & TIMELINES", 13, GoldAccent, TextAnchor.MiddleLeft, FontStyle.Bold);
 
-            GameObject bodyBox = CreateRect("BodyScrollArea", box.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(760, 390), new Vector2(0, -18));
-            AddPanelFrame(bodyBox, new Color(0.05f, 0.05f, 0.09f, 0.9f), new Color(1f, 1f, 1f, 0.08f));
-            Text bodyTxt = AddText(CreateRect("BodyText", bodyBox.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(724, 364), Vector2.zero),
+            string[] tabLabels = { "Timeline Overview", "Operative Protocols", "Temporal Dynamics", "FIFO Victory Protocol" };
+            Button[] tabBtns = new Button[4];
+            List<Image> underlines = new List<Image>(5);
+
+            GameObject tabStrip = CreateRect("TabStrip", box.transform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(810, 38), new Vector2(0, -132));
+            for (int i = 0; i < 4; i++)
+            {
+                float tx = -303f + (i * 202f);
+                Button tBtn = CreateMenuButton(tabLabels[i], tabStrip.transform, new Vector2(tx, 0), 194, 34,
+                    i == 0 ? new Color(0.961f, 0.720f, 0.180f, 0.20f) : BtnDark,
+                    i == 0 ? GoldAccent : BronzeBorder,
+                    i == 0 ? GoldAccent : TextPrimary, 11);
+
+                GameObject ulObj = CreateRect("Underline", tBtn.transform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(180, 2), Vector2.zero);
+                Image ulImg = AddImage(ulObj, GoldAccent);
+                ulObj.SetActive(i == 0);
+
+                tabBtns[i] = tBtn;
+                if (i == 1) underlines.Add(null); // slot 1 reserved for legacy tabErasButton
+                underlines.Add(ulImg);
+            }
+
+            GameObject bodyCard = CreateRect("BodyFrame", box.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(810, 360), new Vector2(0, -34));
+            AddPanelFrame(bodyCard, new Color(0.065f, 0.050f, 0.038f, 0.94f), BronzeBorder);
+            Text bodyTxt = AddText(CreateRect("BodyText", bodyCard.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(770, 330), Vector2.zero),
                 "Loading field manual...", 13, TextPrimary, TextAnchor.UpperLeft);
 
-            Button closeBtn = CreateMenuButton("UNDERSTOOD", box.transform, new Vector2(0, -264), 240, 42,
-                new Color(0.91f, 0.77f, 0.28f, 0.22f), GoldAccent, GoldAccent, 12);
+            Button closeBtn = CreateMenuButton("ACKNOWLEDGE DIRECTIVES", box.transform, new Vector2(0, -274), 320, 44,
+                new Color(0.961f, 0.720f, 0.180f, 0.18f), GoldAccent, GoldAccent, 12);
 
-            SetPrivateField(codexUI, "tabOverviewButton", btnTab1);
-            SetPrivateField(codexUI, "tabErasButton", btnTab2);
-            SetPrivateField(codexUI, "tabCharactersButton", btnTab3);
-            SetPrivateField(codexUI, "tabTilesButton", btnTab4);
-            SetPrivateField(codexUI, "tabTimelineButton", btnTab5);
+            SetPrivateField(codexUI, "tabOverviewButton", tabBtns[0]);
+            SetPrivateField(codexUI, "tabCharactersButton", tabBtns[1]);
+            SetPrivateField(codexUI, "tabTilesButton", tabBtns[2]);
+            SetPrivateField(codexUI, "tabTimelineButton", tabBtns[3]);
+            SetPrivateField(codexUI, "tabUnderlines", underlines);
             SetPrivateField(codexUI, "contentTitleText", titleTxt);
             SetPrivateField(codexUI, "contentBodyText", bodyTxt);
             SetPrivateField(codexUI, "closeButton", closeBtn);
+            SetPrivateField(codexUI, "secondaryCloseButton", xBtn);
 
             modal.SetActive(false);
             return codexUI;
         }
 
         // ==========================================
-        // 5. SETTINGS MODAL
+        // 6. SETTINGS MODAL
         // ==========================================
         private static SettingsManager BuildSettingsModal(Transform parent)
         {
-            GameObject modal = CreateStretchPanel("SettingsModal", parent, new Color(0f, 0f, 0f, 0.85f));
-            GameObject box = CreateRect("Box", modal.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(680, 580), Vector2.zero);
+            GameObject modal = CreateStretchPanel("SettingsModal", parent, new Color(0f, 0f, 0f, 0.82f));
+            GameObject box = CreateRect("Box", modal.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(700, 620), Vector2.zero);
             AddPanelFrame(box, PanelDark, GoldBorder);
 
             SettingsManager settingsMgr = modal.AddComponent<SettingsManager>();
 
-            AddText(CreateRect("Title", box.transform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(600, 44), new Vector2(0, -34)),
-                "<b>GAME & NETWORK SETTINGS</b>", 20, GoldAccent, TextAnchor.MiddleCenter);
+            BuildModalHeader(box.transform, "GAME & RELAY SETTINGS", "Audio calibration, display options, and Photon Fusion configuration", "SYSTEM", out Button closeXBtn);
+            if (closeXBtn != null) closeXBtn.onClick.AddListener(() => modal.SetActive(false));
 
-            // Audio section
-            AddText(CreateRect("AudioHdr", box.transform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(600, 24), new Vector2(0, -76)),
+            AddText(CreateRect("AudioHdr", box.transform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(620, 24), new Vector2(0, -104)),
                 "AUDIO CONTROLS", 12, GoldAccent, TextAnchor.MiddleLeft, FontStyle.Bold);
 
-            Slider masterSlider = CreateSliderRow("Master Volume", box.transform, new Vector2(0, 174), 0.8f, out Text masterVal);
-            Slider musicSlider = CreateSliderRow("Music Volume (BgMusic)", box.transform, new Vector2(0, 134), 0.7f, out Text musicVal);
-            Slider sfxSlider = CreateSliderRow("SFX Volume", box.transform, new Vector2(0, 94), 0.9f, out Text sfxVal);
-            Toggle muteToggle = CreateToggleRow("Mute All Audio", box.transform, new Vector2(-140, 54));
-            Toggle fsToggle = CreateToggleRow("Fullscreen Display", box.transform, new Vector2(140, 54));
+            Slider masterSlider = CreateSliderRow("Master Volume", box.transform, new Vector2(0, 160), 0.8f, out Text masterVal);
+            Slider musicSlider = CreateSliderRow("Music Volume (BgMusic)", box.transform, new Vector2(0, 120), 0.7f, out Text musicVal);
+            Slider sfxSlider = CreateSliderRow("SFX Volume", box.transform, new Vector2(0, 80), 0.9f, out Text sfxVal);
+            Toggle muteToggle = CreateToggleRow("Mute All Audio", box.transform, new Vector2(-140, 40));
+            Toggle fsToggle = CreateToggleRow("Fullscreen Display", box.transform, new Vector2(140, 40));
 
-            AddText(CreateRect("QualityLbl", box.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(200, 28), new Vector2(-200, 14)),
+            AddText(CreateRect("QualityLbl", box.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(200, 28), new Vector2(-210, 0)),
                 "Graphics Quality", 13, TextPrimary, TextAnchor.MiddleLeft);
-            Dropdown qualityDd = CreateDropdown("QualityDropdown", box.transform, new Vector2(90, 14), 360, 30,
+            Dropdown qualityDd = CreateDropdown("QualityDropdown", box.transform, new Vector2(95, 0), 370, 30,
                 QualitySettings.names.Length > 0 ? QualitySettings.names : new[] { "Low", "Medium", "High" }, new Vector2(0.5f, 0.5f));
 
-            // Photon section
-            AddText(CreateRect("NetHdr", box.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(600, 24), new Vector2(0, -36)),
+            AddText(CreateRect("NetHdr", box.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(620, 24), new Vector2(0, -46)),
                 "PHOTON FUSION CLOUD RELAY", 12, GoldAccent, TextAnchor.MiddleLeft, FontStyle.Bold);
 
-            InputField appIdInput = CreateInputField("AppIdInput", box.transform, new Vector2(0, -74), 600, 36, "Paste Photon Fusion App ID (leave blank for Local/Offline)", 13);
+            InputField appIdInput = CreateInputField("AppIdInput", box.transform, new Vector2(0, -84), 620, 36, "Paste Photon Fusion App ID (leave blank for Local/Offline)", 13);
 
-            Dropdown regionDd = CreateDropdown("RegionDropdown", box.transform, new Vector2(-190, -124), 220, 34,
+            Dropdown regionDd = CreateDropdown("RegionDropdown", box.transform, new Vector2(-195, -134), 230, 34,
                 new[] { "Asia", "US", "EU", "JP", "KR" }, new Vector2(0.5f, 0.5f));
-            Button testBtn = CreateMenuButton("TEST CLOUD CONNECTION", box.transform, new Vector2(115, -124), 370, 34,
-                new Color(0.20f, 0.50f, 0.78f, 0.85f), new Color(0.29f, 0.56f, 0.85f), Color.white, 11);
+            Button testBtn = CreateMenuButton("TEST CLOUD CONNECTION", box.transform, new Vector2(120, -134), 370, 34,
+                new Color(0.11f, 0.30f, 0.44f, 0.90f), CyanAccent, TextPrimary, 11);
 
-            Text statusTxt = AddText(CreateRect("PhotonStatus", box.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(600, 28), new Vector2(0, -166)),
+            Text statusTxt = AddText(CreateRect("PhotonStatus", box.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(620, 28), new Vector2(0, -176)),
                 "Ready", 12, TextSecondary, TextAnchor.MiddleLeft);
 
-            Button btnReset = CreateMenuButton("RESET DEFAULTS", box.transform, new Vector2(-150, -236), 210, 42,
-                GlassBg, new Color(1f, 1f, 1f, 0.2f), TextPrimary, 12);
-            Button btnClose = CreateMenuButton("SAVE & CLOSE", box.transform, new Vector2(150, -236), 210, 42,
-                new Color(0.91f, 0.77f, 0.28f, 0.22f), GoldAccent, GoldAccent, 12);
+            Button btnReset = CreateMenuButton("RESET DEFAULTS", box.transform, new Vector2(-150, -252), 210, 42,
+                BtnDark, BronzeBorder, TextPrimary, 12);
+            Button btnClose = CreateMenuButton("SAVE & CLOSE", box.transform, new Vector2(150, -252), 210, 42,
+                new Color(0.961f, 0.720f, 0.180f, 0.22f), GoldAccent, GoldAccent, 12);
 
             SetPrivateField(settingsMgr, "masterVolumeSlider", masterSlider);
             SetPrivateField(settingsMgr, "musicVolumeSlider", musicSlider);
@@ -728,11 +1262,11 @@ namespace Panahon.UI.MainMenu
         }
 
         // ==========================================
-        // 6. JOIN DIALOG, PAUSE MENU, MISSION PREVIEW, TOAST
+        // 7. JOIN DIALOG, PAUSE MENU, MISSION PREVIEW, TOAST
         // ==========================================
         private static GameObject CreateJoinRoomDialog(Transform parent)
         {
-            GameObject dialog = CreateStretchPanel("JoinRoomDialog", parent, new Color(0f, 0f, 0f, 0.75f));
+            GameObject dialog = CreateStretchPanel("JoinRoomDialog", parent, new Color(0f, 0f, 0f, 0.78f));
             GameObject box = CreateRect("Box", dialog.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(460, 240), Vector2.zero);
             AddPanelFrame(box, PanelDark, GoldBorder);
 
@@ -746,7 +1280,7 @@ namespace Panahon.UI.MainMenu
             btnJoin.gameObject.name = "Btn_ConfirmJoin";
 
             Button btnCancel = CreateMenuButton("CANCEL", box.transform, new Vector2(95, -62), 145, 38,
-                GlassBg, new Color(1f, 1f, 1f, 0.2f), TextPrimary, 11);
+                BtnDark, BronzeBorder, TextPrimary, 11);
             btnCancel.gameObject.name = "Btn_CancelJoin";
 
             dialog.SetActive(false);
@@ -755,19 +1289,19 @@ namespace Panahon.UI.MainMenu
 
         private static void BuildPauseMenu(Transform parent, SettingsManager settingsMgr, HowToPlayUI codexUI, bool allowPause)
         {
-            GameObject pauseObj = CreateStretchPanel("PauseMenu", parent, new Color(0f, 0f, 0f, 0.85f));
+            GameObject pauseObj = CreateStretchPanel("PauseMenu", parent, new Color(0f, 0f, 0f, 0.84f));
             PauseMenuUI pauseUI = pauseObj.AddComponent<PauseMenuUI>();
 
             GameObject box = CreateRect("Box", pauseObj.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(440, 390), Vector2.zero);
             AddPanelFrame(box, PanelDark, GoldBorder);
 
             AddText(CreateRect("Title", box.transform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(400, 50), new Vector2(0, -40)),
-                "<b>GAME PAUSED</b>\n<size=12>PANAHON: Chrono Shift</size>", 20, GoldAccent, TextAnchor.MiddleCenter);
+                "<b>EXPEDITION PAUSED</b>\n<size=12>PANAHON: Chrono Shift</size>", 20, GoldAccent, TextAnchor.MiddleCenter);
 
-            Button btnResume = CreateMenuButton("RESUME", box.transform, new Vector2(0, 48), 300, 42, new Color(0.18f, 0.65f, 0.38f), new Color(0.18f, 0.8f, 0.44f), Color.white, 12);
-            Button btnSettings = CreateMenuButton("SETTINGS", box.transform, new Vector2(0, -4), 300, 42, GlassBg, GoldBorder, TextPrimary, 12);
-            Button btnCodex = CreateMenuButton("RULES & FIELD MANUAL", box.transform, new Vector2(0, -56), 300, 42, GlassBg, GoldBorder, TextPrimary, 12);
-            Button btnQuit = CreateMenuButton("QUIT TO MAIN MENU", box.transform, new Vector2(0, -118), 300, 42, new Color(0.50f, 0.14f, 0.16f, 0.9f), new Color(0.91f, 0.30f, 0.24f), Color.white, 12);
+            Button btnResume = CreateMenuButton("RESUME", box.transform, new Vector2(0, 48), 300, 42, new Color(0.961f, 0.720f, 0.180f, 0.22f), GoldAccent, GoldAccent, 12);
+            Button btnSettings = CreateMenuButton("SETTINGS", box.transform, new Vector2(0, -4), 300, 42, BtnDark, GoldBorder, TextPrimary, 12);
+            Button btnCodex = CreateMenuButton("FIELD MANUAL", box.transform, new Vector2(0, -56), 300, 42, BtnDark, GoldBorder, TextPrimary, 12);
+            Button btnQuit = CreateMenuButton("RETURN TO MAIN MENU", box.transform, new Vector2(0, -118), 300, 42, new Color(0.45f, 0.14f, 0.14f, 0.9f), new Color(0.88f, 0.30f, 0.24f), Color.white, 12);
 
             SetPrivateField(pauseUI, "pausePanel", pauseObj);
             SetPrivateField(pauseUI, "settingsManager", settingsMgr);
@@ -783,7 +1317,7 @@ namespace Panahon.UI.MainMenu
 
         private static void BuildMissionPreviewModal(Transform parent, out GameObject modal, out Text bodyTxt, out Button closeBtn)
         {
-            modal = CreateStretchPanel("MissionPreviewModal", parent, new Color(0f, 0f, 0f, 0.85f));
+            modal = CreateStretchPanel("MissionPreviewModal", parent, new Color(0f, 0f, 0f, 0.84f));
             GameObject box = CreateRect("Box", modal.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(620, 420), Vector2.zero);
             AddPanelFrame(box, PanelDark, GoldAccent);
 
@@ -794,15 +1328,15 @@ namespace Panahon.UI.MainMenu
                 "Crew ready.", 14, TextPrimary, TextAnchor.UpperLeft);
 
             closeBtn = CreateMenuButton("RETURN TO LOBBY", box.transform, new Vector2(0, -164), 240, 42,
-                new Color(0.91f, 0.77f, 0.28f, 0.22f), GoldAccent, GoldAccent, 12);
+                new Color(0.961f, 0.720f, 0.180f, 0.22f), GoldAccent, GoldAccent, 12);
 
             modal.SetActive(false);
         }
 
         private static ToastNotificationUI BuildToastBanner(Transform parent)
         {
-            GameObject toastObj = CreateRect("ToastBanner", parent, new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(360, 72), new Vector2(-200, -56));
-            AddPanelFrame(toastObj, new Color(0.08f, 0.09f, 0.14f, 0.96f), GoldBorder);
+            GameObject toastObj = CreateRect("ToastBanner", parent, new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(360, 72), new Vector2(-200, -96));
+            AddPanelFrame(toastObj, PanelDark, GoldBorder);
             toastObj.AddComponent<CanvasGroup>();
             ToastNotificationUI toast = toastObj.AddComponent<ToastNotificationUI>();
 
@@ -826,6 +1360,28 @@ namespace Panahon.UI.MainMenu
         // ==========================================
         // UI PRIMITIVE HELPERS
         // ==========================================
+        private static Color GetEraAccent(EraType era)
+        {
+            switch (era)
+            {
+                case EraType.SpanishEra: return new Color(0.906f, 0.298f, 0.235f);
+                case EraType.AmericanEra: return new Color(0.286f, 0.565f, 0.851f);
+                case EraType.JapaneseEra: return new Color(0.180f, 0.800f, 0.443f);
+                default: return new Color(0.706f, 0.349f, 0.820f);
+            }
+        }
+
+        private static string GetEraLabel(EraType era)
+        {
+            switch (era)
+            {
+                case EraType.SpanishEra: return "SPANISH ERA";
+                case EraType.AmericanEra: return "AMERICAN ERA";
+                case EraType.JapaneseEra: return "JAPANESE ERA";
+                default: return "MYTH & LEGEND";
+            }
+        }
+
         private static GameObject CreateStretchRect(string name, Transform parent)
         {
             GameObject obj = new GameObject(name);
@@ -873,7 +1429,7 @@ namespace Panahon.UI.MainMenu
             img.type = Image.Type.Sliced;
             Outline outline = obj.AddComponent<Outline>();
             outline.effectColor = borderColor;
-            outline.effectDistance = new Vector2(1.4f, 1.4f);
+            outline.effectDistance = new Vector2(1.6f, 1.6f);
             return img;
         }
 
@@ -905,6 +1461,57 @@ namespace Panahon.UI.MainMenu
             tex.SetPixels(pixels);
             tex.Apply();
             return Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect, new Vector4(radius, radius, radius, radius));
+        }
+
+        private static Sprite CreateCircleSprite(int size)
+        {
+            Texture2D tex = new Texture2D(size, size, TextureFormat.RGBA32, false);
+            tex.wrapMode = TextureWrapMode.Clamp;
+            tex.filterMode = FilterMode.Bilinear;
+            Color[] pixels = new Color[size * size];
+            float half = size * 0.5f;
+
+            for (int y = 0; y < size; y++)
+            {
+                for (int x = 0; x < size; x++)
+                {
+                    float nx = (x + 0.5f - half) / half;
+                    float ny = (y + 0.5f - half) / half;
+                    float d = Mathf.Sqrt(nx * nx + ny * ny);
+                    float alpha = Mathf.Clamp01((1f - d) * half);
+                    pixels[y * size + x] = new Color(1f, 1f, 1f, alpha);
+                }
+            }
+
+            tex.SetPixels(pixels);
+            tex.Apply();
+            return Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f));
+        }
+
+        private static Sprite CreateRingSprite(int size, float innerRadius, float outerRadius)
+        {
+            Texture2D tex = new Texture2D(size, size, TextureFormat.RGBA32, false);
+            tex.wrapMode = TextureWrapMode.Clamp;
+            tex.filterMode = FilterMode.Bilinear;
+            Color[] pixels = new Color[size * size];
+            float half = size * 0.5f;
+
+            for (int y = 0; y < size; y++)
+            {
+                for (int x = 0; x < size; x++)
+                {
+                    float nx = (x + 0.5f - half) / half;
+                    float ny = (y + 0.5f - half) / half;
+                    float d = Mathf.Sqrt(nx * nx + ny * ny);
+                    float outerAlpha = Mathf.Clamp01((outerRadius - d) * 24f);
+                    float innerAlpha = Mathf.Clamp01((d - innerRadius) * 24f);
+                    pixels[y * size + x] = new Color(1f, 1f, 1f, outerAlpha * innerAlpha);
+                }
+            }
+
+            tex.SetPixels(pixels);
+            tex.Apply();
+            return Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f));
         }
 
         private static Sprite CreateRadialGlowSprite(int size)
@@ -945,13 +1552,6 @@ namespace Panahon.UI.MainMenu
             return t;
         }
 
-        private static void AddTextGlow(Text txt, Color glowColor)
-        {
-            Shadow s = txt.gameObject.AddComponent<Shadow>();
-            s.effectColor = glowColor;
-            s.effectDistance = new Vector2(0f, -3f);
-        }
-
         private static Button CreateMenuButton(string label, Transform parent, Vector2 anchoredPos, float width, float height, Color bgColor, Color borderColor, Color textColor, int fontSize = 13)
         {
             string safeName = "Btn_" + label.Replace(" ", "_").Replace("(", "").Replace(")", "").Replace("&", "and").Replace("<b>", "").Replace("</b>", "").Replace("/", "_");
@@ -962,8 +1562,8 @@ namespace Panahon.UI.MainMenu
 
             ColorBlock cb = btn.colors;
             cb.normalColor = Color.white;
-            cb.highlightedColor = new Color(1.18f, 1.12f, 0.95f, 1f);
-            cb.pressedColor = new Color(0.85f, 0.85f, 0.85f, 1f);
+            cb.highlightedColor = new Color(1.20f, 1.12f, 0.92f, 1f);
+            cb.pressedColor = new Color(0.85f, 0.80f, 0.72f, 1f);
             btn.colors = cb;
 
             GameObject txtObj = CreateStretchRect("Text", btnObj.transform);
@@ -974,7 +1574,7 @@ namespace Panahon.UI.MainMenu
         private static InputField CreateInputField(string name, Transform parent, Vector2 anchoredPos, float width, float height, string placeholder, int fontSize)
         {
             GameObject inputObj = CreateRect(name, parent, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(width, height), anchoredPos);
-            AddPanelFrame(inputObj, new Color(0.04f, 0.05f, 0.09f, 0.92f), new Color(1f, 1f, 1f, 0.18f));
+            AddPanelFrame(inputObj, new Color(0.06f, 0.045f, 0.035f, 0.95f), BronzeBorder);
             InputField field = inputObj.AddComponent<InputField>();
 
             GameObject textObj = CreateStretchRect("Text", inputObj.transform);
@@ -995,24 +1595,23 @@ namespace Panahon.UI.MainMenu
         private static Dropdown CreateDropdown(string name, Transform parent, Vector2 anchoredPos, float width, float height, string[] options, Vector2 anchor)
         {
             GameObject ddObj = CreateRect(name, parent, anchor, anchor, new Vector2(width, height), anchoredPos);
-            Image bg = AddPanelFrame(ddObj, new Color(0.05f, 0.06f, 0.10f, 0.96f), new Color(1f, 1f, 1f, 0.2f));
+            Image bg = AddPanelFrame(ddObj, new Color(0.07f, 0.052f, 0.04f, 0.98f), GoldBorder);
 
             Dropdown dd = ddObj.AddComponent<Dropdown>();
             dd.targetGraphic = bg;
 
             GameObject labelObj = CreateStretchRect("Label", ddObj.transform);
-            labelObj.GetComponent<RectTransform>().offsetMin = new Vector2(8, 0);
+            labelObj.GetComponent<RectTransform>().offsetMin = new Vector2(10, 0);
             labelObj.GetComponent<RectTransform>().offsetMax = new Vector2(-24, 0);
-            Text labelTxt = AddText(labelObj, options.Length > 0 ? options[0] : "", 11, TextPrimary, TextAnchor.MiddleLeft);
+            Text labelTxt = AddText(labelObj, options.Length > 0 ? options[0] : "", 11, TextPrimary, TextAnchor.MiddleLeft, FontStyle.Bold);
             dd.captionText = labelTxt;
 
             GameObject arrowObj = CreateRect("Arrow", ddObj.transform, new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(20, 20), new Vector2(-12, 0));
             AddText(arrowObj, "▼", 9, GoldAccent, TextAnchor.MiddleCenter);
 
-            // Template
-            GameObject templateObj = CreateRect("Template", ddObj.transform, new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0, 140), Vector2.zero);
+            GameObject templateObj = CreateRect("Template", ddObj.transform, new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0, 170), Vector2.zero);
             templateObj.GetComponent<RectTransform>().pivot = new Vector2(0.5f, 1f);
-            AddPanelFrame(templateObj, new Color(0.07f, 0.08f, 0.13f, 0.99f), GoldBorder);
+            AddPanelFrame(templateObj, PanelDark, GoldBorder);
             ScrollRect sr = templateObj.AddComponent<ScrollRect>();
             sr.horizontal = false;
             sr.movementType = ScrollRect.MovementType.Clamped;
@@ -1027,11 +1626,11 @@ namespace Panahon.UI.MainMenu
 
             GameObject itemObj = CreateRect("Item", contentObj.transform, new Vector2(0f, 0.5f), new Vector2(1f, 0.5f), new Vector2(0, 28), Vector2.zero);
             Toggle itemToggle = itemObj.AddComponent<Toggle>();
-            GameObject itemBg = CreateStretchPanel("Item Background", itemObj.transform, new Color(1f, 1f, 1f, 0.04f));
+            GameObject itemBg = CreateStretchPanel("Item Background", itemObj.transform, GlassBg);
             GameObject itemCheck = CreateRect("Item Checkmark", itemObj.transform, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(12, 12), new Vector2(10, 0));
             Image checkImg = AddImage(itemCheck, GoldAccent);
             GameObject itemLbl = CreateStretchRect("Item Label", itemObj.transform);
-            itemLbl.GetComponent<RectTransform>().offsetMin = new Vector2(24, 0);
+            itemLbl.GetComponent<RectTransform>().offsetMin = new Vector2(26, 0);
             itemLbl.GetComponent<RectTransform>().offsetMax = new Vector2(-8, 0);
             Text itemTxt = AddText(itemLbl, "Option", 11, TextPrimary, TextAnchor.MiddleLeft);
 
@@ -1051,18 +1650,18 @@ namespace Panahon.UI.MainMenu
 
         private static Slider CreateSliderRow(string label, Transform parent, Vector2 anchoredPos, float defaultVal, out Text valueTxt)
         {
-            GameObject row = CreateRect("Row_" + label.Replace(" ", ""), parent, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(600, 32), anchoredPos);
-            AddText(CreateRect("Label", row.transform, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(210, 28), new Vector2(105, 0)),
+            GameObject row = CreateRect("Row_" + label.Replace(" ", ""), parent, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(620, 32), anchoredPos);
+            AddText(CreateRect("Label", row.transform, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(220, 28), new Vector2(110, 0)),
                 label, 13, TextPrimary, TextAnchor.MiddleLeft);
 
-            GameObject sliderObj = CreateRect("Slider", row.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(300, 20), new Vector2(60, 0));
+            GameObject sliderObj = CreateRect("Slider", row.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(300, 20), new Vector2(64, 0));
             Slider slider = sliderObj.AddComponent<Slider>();
             slider.minValue = 0f;
             slider.maxValue = 1f;
             slider.value = defaultVal;
 
             GameObject bgObj = CreateRect("Background", sliderObj.transform, new Vector2(0f, 0.25f), new Vector2(1f, 0.75f), Vector2.zero, Vector2.zero);
-            AddImage(bgObj, new Color(1f, 1f, 1f, 0.14f));
+            AddImage(bgObj, BronzeBorder);
 
             GameObject fillArea = CreateRect("Fill Area", sliderObj.transform, new Vector2(0f, 0.25f), new Vector2(1f, 0.75f), new Vector2(-10, 0), Vector2.zero);
             GameObject fill = CreateStretchPanel("Fill", fillArea.transform, GoldAccent);
@@ -1072,7 +1671,7 @@ namespace Panahon.UI.MainMenu
             handleArea.GetComponent<RectTransform>().offsetMin = new Vector2(6, 0);
             handleArea.GetComponent<RectTransform>().offsetMax = new Vector2(-6, 0);
             GameObject handle = CreateRect("Handle", handleArea.transform, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(16, 16), Vector2.zero);
-            Image handleImg = AddImage(handle, Color.white);
+            Image handleImg = AddImage(handle, TextPrimary);
             slider.targetGraphic = handleImg;
             slider.handleRect = handle.GetComponent<RectTransform>();
 
@@ -1088,7 +1687,7 @@ namespace Panahon.UI.MainMenu
             Toggle toggle = obj.AddComponent<Toggle>();
 
             GameObject box = CreateRect("Background", obj.transform, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(22, 22), new Vector2(14, 0));
-            Image boxImg = AddPanelFrame(box, new Color(0.05f, 0.06f, 0.10f, 0.95f), GoldBorder);
+            Image boxImg = AddPanelFrame(box, BtnDark, GoldBorder);
 
             GameObject check = CreateRect("Checkmark", box.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(12, 12), Vector2.zero);
             Image checkImg = AddImage(check, GoldAccent);

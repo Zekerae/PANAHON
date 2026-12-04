@@ -24,11 +24,14 @@ namespace Panahon.Editor
 
             bool isPixelArt =
                 assetPath.Contains("/Artifacts/Png/") ||
+                assetPath.Contains("/Tiles/") ||
                 assetPath.EndsWith("/Cards/skull.png") ||
-                assetPath.EndsWith("/Copy of librarian.png") ||
-                assetPath.EndsWith("/Copy of adventurer.png") ||
-                assetPath.EndsWith("/Copy of adventurer(dark).png") ||
-                assetPath.EndsWith("/Copy of strategist.png");
+                assetPath.Contains("/Characters/");
+
+            if (assetPath.EndsWith("/Copy of guardian.jpg"))
+            {
+                isPixelArt = false;
+            }
 
             if (isPixelArt)
             {

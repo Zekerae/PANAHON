@@ -397,14 +397,8 @@ namespace Panahon.Networking
 
         public static string GetCharacterName(int index)
         {
-            switch (index)
-            {
-                case 0: return "The Historian (Decoy Discard / Clue Decipher)";
-                case 1: return "The Explorer (Chrono-Stride / Momentum)";
-                case 2: return "The Guardian (Aegis Shield / Temporal Repair)";
-                case 3: return "The Strategist (Trap Mastery / Temporal Trap)";
-                default: return "Unknown Castaway";
-            }
+            var role = CastawayRoleCatalog.GetRole(index);
+            return $"{role.DisplayName} ({role.PassiveName} / {role.ActiveName})";
         }
     }
 }

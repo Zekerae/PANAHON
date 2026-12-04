@@ -32,8 +32,8 @@ namespace Panahon.Data
     }
 
     /// <summary>
-    /// Exact 1:1 port of ERA_TILE_COORDINATES and ERA_TILE_LAYOUTS from PANAHON-Web-Based (gameData.js).
-    /// Coordinates are percentages (0..100) from top-left of Full Map.png (1024x765).
+    /// Exact 1:1 port of ERA_TILE_COORDINATES and ERA_TILE_LAYOUTS from PANAHON-Web-Based (origin/main 3f719a4).
+    /// 25 tiles per era (100 total spaces) mapped in % from top-left of Full Map.png (1024x765).
     /// </summary>
     public static class WebMapLayoutCatalog
     {
@@ -41,17 +41,7 @@ namespace Panahon.Data
 
         private static Dictionary<EraType, WebTilePoint[]> cachedLayouts;
 
-        public static IReadOnlyDictionary<EraType, WebTilePoint[]> EraTiles
-        {
-            get
-            {
-                if (cachedLayouts == null)
-                {
-                    cachedLayouts = BuildLayouts();
-                }
-                return cachedLayouts;
-            }
-        }
+        public static IReadOnlyDictionary<EraType, WebTilePoint[]> EraTiles => cachedLayouts ?? (cachedLayouts = BuildLayouts());
 
         public static WebTilePoint[] GetEraTiles(EraType era)
         {
@@ -107,7 +97,7 @@ namespace Panahon.Data
                     EraType.SpanishEra,
                     new[]
                     {
-                        new WebTilePoint(45.9f, 17.6f, WebTileType.Start),
+                        new WebTilePoint(45.9f, 17.6f, WebTileType.Empty),
                         new WebTilePoint(44.7f, 22.5f, WebTileType.Event),
                         new WebTilePoint(42.9f, 26.9f, WebTileType.Empty),
                         new WebTilePoint(41.0f, 31.4f, WebTileType.Danger),
@@ -122,13 +112,13 @@ namespace Panahon.Data
                         new WebTilePoint(21.7f, 12.9f, WebTileType.Event),
                         new WebTilePoint(18.4f, 14.5f, WebTileType.Empty),
                         new WebTilePoint(17.3f, 18.6f, WebTileType.Danger),
-                        new WebTilePoint(13.9f, 19.2f, WebTileType.Paradox),
+                        new WebTilePoint(13.9f, 19.2f, WebTileType.Empty),
                         new WebTilePoint(10.5f, 19.2f, WebTileType.Clue),
-                        new WebTilePoint( 6.8f, 18.6f, WebTileType.Event),
+                        new WebTilePoint( 6.8f, 18.6f, WebTileType.Empty),
                         new WebTilePoint( 4.2f, 21.8f, WebTileType.Empty),
-                        new WebTilePoint( 3.6f, 26.5f, WebTileType.Paradox),
-                        new WebTilePoint( 5.0f, 31.6f, WebTileType.Event),
-                        new WebTilePoint( 8.7f, 35.2f, WebTileType.Paradox),
+                        new WebTilePoint( 3.6f, 26.5f, WebTileType.Danger),
+                        new WebTilePoint( 5.0f, 31.6f, WebTileType.Empty),
+                        new WebTilePoint( 8.7f, 35.2f, WebTileType.Empty),
                         new WebTilePoint(13.4f, 35.4f, WebTileType.Clue),
                         new WebTilePoint(17.1f, 32.3f, WebTileType.Danger),
                         new WebTilePoint(17.8f, 25.1f, WebTileType.Artifact)
@@ -138,14 +128,14 @@ namespace Panahon.Data
                     EraType.AmericanEra,
                     new[]
                     {
-                        new WebTilePoint(93.3f, 24.6f, WebTileType.Start),
+                        new WebTilePoint(93.3f, 24.6f, WebTileType.Empty),
                         new WebTilePoint(92.5f, 29.5f, WebTileType.Empty),
                         new WebTilePoint(91.5f, 34.0f, WebTileType.Clue),
                         new WebTilePoint(89.0f, 37.0f, WebTileType.Paradox),
                         new WebTilePoint(85.0f, 37.6f, WebTileType.Empty),
                         new WebTilePoint(82.0f, 35.8f, WebTileType.Event),
                         new WebTilePoint(78.5f, 33.6f, WebTileType.Empty),
-                        new WebTilePoint(75.0f, 34.2f, WebTileType.Event),
+                        new WebTilePoint(75.0f, 34.2f, WebTileType.Clue),
                         new WebTilePoint(71.5f, 34.8f, WebTileType.Danger),
                         new WebTilePoint(67.5f, 35.5f, WebTileType.Event),
                         new WebTilePoint(63.5f, 35.5f, WebTileType.Empty),
@@ -153,22 +143,23 @@ namespace Panahon.Data
                         new WebTilePoint(56.4f, 36.8f, WebTileType.Event),
                         new WebTilePoint(53.0f, 43.5f, WebTileType.TimeGate),
                         new WebTilePoint(56.8f, 27.5f, WebTileType.Clue),
-                        new WebTilePoint(60.5f, 26.0f, WebTileType.Paradox),
+                        new WebTilePoint(60.5f, 26.0f, WebTileType.Empty),
                         new WebTilePoint(64.0f, 27.0f, WebTileType.Danger),
                         new WebTilePoint(65.5f, 24.5f, WebTileType.Empty),
                         new WebTilePoint(69.5f, 22.0f, WebTileType.Clue),
-                        new WebTilePoint(74.0f, 20.0f, WebTileType.Paradox),
+                        new WebTilePoint(74.0f, 20.0f, WebTileType.Empty),
                         new WebTilePoint(78.5f, 20.5f, WebTileType.Event),
                         new WebTilePoint(82.5f, 22.5f, WebTileType.Danger),
                         new WebTilePoint(83.5f, 26.5f, WebTileType.Artifact),
-                        new WebTilePoint(82.5f, 31.8f, WebTileType.Danger)
+                        new WebTilePoint(82.5f, 31.8f, WebTileType.Empty),
+                        new WebTilePoint(88.0f, 28.0f, WebTileType.Empty)
                     }
                 },
                 {
                     EraType.JapaneseEra,
                     new[]
                     {
-                        new WebTilePoint( 7.7f, 88.0f, WebTileType.Start),
+                        new WebTilePoint( 7.7f, 88.0f, WebTileType.Empty),
                         new WebTilePoint( 7.2f, 94.2f, WebTileType.Empty),
                         new WebTilePoint(13.5f, 91.5f, WebTileType.Danger),
                         new WebTilePoint(16.8f, 84.7f, WebTileType.Clue),
@@ -176,7 +167,7 @@ namespace Panahon.Data
                         new WebTilePoint(24.8f, 78.2f, WebTileType.Event),
                         new WebTilePoint(28.9f, 79.9f, WebTileType.Empty),
                         new WebTilePoint(32.2f, 86.3f, WebTileType.Event),
-                        new WebTilePoint(35.4f, 92.3f, WebTileType.Paradox),
+                        new WebTilePoint(35.4f, 92.3f, WebTileType.Empty),
                         new WebTilePoint(39.6f, 93.7f, WebTileType.Clue),
                         new WebTilePoint(43.6f, 91.6f, WebTileType.Event),
                         new WebTilePoint(45.9f, 86.0f, WebTileType.Empty),
@@ -184,23 +175,22 @@ namespace Panahon.Data
                         new WebTilePoint(43.5f, 72.5f, WebTileType.Artifact),
                         new WebTilePoint(42.4f, 66.4f, WebTileType.Danger),
                         new WebTilePoint(44.6f, 60.5f, WebTileType.TimeGate),
-                        new WebTilePoint(38.7f, 59.6f, WebTileType.Event),
-                        new WebTilePoint(32.7f, 60.5f, WebTileType.Paradox),
+                        new WebTilePoint(38.7f, 59.6f, WebTileType.Empty),
+                        new WebTilePoint(32.7f, 60.5f, WebTileType.Empty),
                         new WebTilePoint(27.8f, 63.1f, WebTileType.Clue),
                         new WebTilePoint(22.4f, 61.8f, WebTileType.Danger),
                         new WebTilePoint(17.4f, 60.1f, WebTileType.Empty),
                         new WebTilePoint(11.1f, 59.9f, WebTileType.Event),
-                        new WebTilePoint( 8.4f, 63.5f, WebTileType.Paradox),
+                        new WebTilePoint( 8.4f, 63.5f, WebTileType.Empty),
                         new WebTilePoint( 7.6f, 70.7f, WebTileType.Clue),
-                        new WebTilePoint( 7.7f, 76.9f, WebTileType.Empty),
-                        new WebTilePoint( 7.3f, 83.5f, WebTileType.Event)
+                        new WebTilePoint( 7.5f, 80.2f, WebTileType.Empty)
                     }
                 },
                 {
                     EraType.MythLegendEra,
                     new[]
                     {
-                        new WebTilePoint(89.6f, 37.3f, WebTileType.Start),
+                        new WebTilePoint(89.6f, 37.3f, WebTileType.Empty),
                         new WebTilePoint(89.1f, 46.5f, WebTileType.Clue),
                         new WebTilePoint(90.3f, 54.0f, WebTileType.Paradox),
                         new WebTilePoint(89.4f, 85.0f, WebTileType.Event),
@@ -208,7 +198,7 @@ namespace Panahon.Data
                         new WebTilePoint(81.5f, 87.6f, WebTileType.Artifact),
                         new WebTilePoint(78.0f, 83.9f, WebTileType.Danger),
                         new WebTilePoint(74.8f, 80.8f, WebTileType.Event),
-                        new WebTilePoint(68.2f, 86.9f, WebTileType.Paradox),
+                        new WebTilePoint(68.2f, 86.9f, WebTileType.Empty),
                         new WebTilePoint(65.6f, 92.5f, WebTileType.Clue),
                         new WebTilePoint(61.2f, 93.9f, WebTileType.Danger),
                         new WebTilePoint(57.0f, 91.2f, WebTileType.Empty),
@@ -218,12 +208,13 @@ namespace Panahon.Data
                         new WebTilePoint(57.4f, 62.5f, WebTileType.Event),
                         new WebTilePoint(58.1f, 56.5f, WebTileType.Empty),
                         new WebTilePoint(56.6f, 50.8f, WebTileType.TimeGate),
-                        new WebTilePoint(59.5f, 46.5f, WebTileType.Event),
-                        new WebTilePoint(63.7f, 46.5f, WebTileType.Event),
+                        new WebTilePoint(59.5f, 46.5f, WebTileType.Empty),
+                        new WebTilePoint(63.7f, 46.5f, WebTileType.Empty),
                         new WebTilePoint(68.4f, 45.8f, WebTileType.Clue),
-                        new WebTilePoint(71.8f, 52.0f, WebTileType.Paradox),
-                        new WebTilePoint(73.9f, 58.2f, WebTileType.Paradox),
-                        new WebTilePoint(74.4f, 66.5f, WebTileType.Clue)
+                        new WebTilePoint(71.8f, 52.0f, WebTileType.Empty),
+                        new WebTilePoint(73.9f, 58.2f, WebTileType.Empty),
+                        new WebTilePoint(74.4f, 66.5f, WebTileType.Clue),
+                        new WebTilePoint(82.5f, 45.0f, WebTileType.Empty)
                     }
                 }
             };

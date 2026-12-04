@@ -26,14 +26,16 @@ namespace Panahon.UI.MainMenu
     }
 
     /// <summary>
-    /// Warcraft-III style Custom Game / Solo vs. Bots / Pass & Play lobby migrated from main.js.
+    /// Chrono Expedition Staging (Local / Custom / Solo vs Bots / Spectator) matching LobbyScreen.jsx (3f719a4).
     /// </summary>
     public class CustomLobbyUI : MonoBehaviour
     {
         [Header("Presets")]
         [SerializeField] private Button preset1v3Button;
+        [SerializeField] private Button presetRogueChronoButton;
         [SerializeField] private Button preset2v2Button;
         [SerializeField] private Button preset4HumanButton;
+        [SerializeField] private Button presetSpectatorButton;
         [SerializeField] private Button presetShuffleButton;
 
         [Header("Role Portraits")]
@@ -45,6 +47,7 @@ namespace Panahon.UI.MainMenu
         [Header("Footer Actions")]
         [SerializeField] private Text activeCastawaysCountText;
         [SerializeField] private Button backButton;
+        [SerializeField] private Button closeXButton;
         [SerializeField] private Button switchToOnlineButton;
         [SerializeField] private Button launchMissionButton;
         [SerializeField] private Text launchMissionButtonText;
@@ -79,10 +82,20 @@ namespace Panahon.UI.MainMenu
             RefreshUI();
         }
 
+        public void ApplySpectatorPreset()
+        {
+            slots.Clear();
+            slots.Add(new LobbySlotConfig { SlotIndex = 0, SlotType = LobbySlotType.AI, PlayerName = "Bot Historian", RoleId = CastawayRoleId.Historian, Difficulty = AIDifficulty.Normal });
+            slots.Add(new LobbySlotConfig { SlotIndex = 1, SlotType = LobbySlotType.AI, PlayerName = "Bot Explorer", RoleId = CastawayRoleId.Explorer, Difficulty = AIDifficulty.Normal });
+            slots.Add(new LobbySlotConfig { SlotIndex = 2, SlotType = LobbySlotType.AI, PlayerName = "Bot Guardian", RoleId = CastawayRoleId.Guardian, Difficulty = AIDifficulty.Normal });
+            slots.Add(new LobbySlotConfig { SlotIndex = 3, SlotType = LobbySlotType.AI, PlayerName = "Bot Strategist", RoleId = CastawayRoleId.Strategist, Difficulty = AIDifficulty.Normal });
+            RefreshUI();
+        }
+
         private void InitializeDefault1v3()
         {
             slots.Clear();
-            slots.Add(new LobbySlotConfig { SlotIndex = 0, SlotType = LobbySlotType.Human, PlayerName = "Player 1", RoleId = CastawayRoleId.Historian, Difficulty = AIDifficulty.Normal });
+            slots.Add(new LobbySlotConfig { SlotIndex = 0, SlotType = LobbySlotType.Human, PlayerName = "Operative One", RoleId = CastawayRoleId.Historian, Difficulty = AIDifficulty.Normal });
             slots.Add(new LobbySlotConfig { SlotIndex = 1, SlotType = LobbySlotType.AI, PlayerName = "Bot Explorer", RoleId = CastawayRoleId.Explorer, Difficulty = AIDifficulty.Normal });
             slots.Add(new LobbySlotConfig { SlotIndex = 2, SlotType = LobbySlotType.AI, PlayerName = "Bot Guardian", RoleId = CastawayRoleId.Guardian, Difficulty = AIDifficulty.Normal });
             slots.Add(new LobbySlotConfig { SlotIndex = 3, SlotType = LobbySlotType.AI, PlayerName = "Bot Strategist", RoleId = CastawayRoleId.Strategist, Difficulty = AIDifficulty.Normal });
@@ -92,13 +105,18 @@ namespace Panahon.UI.MainMenu
         {
             if (preset1v3Button != null)
             {
-                preset1v3Button.onClick.AddListener(() =>
+                preset1v3Button.onClick.AddListener(() => { PlayClick(); ApplySoloVsBotsPreset(); });
+            }
+
+            if (presetRogueChronoButton != null)
+            {
+                presetRogueChronoButton.onClick.AddListener(() =>
                 {
                     PlayClick();
-                    slots[0] = new LobbySlotConfig { SlotIndex = 0, SlotType = LobbySlotType.Human, PlayerName = "Player 1", RoleId = CastawayRoleId.Explorer, Difficulty = AIDifficulty.Normal };
-                    slots[1] = new LobbySlotConfig { SlotIndex = 1, SlotType = LobbySlotType.AI, PlayerName = "Bot Magellan", RoleId = CastawayRoleId.Historian, Difficulty = AIDifficulty.Normal };
-                    slots[2] = new LobbySlotConfig { SlotIndex = 2, SlotType = LobbySlotType.AI, PlayerName = "Bot Rizal", RoleId = CastawayRoleId.Guardian, Difficulty = AIDifficulty.Normal };
-                    slots[3] = new LobbySlotConfig { SlotIndex = 3, SlotType = LobbySlotType.AI, PlayerName = "Bot Luna", RoleId = CastawayRoleId.Strategist, Difficulty = AIDifficulty.Normal };
+                    slots[0] = new LobbySlotConfig { SlotIndex = 0, SlotType = LobbySlotType.Human, PlayerName = "Operative One", RoleId = CastawayRoleId.Historian, Difficulty = AIDifficulty.Normal };
+                    slots[1] = new LobbySlotConfig { SlotIndex = 1, SlotType = LobbySlotType.AI, PlayerName = "Bot Rogue", RoleId = CastawayRoleId.Rogue, Difficulty = AIDifficulty.Normal };
+                    slots[2] = new LobbySlotConfig { SlotIndex = 2, SlotType = LobbySlotType.AI, PlayerName = "Bot Chronomancer", RoleId = CastawayRoleId.Chronomancer, Difficulty = AIDifficulty.Normal };
+                    slots[3] = new LobbySlotConfig { SlotIndex = 3, SlotType = LobbySlotType.AI, PlayerName = "Bot Explorer", RoleId = CastawayRoleId.Explorer, Difficulty = AIDifficulty.Normal };
                     RefreshUI();
                 });
             }
@@ -108,10 +126,10 @@ namespace Panahon.UI.MainMenu
                 preset2v2Button.onClick.AddListener(() =>
                 {
                     PlayClick();
-                    slots[0] = new LobbySlotConfig { SlotIndex = 0, SlotType = LobbySlotType.Human, PlayerName = "Player 1", RoleId = CastawayRoleId.Explorer, Difficulty = AIDifficulty.Normal };
-                    slots[1] = new LobbySlotConfig { SlotIndex = 1, SlotType = LobbySlotType.Human, PlayerName = "Player 2", RoleId = CastawayRoleId.Historian, Difficulty = AIDifficulty.Normal };
-                    slots[2] = new LobbySlotConfig { SlotIndex = 2, SlotType = LobbySlotType.AI, PlayerName = "Bot Rizal", RoleId = CastawayRoleId.Guardian, Difficulty = AIDifficulty.Normal };
-                    slots[3] = new LobbySlotConfig { SlotIndex = 3, SlotType = LobbySlotType.AI, PlayerName = "Bot Luna", RoleId = CastawayRoleId.Strategist, Difficulty = AIDifficulty.Normal };
+                    slots[0] = new LobbySlotConfig { SlotIndex = 0, SlotType = LobbySlotType.Human, PlayerName = "Operative One", RoleId = CastawayRoleId.Historian, Difficulty = AIDifficulty.Normal };
+                    slots[1] = new LobbySlotConfig { SlotIndex = 1, SlotType = LobbySlotType.Human, PlayerName = "Player 2", RoleId = CastawayRoleId.Explorer, Difficulty = AIDifficulty.Normal };
+                    slots[2] = new LobbySlotConfig { SlotIndex = 2, SlotType = LobbySlotType.AI, PlayerName = "Bot Guardian", RoleId = CastawayRoleId.Guardian, Difficulty = AIDifficulty.Normal };
+                    slots[3] = new LobbySlotConfig { SlotIndex = 3, SlotType = LobbySlotType.AI, PlayerName = "Bot Strategist", RoleId = CastawayRoleId.Strategist, Difficulty = AIDifficulty.Normal };
                     RefreshUI();
                 });
             }
@@ -121,12 +139,17 @@ namespace Panahon.UI.MainMenu
                 preset4HumanButton.onClick.AddListener(() =>
                 {
                     PlayClick();
-                    slots[0] = new LobbySlotConfig { SlotIndex = 0, SlotType = LobbySlotType.Human, PlayerName = "Player 1", RoleId = CastawayRoleId.Explorer, Difficulty = AIDifficulty.Normal };
-                    slots[1] = new LobbySlotConfig { SlotIndex = 1, SlotType = LobbySlotType.Human, PlayerName = "Player 2", RoleId = CastawayRoleId.Historian, Difficulty = AIDifficulty.Normal };
+                    slots[0] = new LobbySlotConfig { SlotIndex = 0, SlotType = LobbySlotType.Human, PlayerName = "Operative One", RoleId = CastawayRoleId.Historian, Difficulty = AIDifficulty.Normal };
+                    slots[1] = new LobbySlotConfig { SlotIndex = 1, SlotType = LobbySlotType.Human, PlayerName = "Player 2", RoleId = CastawayRoleId.Explorer, Difficulty = AIDifficulty.Normal };
                     slots[2] = new LobbySlotConfig { SlotIndex = 2, SlotType = LobbySlotType.Human, PlayerName = "Player 3", RoleId = CastawayRoleId.Guardian, Difficulty = AIDifficulty.Normal };
                     slots[3] = new LobbySlotConfig { SlotIndex = 3, SlotType = LobbySlotType.Human, PlayerName = "Player 4", RoleId = CastawayRoleId.Strategist, Difficulty = AIDifficulty.Normal };
                     RefreshUI();
                 });
+            }
+
+            if (presetSpectatorButton != null)
+            {
+                presetSpectatorButton.onClick.AddListener(() => { PlayClick(); ApplySpectatorPreset(); });
             }
 
             if (presetShuffleButton != null)
@@ -134,22 +157,19 @@ namespace Panahon.UI.MainMenu
                 presetShuffleButton.onClick.AddListener(() =>
                 {
                     PlayClick();
-                    List<CastawayRoleId> shuffled = new List<CastawayRoleId>
+                    var all = new List<CastawayRoleId>
                     {
-                        CastawayRoleId.Historian, CastawayRoleId.Explorer, CastawayRoleId.Guardian, CastawayRoleId.Strategist
+                        CastawayRoleId.Historian, CastawayRoleId.Explorer, CastawayRoleId.Guardian,
+                        CastawayRoleId.Strategist, CastawayRoleId.Rogue, CastawayRoleId.Chronomancer
                     };
-                    for (int i = shuffled.Count - 1; i > 0; i--)
+                    for (int i = all.Count - 1; i > 0; i--)
                     {
                         int swapIdx = UnityEngine.Random.Range(0, i + 1);
-                        (shuffled[i], shuffled[swapIdx]) = (shuffled[swapIdx], shuffled[i]);
+                        (all[i], all[swapIdx]) = (all[swapIdx], all[i]);
                     }
                     for (int i = 0; i < 4; i++)
                     {
-                        slots[i].RoleId = shuffled[i];
-                        if (slots[i].SlotType == LobbySlotType.AI)
-                        {
-                            slots[i].PlayerName = CastawayRoleCatalog.BotNames[i];
-                        }
+                        slots[i].RoleId = all[i];
                     }
                     RefreshUI();
                 });
@@ -168,13 +188,13 @@ namespace Panahon.UI.MainMenu
                         PlayClick();
                         var newType = (LobbySlotType)val;
                         slots[idx].SlotType = newType;
-                        if (newType == LobbySlotType.AI && (string.IsNullOrWhiteSpace(slots[idx].PlayerName) || slots[idx].PlayerName.StartsWith("Player")))
+                        if (newType == LobbySlotType.AI && (string.IsNullOrWhiteSpace(slots[idx].PlayerName) || slots[idx].PlayerName.StartsWith("Operative") || slots[idx].PlayerName.StartsWith("Player")))
                         {
-                            slots[idx].PlayerName = CastawayRoleCatalog.BotNames[idx];
+                            slots[idx].PlayerName = $"Bot {CastawayRoleCatalog.GetRole(slots[idx].RoleId).DisplayName.Replace("The ", "")}";
                         }
                         else if (newType == LobbySlotType.Human && (string.IsNullOrWhiteSpace(slots[idx].PlayerName) || slots[idx].PlayerName.StartsWith("Bot")))
                         {
-                            slots[idx].PlayerName = $"Player {idx + 1}";
+                            slots[idx].PlayerName = idx == 0 ? "Operative One" : $"Player {idx + 1}";
                         }
                         RefreshUI();
                     });
@@ -204,38 +224,25 @@ namespace Panahon.UI.MainMenu
                     {
                         if (isRefreshing) return;
                         PlayClick();
-                        slots[idx].RoleId = (CastawayRoleId)val;
+                        var newRole = (CastawayRoleId)val;
+                        var oldRole = slots[idx].RoleId;
+                        for (int j = 0; j < slots.Count; j++)
+                        {
+                            if (j != idx && slots[j].SlotType != LobbySlotType.Closed && slots[j].RoleId == newRole)
+                            {
+                                slots[j].RoleId = oldRole;
+                            }
+                        }
+                        slots[idx].RoleId = newRole;
                         RefreshUI();
                     });
                 }
             }
 
-            if (backButton != null)
-            {
-                backButton.onClick.AddListener(() =>
-                {
-                    PlayClick();
-                    OnBackRequested?.Invoke();
-                });
-            }
-
-            if (switchToOnlineButton != null)
-            {
-                switchToOnlineButton.onClick.AddListener(() =>
-                {
-                    PlayClick();
-                    OnSwitchToOnlineRequested?.Invoke();
-                });
-            }
-
-            if (launchMissionButton != null)
-            {
-                launchMissionButton.onClick.AddListener(() =>
-                {
-                    PlayClick();
-                    OnLaunchMissionRequested?.Invoke(slots);
-                });
-            }
+            if (backButton != null) backButton.onClick.AddListener(() => { PlayClick(); OnBackRequested?.Invoke(); });
+            if (closeXButton != null) closeXButton.onClick.AddListener(() => { PlayClick(); OnBackRequested?.Invoke(); });
+            if (switchToOnlineButton != null) switchToOnlineButton.onClick.AddListener(() => { PlayClick(); OnSwitchToOnlineRequested?.Invoke(); });
+            if (launchMissionButton != null) launchMissionButton.onClick.AddListener(() => { PlayClick(); OnLaunchMissionRequested?.Invoke(slots); });
         }
 
         public void RefreshUI()
@@ -257,21 +264,21 @@ namespace Panahon.UI.MainMenu
                 if (w.AccentBorder != null) w.AccentBorder.color = slotColor;
                 if (w.SlotHeaderText != null)
                 {
-                    w.SlotHeaderText.text = isClosed ? $"SLOT {i + 1} • CLOSED" : $"SLOT {i + 1}";
+                    w.SlotHeaderText.text = isClosed ? $"SLOT {i + 1} • DEACTIVATED" : $"SLOT {i + 1}";
                     w.SlotHeaderText.color = slotColor;
                 }
 
                 if (w.BadgeText != null)
                 {
-                    w.BadgeText.text = isClosed ? "CLOSED" : (isAi ? "BOT" : "HUMAN");
-                    w.BadgeText.color = isClosed ? new Color(0.75f, 0.75f, 0.78f) : (isAi ? new Color(0.38f, 0.65f, 0.98f) : new Color(0.20f, 0.83f, 0.60f));
+                    w.BadgeText.text = isClosed ? "CLOSED" : (isAi ? "CPU BOT" : "OPERATIVE");
+                    w.BadgeText.color = isClosed ? new Color(0.75f, 0.75f, 0.78f) : (isAi ? new Color(0.78f, 0.70f, 0.58f) : new Color(0.92f, 0.82f, 0.49f));
                 }
 
                 if (w.BadgeBackground != null)
                 {
                     w.BadgeBackground.color = isClosed
                         ? new Color(0.2f, 0.22f, 0.25f, 0.5f)
-                        : (isAi ? new Color(0.23f, 0.51f, 0.96f, 0.2f) : new Color(0.06f, 0.73f, 0.51f, 0.2f));
+                        : (isAi ? new Color(0.35f, 0.27f, 0.19f, 0.45f) : new Color(0.45f, 0.33f, 0.14f, 0.55f));
                 }
 
                 if (w.SlotTypeDropdown != null) w.SlotTypeDropdown.value = (int)s.SlotType;
@@ -301,32 +308,22 @@ namespace Panahon.UI.MainMenu
                     if (w.AbilitiesSummaryText != null)
                     {
                         w.AbilitiesSummaryText.text =
-                            $"<color=#E8C547><b>Active:</b></color> {role.ActiveName}  •  <color=#8BE9FD><b>Passive:</b></color> {role.PassiveName}";
+                            $"<color=#F59E0B><b>Passive:</b></color> {role.PassiveName} ({role.PassiveDescription})  •  <color=#38BDF8><b>Active:</b></color> {role.ActiveName}";
                     }
                 }
             }
 
             if (activeCastawaysCountText != null)
             {
-                activeCastawaysCountText.text = $"Active Castaways: <color=#E8C547><b>{activeCount} / 4</b></color>";
+                activeCastawaysCountText.text = $"<color=#EBD07D><b>{activeCount} / 4 OPERATIVES READY</b></color>";
             }
 
-            if (launchMissionButton != null)
-            {
-                launchMissionButton.interactable = activeCount > 0;
-            }
-
-            if (launchMissionButtonText != null)
-            {
-                launchMissionButtonText.text = $"LAUNCH MISSION ({activeCount} CASTAWAY{(activeCount == 1 ? "" : "S")})";
-            }
+            if (launchMissionButton != null) launchMissionButton.interactable = activeCount > 0;
+            if (launchMissionButtonText != null) launchMissionButtonText.text = $"LAUNCH EXPEDITION ({activeCount} OPERATIVES)";
 
             isRefreshing = false;
         }
 
-        private static void PlayClick()
-        {
-            PanahonAudioManager.Instance?.PlayButtonClick();
-        }
+        private static void PlayClick() => PanahonAudioManager.Instance?.PlayButtonClick();
     }
 }
