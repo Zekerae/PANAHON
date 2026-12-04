@@ -1,7 +1,7 @@
-using System;
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.SceneManagement;
+using Panahon.Core;
 
 namespace Panahon.UI.MainMenu
 {
@@ -11,6 +11,7 @@ namespace Panahon.UI.MainMenu
         [SerializeField] private GameObject pausePanel;
         [SerializeField] private SettingsManager settingsManager;
         [SerializeField] private HowToPlayUI howToPlayUI;
+        [SerializeField] private bool allowPauseInCurrentScene = true;
 
         [Header("Buttons")]
         [SerializeField] private Button resumeButton;
@@ -22,16 +23,17 @@ namespace Panahon.UI.MainMenu
 
         private void Start()
         {
-            if (resumeButton != null) resumeButton.onClick.AddListener(ResumeGame);
-            if (settingsButton != null) settingsButton.onClick.AddListener(OpenSettings);
-            if (howToPlayButton != null) howToPlayButton.onClick.AddListener(OpenHowToPlay);
-            if (quitToMenuButton != null) quitToMenuButton.onClick.AddListener(QuitToMainMenu);
+            if (resumeButton != null) resumeButton.onClick.AddListener(() => { PlayClick(); ResumeGame(); });
+            if (settingsButton != null) settingsButton.onClick.AddListener(() => { PlayClick(); OpenSettings(); });
+            if (howToPlayButton != null) howToPlayButton.onClick.AddListener(() => { PlayClick(); OpenHowToPlay(); });
+            if (quitToMenuButton != null) quitToMenuButton.onClick.AddListener(() => { PlayClick(); QuitToMainMenu(); });
 
             if (pausePanel != null) pausePanel.SetActive(false);
         }
 
         private void Update()
         {
+            if (!allowPauseInCurrentScene) return;
             if (Input.GetKeyDown(KeyCode.Escape))
             {
                 TogglePause();
@@ -91,6 +93,11 @@ namespace Panahon.UI.MainMenu
             {
                 SceneManager.LoadScene(0);
             }
+        }
+
+        private static void PlayClick()
+        {
+            PanahonAudioManager.Instance?.PlayButtonClick();
         }
     }
 }

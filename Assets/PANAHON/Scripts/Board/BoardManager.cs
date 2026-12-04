@@ -95,5 +95,28 @@ namespace Panahon.Board
             }
             return destinations;
         }
+
+        /// <summary>
+        /// Focuses the board view and camera on a specific historical era track.
+        /// </summary>
+        public void FocusEra(EraType era)
+        {
+            BoardPath path = GetEraPath(era);
+            if (path != null && Panahon.Core.CameraController.Instance != null)
+            {
+                Panahon.Core.CameraController.Instance.FocusOnPosition(path.transform.position, 8f);
+            }
+        }
+
+        /// <summary>
+        /// Resets the board view and camera back to the 4-era overview.
+        /// </summary>
+        public void ResetToOverview()
+        {
+            if (Panahon.Core.CameraController.Instance != null)
+            {
+                Panahon.Core.CameraController.Instance.ResetToOverview();
+            }
+        }
     }
 }

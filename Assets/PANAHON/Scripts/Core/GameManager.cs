@@ -64,19 +64,21 @@ namespace Panahon.Core
 
         private void Start()
         {
-            var menuMgr = FindAnyObjectByType<MainMenuManager>();
-            if (menuMgr == null)
+            var menuMgr = FindAnyObjectByType<MainMenuManager>(FindObjectsInactive.Include);
+            var webBoard = FindAnyObjectByType<WebGameBoardController>(FindObjectsInactive.Include);
+            bool hasNewTitleLayout = menuMgr != null && menuMgr.transform.parent != null &&
+                                     menuMgr.transform.parent.Find("MainMenuPanel/WebTitleBackdrop") != null;
+
+            if (webBoard == null || !hasNewTitleLayout)
             {
-                Canvas canvas = FindAnyObjectByType<Canvas>();
-                if (canvas != null)
-                {
-                    var uiMgr = FindAnyObjectByType<UIManager>();
-                    if (uiMgr != null)
-                    {
-                        uiMgr.SetGameplayHUDVisible(false);
-                    }
-                    menuMgr = MainMenuUIBuilder.BuildMenuHierarchy(canvas);
-                }
+                UpgradeLegacySceneToWebUI(out menuMgr, out webBoard);
+            }
+
+            if (PanahonSessionConfig.PendingAutoLaunch && menuMgr != null)
+            {
+                PanahonSessionConfig.PendingAutoLaunch = false;
+                menuMgr.LaunchGameBoard();
+                return;
             }
 
             // Only auto-start if configured and no menu is active
@@ -84,6 +86,34 @@ namespace Panahon.Core
             {
                 InitializeGame();
             }
+        }
+
+        private void UpgradeLegacySceneToWebUI(out MainMenuManager menuMgr, out WebGameBoardController webBoard)
+        {
+            var oldBoard = GameObject.Find("=== GAME BOARD ===");
+            if (oldBoard != null) Destroy(oldBoard);
+
+            var oldTabletop = GameObject.Find("TabletopSurface");
+            if (oldTabletop != null) Destroy(oldTabletop);
+
+            var oldCanvas = FindAnyObjectByType<Canvas>(FindObjectsInactive.Include);
+            if (oldCanvas != null) Destroy(oldCanvas.gameObject);
+
+            GameObject canvasObj = new GameObject("PANAHON_Canvas");
+            Canvas canvas = canvasObj.AddComponent<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            var scaler = canvasObj.AddComponent<UnityEngine.UI.CanvasScaler>();
+            scaler.uiScaleMode = UnityEngine.UI.CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(1920, 1080);
+            scaler.matchWidthOrHeight = 0.5f;
+            canvasObj.AddComponent<UnityEngine.UI.GraphicRaycaster>();
+
+            var manifest = Resources.Load<PanahonAssetManifest>("PanahonAssetManifest");
+            webBoard = WebGameBoardBuilder.BuildWebGameplayHUD(canvas, manifest);
+            menuMgr = MainMenuUIBuilder.BuildMenuHierarchy(canvas, webBoard.gameObject, manifest != null ? manifest.ToMainMenuRefs() : null);
+
+            var manual = canvasObj.GetComponentInChildren<HowToPlayUI>(true);
+            webBoard.SetExternalReferences(manual, menuMgr);
         }
 
         public void InitializeGame()

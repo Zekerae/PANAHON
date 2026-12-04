@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4798964bed68a1b4985d9858c353fd9d, type: 3}
+  m_Name: PanahonAssetManifest
+  m_EditorClassIdentifier: Panahon.Scripts::Panahon.Data.PanahonAssetManifest
+  FullMapSprite: {fileID: 21300000, guid: 697629a0a21c800449f778443244300d, type: 3}
+  FullMapWithTilesSprite: {fileID: 21300000, guid: 193315d6df0ee954582c93815b63727f, type: 3}
+  BgMusicClip: {fileID: 8300000, guid: 369931b7584d5454785233987f90148c, type: 3}
+  EnergyIcon: {fileID: 21300000, guid: e144d943152859140b54f124db0d2c39, type: 3}
+  ParadoxIcon: {fileID: 21300000, guid: 220cab5ebdd36134d8f274f527ef00be, type: 3}
+  RolePortraits:
+  - {fileID: 21300000, guid: 8aedaa295e4a9d5429af2ac5140bac12, type: 3}
+  - {fileID: 21300000, guid: a0e1b6675e5053246a498dbe76118a75, type: 3}
+  - {fileID: 21300000, guid: 22b2a010ec9344846a6da43df1525f66, type: 3}
+  - {fileID: 21300000, guid: 887bbb0c211c1a049a1fba85b6cb0f16, type: 3}
