@@ -1,0 +1,27 @@
+{
+    "name": "Panahon.V2.Tests.PlayMode",
+    "rootNamespace": "Panahon.V2.Tests.PlayMode",
+    "references": [
+        "UnityEngine.TestRunner",
+        "UnityEditor.TestRunner",
+        "Panahon.V2.Data",
+        "Panahon.V2.Core",
+        "Panahon.V2.Audio",
+        "Panahon.V2.Gameplay",
+        "Panahon.V2.Networking",
+        "Panahon.V2.UI"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "nunit.framework.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

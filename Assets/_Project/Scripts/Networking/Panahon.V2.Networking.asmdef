@@ -1,0 +1,18 @@
+{
+    "name": "Panahon.V2.Networking",
+    "rootNamespace": "Panahon.V2.Networking",
+    "references": [
+        "Panahon.V2.Data",
+        "Panahon.V2.Core",
+        "Panahon.V2.Gameplay"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

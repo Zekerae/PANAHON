@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7b4b090be9b552a4ca0f0024ab13d56d, type: 3}
+  m_Name: dng_am_1
+  m_EditorClassIdentifier: Panahon.V2.Data::Panahon.V2.Data.DangerCardSO
+  CardId: dng_am_1
+  CardName: Basa na ba ang lahat
+  Nickname: Surging Floodwater
+  Description: Odd safe; Even moves 3 spaces backward.
+  Era: 1
+  IsGroupHazard: 0
+  CheckKind: 3
+  CheckThreshold: 0
+  SuccessMessage: 
+  FailMessage: 
+  FailEffectKind: 4
+  PrimaryPenalty: 3
+  SecondaryPenalty: 0
+  VfxTag: floodwater_wave
+  SfxTag: floodSplash
+  CardSprite: {fileID: 21300000, guid: ff381e4b8e15038409273805812bec92, type: 3}

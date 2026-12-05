@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 90f954bdc15003d4ea01df1e7e681261, type: 3}
+  m_Name: evt_my_2
+  m_EditorClassIdentifier: Panahon.V2.Data::Panahon.V2.Data.EventCardSO
+  CardId: evt_my_2
+  CardName: Anito Grab
+  Description: 'Optional: spend 2 Energy to draw 1 Clue Card.'
+  Era: 3
+  EffectKind: 14
+  PrimaryValue: 2
+  SecondaryValue: 1
+  NeedsD6Roll: 0
+  RollPassMin: 0
+  SuccessMessage: 
+  FailMessage: 
+  VfxTag: cyan_spirit_wisps
+  SfxTag: spiritWisp
+  CardSprite: {fileID: 21300000, guid: 6c7117c8f0b3533499c783a3de349c03, type: 3}

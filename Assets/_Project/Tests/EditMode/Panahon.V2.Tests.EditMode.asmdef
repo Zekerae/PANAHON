@@ -1,0 +1,30 @@
+{
+    "name": "Panahon.V2.Tests.EditMode",
+    "rootNamespace": "Panahon.V2.Tests.EditMode",
+    "references": [
+        "UnityEngine.TestRunner",
+        "UnityEditor.TestRunner",
+        "Panahon.V2.Data",
+        "Panahon.V2.Core",
+        "Panahon.V2.Audio",
+        "Panahon.V2.Gameplay",
+        "Panahon.V2.Networking",
+        "Panahon.V2.UI",
+        "Panahon.V2.Editor"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "nunit.framework.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

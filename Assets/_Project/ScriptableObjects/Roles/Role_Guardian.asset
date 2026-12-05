@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3e29de947f1558b4dbd1eb9df772ac26, type: 3}
+  m_Name: Role_Guardian
+  m_EditorClassIdentifier: Panahon.V2.Data::Panahon.V2.Data.RoleDefinitionSO
+  RoleId: 2
+  RoleKey: GUARDIAN
+  DisplayName: The Guardian
+  Tagline: Protects timeline stability
+  ThemeColor: {r: 0.18, g: 0.8, b: 0.443, a: 1}
+  PortraitSprite: {fileID: 21300000, guid: 0bc7602cb313bd7419d1058888cfc460, type: 3}
+  PassiveName: Aegis Shield
+  PassiveDescription: Reduce any Hazard/Danger Card penalty by 1
+  PassiveCooldown: 0
+  ActiveName: Temporal Repair
+  ActiveDescription: Spend 2 Energy to reduce Paradox by 1, OR restore 1 Energy
+  ActiveEnergyCost: 2
+  ActiveCooldown: 3

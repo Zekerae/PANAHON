@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3e29de947f1558b4dbd1eb9df772ac26, type: 3}
+  m_Name: Role_Historian
+  m_EditorClassIdentifier: Panahon.V2.Data::Panahon.V2.Data.RoleDefinitionSO
+  RoleId: 0
+  RoleKey: HISTORIAN
+  DisplayName: The Historian
+  Tagline: Master of historical knowledge
+  ThemeColor: {r: 0.906, g: 0.298, b: 0.235, a: 1}
+  PortraitSprite: {fileID: 21300000, guid: 8aedaa295e4a9d5429af2ac5140bac12, type: 3}
+  PassiveName: Decoy Discard
+  PassiveDescription: Discard a drawn Decoy Card (2 Turn CD)
+  PassiveCooldown: 2
+  ActiveName: Clue Decipher
+  ActiveDescription: Select 1 of 3 face-down Clue Cards to keep, shuffle the rest
+  ActiveEnergyCost: 2
+  ActiveCooldown: 3

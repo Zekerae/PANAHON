@@ -6,11 +6,29 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
-    path: Assets/PANAHON/Scenes/MainMenu.unity
-    guid: 9d7a5ec570e26ab45915d2b011add224
+    path: Assets/_Project/Scenes/Boot.unity
+    guid: 70d838d2c9a66fd4ba21c613deb9d4e1
   - enabled: 1
-    path: Assets/Scenes/SampleScene.unity
-    guid: 8c9cfa26abfee488c85f1582747f6a02
+    path: Assets/_Project/Scenes/MainMenu.unity
+    guid: 7014649f3b2b7634e937569d191a8400
+  - enabled: 1
+    path: Assets/_Project/Scenes/Lobby.unity
+    guid: f2eef95ba7eb1db48807e78cc79c7363
+  - enabled: 1
+    path: Assets/_Project/Scenes/Gameplay_Spanish.unity
+    guid: 560b2258c79d7c74f82190faed372914
+  - enabled: 1
+    path: Assets/_Project/Scenes/Gameplay_American.unity
+    guid: 157e20d061f20b64b9434e76b8f42cc4
+  - enabled: 1
+    path: Assets/_Project/Scenes/Gameplay_Japanese.unity
+    guid: cf15e47b39f94c0448a2f5887f6d32ec
+  - enabled: 1
+    path: Assets/_Project/Scenes/Gameplay_Myth.unity
+    guid: 104fbf704843d1048a8fa554c7584824
+  - enabled: 1
+    path: Assets/_Project/Scenes/MatchSummary.unity
+    guid: dea86bbd05e18e14692833a61840ff84
   m_configObjects:
     com.unity.dt.app-ui: {fileID: 11400000, guid: 1b1c20d82303e4b5781c3ef50ac1449f, type: 2}
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}

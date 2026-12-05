@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7b4b090be9b552a4ca0f0024ab13d56d, type: 3}
+  m_Name: dng_jp_2
+  m_EditorClassIdentifier: Panahon.V2.Data::Panahon.V2.Data.DangerCardSO
+  CardId: dng_jp_2
+  CardName: Surpresa pero Sundalo
+  Nickname: Garrison Ambush
+  Description: Roll 1-3 safe; 4-6 move 3 spaces backward.
+  Era: 2
+  IsGroupHazard: 0
+  CheckKind: 2
+  CheckThreshold: 3
+  SuccessMessage: 
+  FailMessage: 
+  FailEffectKind: 4
+  PrimaryPenalty: 3
+  SecondaryPenalty: 0
+  VfxTag: bayonet_glint
+  SfxTag: bayonetAlarm
+  CardSprite: {fileID: 21300000, guid: d8a7429e921acff49a0a0ec8c465dedc, type: 3}

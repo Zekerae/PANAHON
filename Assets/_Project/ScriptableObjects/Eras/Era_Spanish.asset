@@ -1,0 +1,194 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1ed6234a970488c4384efeb64e189819, type: 3}
+  m_Name: Era_Spanish
+  m_EditorClassIdentifier: Panahon.V2.Data::Panahon.V2.Data.EraDefinitionSO
+  EraId: 0
+  EraKey: spanish
+  DisplayName: Spanish Era
+  YearSpan: 1521-1898
+  SceneName: Gameplay_Spanish
+  PrimaryAccentColor: {r: 0.906, g: 0.298, b: 0.235, a: 1}
+  AmbientLightColor: {r: 0.32, g: 0.22, b: 0.16, a: 1}
+  BackdropTintColor: {r: 0.11, g: 0.06, b: 0.04, a: 1}
+  DefaultLoopTarget: 14
+  PathMode: mario_party
+  Nodes:
+  - Index: 0
+    TileKind: 1
+    MapPercentPosition: {x: 45.9, y: 17.6}
+    WorldPosition2_5D: {x: 8.778001, y: 0, z: 3.1079998}
+    ElevationLevel: 0
+    OutgoingConnections: 01000000i
+  - Index: 1
+    TileKind: 4
+    MapPercentPosition: {x: 44.7, y: 22.5}
+    WorldPosition2_5D: {x: 8.274, y: 0, z: 1.05}
+    ElevationLevel: 0
+    OutgoingConnections: 02000000i
+  - Index: 2
+    TileKind: 1
+    MapPercentPosition: {x: 42.9, y: 26.9}
+    WorldPosition2_5D: {x: 7.5180006, y: 0, z: -0.7979998}
+    ElevationLevel: 0
+    OutgoingConnections: 03000000i
+  - Index: 3
+    TileKind: 5
+    MapPercentPosition: {x: 41, y: 31.4}
+    WorldPosition2_5D: {x: 6.72, y: 0, z: -2.6879997}
+    ElevationLevel: 0
+    OutgoingConnections: 040000000600000002000000i
+  - Index: 4
+    TileKind: 1
+    MapPercentPosition: {x: 43.5, y: 34.4}
+    WorldPosition2_5D: {x: 7.77, y: 0, z: -3.9480004}
+    ElevationLevel: 0
+    OutgoingConnections: 05000000i
+  - Index: 5
+    TileKind: 6
+    MapPercentPosition: {x: 45.4, y: 38.6}
+    WorldPosition2_5D: {x: 8.568001, y: 0.5, z: -5.7119994}
+    ElevationLevel: 2
+    OutgoingConnections: 03000000i
+  - Index: 6
+    TileKind: 2
+    MapPercentPosition: {x: 37.6, y: 29.5}
+    WorldPosition2_5D: {x: 5.2919993, y: 0, z: -1.89}
+    ElevationLevel: 0
+    OutgoingConnections: 0700000003000000i
+  - Index: 7
+    TileKind: 4
+    MapPercentPosition: {x: 35.7, y: 24.7}
+    WorldPosition2_5D: {x: 4.494, y: 0, z: 0.12599967}
+    ElevationLevel: 0
+    OutgoingConnections: 08000000i
+  - Index: 8
+    TileKind: 1
+    MapPercentPosition: {x: 34.1, y: 20}
+    WorldPosition2_5D: {x: 3.8219993, y: 0, z: 2.1}
+    ElevationLevel: 0
+    OutgoingConnections: 09000000i
+  - Index: 9
+    TileKind: 4
+    MapPercentPosition: {x: 32, y: 15.9}
+    WorldPosition2_5D: {x: 2.9399998, y: 0, z: 3.822}
+    ElevationLevel: 0
+    OutgoingConnections: 0a000000i
+  - Index: 10
+    TileKind: 2
+    MapPercentPosition: {x: 28.6, y: 14.1}
+    WorldPosition2_5D: {x: 1.5120001, y: 0, z: 4.5779996}
+    ElevationLevel: 0
+    OutgoingConnections: 0b000000i
+  - Index: 11
+    TileKind: 7
+    MapPercentPosition: {x: 25.1, y: 13.5}
+    WorldPosition2_5D: {x: 0.04200016, y: 0.25, z: 4.83}
+    ElevationLevel: 1
+    OutgoingConnections: 0c000000i
+  - Index: 12
+    TileKind: 4
+    MapPercentPosition: {x: 21.7, y: 12.9}
+    WorldPosition2_5D: {x: -1.3859997, y: 0, z: 5.082}
+    ElevationLevel: 0
+    OutgoingConnections: 0d000000i
+  - Index: 13
+    TileKind: 1
+    MapPercentPosition: {x: 18.4, y: 14.5}
+    WorldPosition2_5D: {x: -2.772, y: 0, z: 4.41}
+    ElevationLevel: 0
+    OutgoingConnections: 0e000000i
+  - Index: 14
+    TileKind: 5
+    MapPercentPosition: {x: 17.3, y: 18.6}
+    WorldPosition2_5D: {x: -3.2340002, y: 0, z: 2.6879997}
+    ElevationLevel: 0
+    OutgoingConnections: 0f0000000d000000i
+  - Index: 15
+    TileKind: 1
+    MapPercentPosition: {x: 13.9, y: 19.2}
+    WorldPosition2_5D: {x: -4.662, y: 0, z: 2.4359996}
+    ElevationLevel: 0
+    OutgoingConnections: 10000000i
+  - Index: 16
+    TileKind: 2
+    MapPercentPosition: {x: 10.5, y: 19.2}
+    WorldPosition2_5D: {x: -6.0899997, y: 0, z: 2.4359996}
+    ElevationLevel: 0
+    OutgoingConnections: 11000000i
+  - Index: 17
+    TileKind: 1
+    MapPercentPosition: {x: 6.8, y: 18.6}
+    WorldPosition2_5D: {x: -7.6439996, y: 0, z: 2.6879997}
+    ElevationLevel: 0
+    OutgoingConnections: 12000000i
+  - Index: 18
+    TileKind: 1
+    MapPercentPosition: {x: 4.2, y: 21.8}
+    WorldPosition2_5D: {x: -8.736, y: 0, z: 1.3440002}
+    ElevationLevel: 0
+    OutgoingConnections: 13000000i
+  - Index: 19
+    TileKind: 5
+    MapPercentPosition: {x: 3.6, y: 26.5}
+    WorldPosition2_5D: {x: -8.988, y: 0, z: -0.63}
+    ElevationLevel: 0
+    OutgoingConnections: 14000000i
+  - Index: 20
+    TileKind: 1
+    MapPercentPosition: {x: 5, y: 31.6}
+    WorldPosition2_5D: {x: -8.4, y: 0, z: -2.772}
+    ElevationLevel: 0
+    OutgoingConnections: 15000000i
+  - Index: 21
+    TileKind: 1
+    MapPercentPosition: {x: 8.7, y: 35.2}
+    WorldPosition2_5D: {x: -6.8459997, y: 0, z: -4.2840004}
+    ElevationLevel: 0
+    OutgoingConnections: 16000000i
+  - Index: 22
+    TileKind: 2
+    MapPercentPosition: {x: 13.4, y: 35.4}
+    WorldPosition2_5D: {x: -4.872, y: 0, z: -4.3680005}
+    ElevationLevel: 0
+    OutgoingConnections: 17000000i
+  - Index: 23
+    TileKind: 5
+    MapPercentPosition: {x: 17.1, y: 32.3}
+    WorldPosition2_5D: {x: -3.3179998, y: 0, z: -3.0659995}
+    ElevationLevel: 0
+    OutgoingConnections: 18000000i
+  - Index: 24
+    TileKind: 3
+    MapPercentPosition: {x: 17.8, y: 25.1}
+    WorldPosition2_5D: {x: -3.0240002, y: 0.5, z: -0.04200016}
+    ElevationLevel: 2
+    OutgoingConnections: 0e000000i
+  JunctionRules:
+  - NodeIndex: 3
+    FromNodeIndex: 2
+    TargetNodeIndex: 4
+  - NodeIndex: 3
+    FromNodeIndex: 5
+    TargetNodeIndex: 6
+  - NodeIndex: 3
+    FromNodeIndex: 6
+    TargetNodeIndex: 2
+  - NodeIndex: 6
+    FromNodeIndex: 3
+    TargetNodeIndex: 7
+  - NodeIndex: 6
+    FromNodeIndex: 7
+    TargetNodeIndex: 3
+  - NodeIndex: 0
+    FromNodeIndex: 1
+    TargetNodeIndex: 1

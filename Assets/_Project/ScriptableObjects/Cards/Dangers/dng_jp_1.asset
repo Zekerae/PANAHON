@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7b4b090be9b552a4ca0f0024ab13d56d, type: 3}
+  m_Name: dng_jp_1
+  m_EditorClassIdentifier: Panahon.V2.Data::Panahon.V2.Data.DangerCardSO
+  CardId: dng_jp_1
+  CardName: Tagu-taguan sa Hapon
+  Nickname: Searchlight Evasion
+  Description: Roll 3-6 safe; 1-2 skip next turn.
+  Era: 2
+  IsGroupHazard: 0
+  CheckKind: 1
+  CheckThreshold: 3
+  SuccessMessage: 
+  FailMessage: 
+  FailEffectKind: 2
+  PrimaryPenalty: 1
+  SecondaryPenalty: 0
+  VfxTag: sweeping_searchlight
+  SfxTag: marchingBoots
+  CardSprite: {fileID: 21300000, guid: 16525cc8ebca404459dc5ecad90b318f, type: 3}

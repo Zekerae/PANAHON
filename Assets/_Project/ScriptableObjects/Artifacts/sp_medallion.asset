@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d78129a76225e034ebb9398b4536b5a1, type: 3}
+  m_Name: sp_medallion
+  m_EditorClassIdentifier: Panahon.V2.Data::Panahon.V2.Data.ArtifactDefinitionSO
+  ArtifactId: sp_medallion
+  DisplayName: Gintong Relicario ng Intramuros
+  Nickname: 18 Carat Gold
+  Category: Medallion
+  OriginEra: 0
+  IconSprite: {fileID: 21300000, guid: 8740f514b0c460b4b8547853adeddb7e, type: 3}
+  CardSprite: {fileID: 21300000, guid: f7ba7cd095255764590803a64eca1432, type: 3}

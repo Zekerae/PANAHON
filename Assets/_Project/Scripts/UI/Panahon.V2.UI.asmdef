@@ -1,0 +1,21 @@
+{
+    "name": "Panahon.V2.UI",
+    "rootNamespace": "Panahon.V2.UI",
+    "references": [
+        "Panahon.V2.Data",
+        "Panahon.V2.Core",
+        "Panahon.V2.Audio",
+        "Panahon.V2.Gameplay",
+        "Panahon.V2.Networking",
+        "Unity.InputSystem"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

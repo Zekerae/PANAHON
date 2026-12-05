@@ -1,0 +1,23 @@
+{
+    "name": "Panahon.V2.Editor",
+    "rootNamespace": "Panahon.V2.Editor",
+    "references": [
+        "Panahon.V2.Data",
+        "Panahon.V2.Core",
+        "Panahon.V2.Audio",
+        "Panahon.V2.Gameplay",
+        "Panahon.V2.Networking",
+        "Panahon.V2.UI"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6b690400095d33e49aaa688615b798ed, type: 3}
+  m_Name: clue_spanish_0_0
+  m_EditorClassIdentifier: Panahon.V2.Data::Panahon.V2.Data.ClueCardSO
+  CardId: clue_spanish_0_0
+  Era: 0
+  ArtifactId: sp_coin
+  ArtifactName: 1732 Silver Dos Mundos
+  IsDecoy: 0
+  Description: Clue about 1732 Silver Dos Mundos
+  CardSprite: {fileID: 21300000, guid: 18385266e57c14848bf4855c55d571ca, type: 3}

@@ -1,0 +1,17 @@
+{
+    "name": "Panahon.V2.Core",
+    "rootNamespace": "Panahon.V2.Core",
+    "references": [
+        "Panahon.V2.Data",
+        "Unity.InputSystem"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

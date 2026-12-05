@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7b4b090be9b552a4ca0f0024ab13d56d, type: 3}
+  m_Name: dng_am_4
+  m_EditorClassIdentifier: Panahon.V2.Data::Panahon.V2.Data.DangerCardSO
+  CardId: dng_am_4
+  CardName: Patrol de Albino
+  Nickname: Curfew Patrol
+  Description: Roll 1-2 safe; 3-6 skip next turn.
+  Era: 1
+  IsGroupHazard: 0
+  CheckKind: 2
+  CheckThreshold: 2
+  SuccessMessage: 
+  FailMessage: 
+  FailEffectKind: 2
+  PrimaryPenalty: 1
+  SecondaryPenalty: 0
+  VfxTag: police_flashing
+  SfxTag: policeSiren
+  CardSprite: {fileID: 21300000, guid: c824225a1c880824d83bbd0766d97aa2, type: 3}

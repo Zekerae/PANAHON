@@ -1,0 +1,40 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 29761030a3929cd4f92a2e272981acfd, type: 3}
+  m_Name: GameBalanceConfig
+  m_EditorClassIdentifier: Panahon.V2.Data::Panahon.V2.Data.GameBalanceConfigSO
+  MaxPlayers: 4
+  StartingEnergy: 10
+  MaxEnergy: 10
+  RestEnergyRecovery: 3
+  TimeGateCost: 2
+  TimeGateCostExplorer: 1
+  TimeWarpCost: 2
+  ReverseTimeCost: 3
+  ReverseTimeCooldown: 2
+  MaxParadox: 5
+  MaxTimelineBreach: 5
+  GameTimeMinutes: 40
+  RequiredCluesForArtifact: 3
+  MaxClueHandSize: 3
+  FaceUpClueCount: 3
+  ScoreCompleteMission: 10
+  ScoreReturnArtifactCorrect: 5
+  ScoreOptionalObjective: 2
+  ScorePerClue: 1
+  ScorePerUnusedEnergy: 1
+  ScoreParadoxLowBonus: 2
+  ScoreParadoxMid: 0
+  ScoreParadoxHighPenalty: -3
+  ScoreMissionFailurePenalty: -5
+  CoopStabilizeEnergyCost: 2
+  CoopTransferDefaultAmount: 2

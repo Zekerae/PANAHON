@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c906ace028e59f64daeaf712297bdd28, type: 3}
+  m_Name: ParadoxRuleSet
+  m_EditorClassIdentifier: Panahon.V2.Data::Panahon.V2.Data.ParadoxRuleSetSO
+  MinorFrictionThreshold: 2
+  TemporalStrainThreshold: 3
+  TemporalStrainEnergyLoss: 2
+  AnomalyTriggerThreshold: 4
+  CriticalBreachThreshold: 5
+  CriticalBreachTimelinePenalty: 2
+  CriticalBreachResetLevel: 2
+  CriticalBreachStunsOperative: 1
+  PrematureArtifactParadoxPenalty: 1
+  EraContaminationParadoxPenalty: 1
+  WrongEraReturnParadoxPenalty: 1
+  WrongEraReturnTimelinePenalty: 1

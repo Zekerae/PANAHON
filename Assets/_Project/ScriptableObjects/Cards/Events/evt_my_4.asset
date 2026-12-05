@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 90f954bdc15003d4ea01df1e7e681261, type: 3}
+  m_Name: evt_my_4
+  m_EditorClassIdentifier: Panahon.V2.Data::Panahon.V2.Data.EventCardSO
+  CardId: evt_my_4
+  CardName: Bato-bato sa langit
+  Description: 'Roll D6: on 4-6, pick any Era to draw 1 Clue Card.'
+  Era: 3
+  EffectKind: 16
+  PrimaryValue: 4
+  SecondaryValue: 1
+  NeedsD6Roll: 1
+  RollPassMin: 4
+  SuccessMessage: 
+  FailMessage: 
+  VfxTag: floating_rune_stones
+  SfxTag: runeBeam
+  CardSprite: {fileID: 21300000, guid: ebd1d28b53cea574fac10d356c5ae937, type: 3}
