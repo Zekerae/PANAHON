@@ -54,88 +54,95 @@ namespace Panahon.V2.Tests.EditMode
         [Test]
         public void TwoClientsOverLocalLanWebSocket_SyncRosterChatActionsSnapshotAndHostMigration()
         {
-            using (var relay = new LocalLanHostRelayService())
+            // Load Unity Resources on the main thread before running async WebSocket I/O off the UnitySynchronizationContext
+            var reg = Resources.Load<GameRegistrySO>("PanahonGameRegistry");
+            var session = new SessionContext();
+            session.BindRegistry(reg);
+            var hostMatch = session.EnsureStandaloneMockMatch(EraId.Spanish);
+            hostMatch.StateVersion = 2;
+            hostMatch.TimelineMeter = 2;
+
+            Task.Run(async () =>
             {
-                relay.Start(port: 0); // OS ephemeral port for zero-conflict testing
-                string wsUrl = relay.LocalWsUrl;
-
-                using (var host = new WebSocketRelayMultiplayerService(wsUrl))
-                using (var guest = new WebSocketRelayMultiplayerService(wsUrl))
-                using (var badVersionClient = new WebSocketRelayMultiplayerService(wsUrl, protocolVersion: "0.0.1-invalid"))
+                using (var relay = new LocalLanHostRelayService())
                 {
-                    // 1. Host creates room
-                    string roomCode = host.HostRoomAsync("PC_Host", OperativeRoleId.Historian).GetAwaiter().GetResult();
-                    Assert.IsFalse(string.IsNullOrEmpty(roomCode));
-                    Assert.IsTrue(host.IsHost);
+                    relay.Start(port: 0); // OS ephemeral port for zero-conflict testing
+                    string wsUrl = relay.LocalWsUrl;
 
-                    // 2. Mismatched protocol version client is rejected cleanly
-                    Assert.Throws<InvalidOperationException>(() =>
-                        badVersionClient.JoinRoomAsync(roomCode, "OldBuild", OperativeRoleId.Explorer).GetAwaiter().GetResult());
+                    using (var host = new WebSocketRelayMultiplayerService(wsUrl))
+                    using (var guest = new WebSocketRelayMultiplayerService(wsUrl))
+                    using (var badVersionClient = new WebSocketRelayMultiplayerService(wsUrl, protocolVersion: "0.0.1-invalid"))
+                    {
+                        // 1. Host creates room
+                        string roomCode = await host.HostRoomAsync("PC_Host", OperativeRoleId.Historian);
+                        Assert.IsFalse(string.IsNullOrEmpty(roomCode));
+                        Assert.IsTrue(host.IsHost);
 
-                    // 3. Matching crossplay Guest joins room -> both observe 2-player roster
-                    var guestRoster = guest.JoinRoomAsync(roomCode, "Android_Guest", OperativeRoleId.Explorer).GetAwaiter().GetResult();
-                    Assert.AreEqual(2, guestRoster.Count);
-                    Assert.IsFalse(guest.IsHost);
-                    Assert.AreEqual(1, guest.LocalPlayerId);
+                        // 2. Mismatched protocol version client is rejected cleanly
+                        Assert.ThrowsAsync<InvalidOperationException>(async () =>
+                            await badVersionClient.JoinRoomAsync(roomCode, "OldBuild", OperativeRoleId.Explorer));
 
-                    WaitUntil(() => { host.PumpMessages(); guest.PumpMessages(); return host.Roster.Count == 2; }, 3000);
-                    Assert.AreEqual(2, host.Roster.Count);
+                        // 3. Matching crossplay Guest joins room -> both observe 2-player roster
+                        var guestRoster = await guest.JoinRoomAsync(roomCode, "Android_Guest", OperativeRoleId.Explorer);
+                        Assert.AreEqual(2, guestRoster.Count);
+                        Assert.IsFalse(guest.IsHost);
+                        Assert.AreEqual(1, guest.LocalPlayerId);
 
-                    // 4. Cross-client chat delivery
-                    ChatEnvelope receivedChat = null;
-                    guest.OnChatReceived += c => receivedChat = c;
-                    host.SendChat("Crossplay comms check!");
-                    WaitUntil(() => { host.PumpMessages(); guest.PumpMessages(); return receivedChat != null; }, 3000);
-                    Assert.AreEqual("Crossplay comms check!", receivedChat.Text);
+                        await WaitUntilAsync(() => { host.PumpMessages(); guest.PumpMessages(); return host.Roster.Count == 2; }, 3000);
+                        Assert.AreEqual(2, host.Roster.Count);
 
-                    // 5. Match start + Host authoritative snapshot broadcast + Guest action -> Host execution -> Sync
-                    var reg = Resources.Load<GameRegistrySO>("PanahonGameRegistry");
-                    var session = new SessionContext();
-                    session.BindRegistry(reg);
-                    var hostMatch = session.EnsureStandaloneMockMatch(EraId.Spanish);
-                    hostMatch.StateVersion = 2;
-                    hostMatch.TimelineMeter = 2;
+                        // 4. Cross-client chat delivery
+                        ChatEnvelope receivedChat = null;
+                        guest.OnChatReceived += c => receivedChat = c;
+                        host.SendChat("Crossplay comms check!");
+                        await WaitUntilAsync(() => { host.PumpMessages(); guest.PumpMessages(); return receivedChat != null; }, 3000);
+                        Assert.IsNotNull(receivedChat);
+                        Assert.AreEqual("Crossplay comms check!", receivedChat.Text);
 
-                    MatchStateSnapshot guestSnap = null;
-                    guest.OnStateSnapshotReceived += s => guestSnap = s;
+                        // 5. Match start + Host authoritative snapshot broadcast + Guest action -> Host receives
+                        MatchStateSnapshot guestSnap = null;
+                        guest.OnStateSnapshotReceived += s => guestSnap = s;
 
-                    host.StartMatchAsync(session.LaunchContext).GetAwaiter().GetResult();
-                    host.BroadcastStateSnapshot(hostMatch);
-                    WaitUntil(() => { host.PumpMessages(); guest.PumpMessages(); return guestSnap != null; }, 3000);
-                    Assert.AreEqual(2, guestSnap.TimelineMeter);
+                        await host.StartMatchAsync(session.LaunchContext);
+                        host.BroadcastStateSnapshot(hostMatch);
+                        await WaitUntilAsync(() => { host.PumpMessages(); guest.PumpMessages(); return guestSnap != null; }, 3000);
+                        Assert.IsNotNull(guestSnap);
+                        Assert.AreEqual(2, guestSnap.TimelineMeter);
 
-                    // Guest sends RollDice action -> Host receives it
-                    MultiplayerActionEnvelope receivedAction = null;
-                    host.OnActionReceived += a => receivedAction = a;
-                    guest.SendAction(new MultiplayerActionEnvelope { ActionType = MultiplayerActionType.RollDice });
-                    WaitUntil(() => { host.PumpMessages(); guest.PumpMessages(); return receivedAction != null; }, 3000);
-                    Assert.AreEqual(MultiplayerActionType.RollDice, receivedAction.ActionType);
-                    Assert.AreEqual(1, receivedAction.SenderPlayerId);
+                        MultiplayerActionEnvelope receivedAction = null;
+                        host.OnActionReceived += a => receivedAction = a;
+                        guest.SendAction(new MultiplayerActionEnvelope { ActionType = MultiplayerActionType.RollDice });
+                        await WaitUntilAsync(() => { host.PumpMessages(); guest.PumpMessages(); return receivedAction != null; }, 3000);
+                        Assert.IsNotNull(receivedAction);
+                        Assert.AreEqual(MultiplayerActionType.RollDice, receivedAction.ActionType);
+                        Assert.AreEqual(1, receivedAction.SenderPlayerId);
 
-                    // 6. Guest requests sync -> relay serves cached authoritative snapshot
-                    guestSnap = null;
-                    guest.RequestSync();
-                    WaitUntil(() => { host.PumpMessages(); guest.PumpMessages(); return guestSnap != null; }, 3000);
-                    Assert.AreEqual(2, guestSnap.StateVersion);
+                        // 6. Guest requests sync -> relay serves cached authoritative snapshot
+                        guestSnap = null;
+                        guest.RequestSync();
+                        await WaitUntilAsync(() => { host.PumpMessages(); guest.PumpMessages(); return guestSnap != null; }, 3000);
+                        Assert.IsNotNull(guestSnap);
+                        Assert.AreEqual(2, guestSnap.StateVersion);
 
-                    // 7. Host disconnects mid-match -> deterministic host migration promotes Guest (PlayerId 1)
-                    int migratedHostId = -1;
-                    guest.OnHostMigrated += id => migratedHostId = id;
-                    host.LeaveRoomAsync().GetAwaiter().GetResult();
-                    WaitUntil(() => { guest.PumpMessages(); return migratedHostId >= 0; }, 3000);
-                    Assert.AreEqual(1, migratedHostId);
-                    Assert.IsTrue(guest.IsHost);
+                        // 7. Host disconnects mid-match -> deterministic host migration promotes Guest (PlayerId 1)
+                        int migratedHostId = -1;
+                        guest.OnHostMigrated += id => migratedHostId = id;
+                        await host.LeaveRoomAsync();
+                        await WaitUntilAsync(() => { guest.PumpMessages(); return migratedHostId >= 0; }, 3000);
+                        Assert.AreEqual(1, migratedHostId);
+                        Assert.IsTrue(guest.IsHost);
+                    }
                 }
-            }
+            }).GetAwaiter().GetResult();
         }
 
-        private static void WaitUntil(Func<bool> predicate, int timeoutMs)
+        private static async Task WaitUntilAsync(Func<bool> predicate, int timeoutMs)
         {
             var sw = Stopwatch.StartNew();
             while (sw.ElapsedMilliseconds < timeoutMs)
             {
                 if (predicate()) return;
-                Task.Delay(15).GetAwaiter().GetResult();
+                await Task.Delay(15).ConfigureAwait(false);
             }
         }
     }

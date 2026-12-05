@@ -1,95 +1,67 @@
-# P.A.N.A.H.O.N.: Chrono Shift — Unity Migration
+# P.A.N.A.H.O.N.: Chrono Shift — Native Unity 6 Port (Crossplay: Windows, Linux & Android)
 
-Unity 6 (`6000.6.10f1`) migration of **PANAHON: Chrono Shift** (*Portal Anomaly Navigation and Historical Origin Network*), a Philippine historical time-travel strategy board game for up to 4 operatives across four timelines: **Spanish Era (1521–1898)**, **American Era (1898–1946)**, **Japanese Era (1942–1945)**, and **Myth & Legend (Pre-Colonial)**.
+Native Unity `6000.6.10f1` (URP `17.6.0`, InputSystem `1.20.1`, Test Framework `1.8.0`) port of **PANAHON: Chrono Shift** (*Portal Anomaly Navigation and Historical Origin Network*), rebuilt from `PANAHON-Web-Based` (`origin/main` `3f719a4`) using Spec-Driven Development (Phases 1–5 complete).
 
-> **Current Migration Scope:** Complete **Duelyst-style Main Menu**, **Chrono Expedition Staging (Custom Lobby)**, **Online Lobby scaffolding**, **Field Manual / Artifact Codex / Data Bank / Directives modals**, **Settings & Audio**, **Board HUD preview (`Full Map.png`, 100 spaces across 4 eras)**, and full **Web Game Asset import (`Assets/PANAHON/GameAssets/`)**. Full turn-by-turn match rules and live multiplayer transport are scheduled for upcoming milestones.
+- **Specifications:** [SPECS/web-to-unity-mapping.md](SPECS/web-to-unity-mapping.md) & [SPECS/gameplay-and-netcode-spec.md](SPECS/gameplay-and-netcode-spec.md)
+- **Target Platforms:** **Windows (`x64`)**, **Linux (`x64`)**, and **Android (`ARM64 IL2CPP`)** — full JSON-over-WebSocket crossplay (`Protocol v1.0.0`).
 
 ---
 
 ## Quick Start (Unity Editor)
 
 1. Open **`C:\Users\Ree\PANAHON`** in **Unity Hub** using **Unity `6000.6.10f1`**.
-2. Wait for Unity to finish compiling scripts and syncing `Assets/PANAHON/Resources/PanahonAssetManifest.asset` (via `PanahonWebAssetManifestSync`).
-3. Choose either workflow:
-   - **Instant Runtime Preview:** Open your scene (e.g., `SampleScene.unity`) and press **Play** — `GameManager.Start()` detects legacy scenes missing `MainMenuPanel/DuelystTitleV3` and upgrades the runtime hierarchy automatically.
-   - **Bake Scene in Editor:** Run **Tools > P.A.N.A.H.O.N. > Generate Web-Based Scene (Current Scene)** or **Tools > P.A.N.A.H.O.N. > Build Main Menu Scene**, then press **Play**.
-
-### Unity Editor Menu Commands
-
-- **Tools > P.A.N.A.H.O.N. > Generate Web-Based Scene (Current Scene)** — Rebuilds the active scene with the migrated Main Menu, Lobbies, Modals, and Web Game Board HUD.
-- **Tools > P.A.N.A.H.O.N. > Build Main Menu Scene** — Generates a dedicated `Assets/PANAHON/Scenes/MainMenu.unity` scene and adds it to Build Settings.
-- **Tools > P.A.N.A.H.O.N. > Setup Control Panel** *(or `Window > P.A.N.A.H.O.N. > Setup & Control Panel`)* — Opens the quick setup & configuration window.
-- **Tools > P.A.N.A.H.O.N. > Reimport All Game Assets** — Reapplies crisp pixel-art (`FilterMode.Point`) & sprite import settings across `GameAssets/`.
-- **Tools > P.A.N.A.H.O.N. > Sync Asset Manifest** — Refreshes `PanahonAssetManifest.asset` references and UI shape sprites.
+2. Open **`Assets/_Project/Scenes/Boot.unity`** *(Build Settings index `0`)* and press **Play** to run the full end-to-end flow:
+   `Boot` -> `MainMenu` -> `Lobby` -> `Gameplay_{Spanish,American,Japanese,Myth}` -> `MatchSummary`.
+3. **Standalone Scene Iteration:** Any Era scene (`Gameplay_Spanish`, `Gameplay_American`, `Gameplay_Japanese`, `Gameplay_Myth`), `Lobby`, or `MatchSummary` can also be opened and played directly in isolation — `AppCompositionBootstrap` and `SessionContext` auto-seed a mock 4-operative match.
+4. **Rebuild All ScriptableObjects & 8 Scenes:** Run **`Tools > P.A.N.A.H.O.N. > Phase 2 > Build All ScriptableObjects & 8 Scenes`**.
 
 ---
 
-## Migrated Features & Systems
+## Implemented Architecture (`Assets/_Project/`)
 
-### 1. Duelyst-Style Title Screen (`MainMenuUIBuilder` & `MainMenuManager`)
-- **Animated Backdrop:** Slow-panning `Full Map.png` (`PanningMapBackdrop`) with umber/gold Duelyst framing, top-left `panahon_chrono_shift_logo.png`, and central **Chrono Orb** (`0 / TIMELINE STABLE`).
-- **Top-Right Utility Bar:** `QUESTS` (*Chronosphere Directives*), `PROFILE`, `SETTINGS`, and `FRIENDS`.
-- **Left Navigation & Play Drawer:**
-  - **PLAY** expandable drawer: `PLAYER VS. AI`, `ONLINE MULTIPLAYER`, `CUSTOM GAME`, and `CHRONO OBSERVATORY` (4-Bot Spectator preset).
-  - **COLLECTION (`16 RELICS`)**: Filterable Historical Artifact Codex (`TitleModalsUI`) covering all 16 artifacts across all 4 eras.
-  - **DATA BANK (`104 CARDS`)**: Archival viewer for sample Clue, Event, and Danger cards.
-  - **MANUAL (`FIELD GUIDE`)**: Tabbed Chrono Field Manual (`HowToPlayUI`) documenting timelines, all **6 Operative Archetypes**, Paradox/Energy meters, and FIFO scoring.
+### 1. Decoupled 8-Scene Flow & Persistent Services
+- **`Boot.unity`** — Initializes `DontDestroyOnLoad` `ServiceContainer`, `GameRegistrySO`, `SaveSettingsService` (`Application.persistentDataPath`), `PlatformAdapter` (Android landscape lock + 60 FPS cap), `AudioService`, `MultiplayerServiceRouter`, `TimeWarpTransitionOverlay`, `SceneLoader`, and `GameStateMachine`, then loads `MainMenu`.
+- **`MainMenu.unity`** — Duelyst-style Title Screen with panning `Full Map.png`, `panahon_chrono_shift_logo.png`, Play Drawer (`Player vs AI`, `Online Multiplayer`, `Custom Game`, `Chrono Observatory`), Chrono Orb, Artifact Codex (`16 Relics`), Data Bank (`100 Cards`), Field Manual, Quests, Profile, and Settings.
+- **`Lobby.unity`** — Chrono Expedition Staging (4 slots `Human / AI / Deactivated`, 6 unique roles with auto-swap, presets, starting Era selector) + Online LAN/Cloud WebSocket room hosting.
+- **`Gameplay_Spanish.unity`, `Gameplay_American.unity`, `Gameplay_Japanese.unity`, `Gameplay_Myth.unity`** — Distinct 2.5D era dioramas with 25-node directed graphs (including Spanish crossroads & 6 junction rules), URP-safe materials, `SafeAreaPanel` HUD, and full gameplay systems.
+- **`MatchSummary.unity`** — FIFO placement leaderboard (`#1..#4`), Global Timeline Collapse debrief, Rematch (`Lobby`), and Return to `MainMenu`.
 
-### 2. Lobbies & 6 Playable Castaway Roles (`CastawayRoleCatalog`)
-- **Chrono Expedition Staging (`CustomLobbyUI`):** Horizontal 4-slot cadre setup supporting `Human Player`, `CPU Bot` (Easy / Standard / Hard AI), and `Deactivated`, plus 6 quick presets (`Solo (1 Human + 3 AI)`, `Rogue & Chronomancer`, `Dual Strike (2H + 2 AI)`, `Full Cadre (4 Humans)`, `Spectator Sim (AI Bots)`, and `Rebalance Roles`).
-- **Online Multiplayer Lobby (`LobbyRoomUI` & `NetworkManager`):** Host/Join flow with 5-character room codes, 6-role selection, Waiting Room slots, Crew Comms chat, and Photon Fusion configuration hooks in Settings.
-- **6 Operative Archetypes:**
-  1. **The Historian** — *Decoy Discard* / *Clue Decipher*
-  2. **The Explorer** — *Chrono-Stride* / *Momentum*
-  3. **The Guardian** — *Aegis Shield* / *Temporal Repair*
-  4. **The Strategist** — *Supply Line* / *Command Post*
-  5. **The Rogue** — *Trap Mastery* / *Temporal Trap*
-  6. **The Chronomancer** — *Temporal Foresight* / *Time Stop*
+### 2. Core Gameplay Systems (`Panahon.V2.Gameplay`)
+- **2.5D Camera Rotation & Spatial Validation:** `PerspectiveCameraMath`, `PerspectiveCameraRig` (discrete 90° yaw steps `North/East/South/West` with `GameState.CameraRotating` lock), `CrossPlatformCameraInput` (`Q`/`E` on PC, 2-finger swipe + `>= 48dp` HUD buttons on Android), and `SpatialMovementValidator` (walkable surface elevation snap + era bounds clamping).
+- **Time Gate Chrono-Warp VFX:** `TimeWarpTransitionOverlay` (`DontDestroyOnLoad` overlay) renders spinning era-tinted concentric vortex rings, radial warp streaks, camera FOV tunnel kick, chronal flash, and animated timeline year-roll across Era scene transitions.
+- **Temporal Triangulation & Artifact FIFO Return:** `TriangulationTracker` (3 steps: `OriginAnchor` -> Time Gate `RiftVector` -> Displaced `ImpactSighting`) + `ArtifactFifoService` (premature pickup `+1 Paradox`, Era Contamination `+1 Paradox`, strict First-In First-Out carry return queue, FIFO placement ranks `#1..#4`, and Cooperative Support actions for completed operatives).
+- **Paradox & Timeline Stability:** `ParadoxSystem` enforcing web-parity thresholds (`Lv 2` Friction, `Lv 3` `-2 Energy`, `Lv 4` Danger Draw, `Lv 5` Critical Breach `+2 Timeline` + stun + reset to `Lv 2`; Shared Timeline Collapse when `> 5`).
+- **Cards, 6 Roles & AI:** `DeckService` (64 Clues/Decoys with 3-card Face-Up Display & 3-card hand limit, 20 Events, 16 Dangers, Global Glitch randomization), `CardResolutionService`, `AbilityService` (`Historian`, `Explorer`, `Guardian`, `Strategist`, `Rogue`, `Chronomancer`, `Reverse Time`, `Rest`, `Trade`), `MatchEngine`, and `OperativeAiController`.
+
+### 3. Crossplay Networking (`Panahon.V2.Networking`)
+- `IMultiplayerService` abstraction decoupled from gameplay logic.
+- `LoopbackMultiplayerService` (offline/AI/tests), `WebSocketRelayMultiplayerService` (`ClientWebSocket`, `wss://`/`ws://`, `.ConfigureAwait(false)` deadlock-free, `CultureInfo.InvariantCulture` JSON, `protocolVersion` check), and `LocalLanHostRelayService` (pure `.NET` `TcpListener` + RFC 6455 WebSocket framing working natively on Windows, Linux, and Android).
+- `MatchStateSynchronizer` with host-authoritative validation, Android `OnApplicationPause`/`OnApplicationFocus` auto-reconnect (`REJOIN_ROOM` + `REQUEST_SYNC`), and deterministic mid-match host migration.
+- Android `Assets/Plugins/Android/res/xml/network_security_config.xml` enforcing `wss://` by default with scoped local LAN dev `ws://` exceptions.
 
 ---
 
-## Migrated Assets (`Assets/PANAHON/GameAssets/`)
+## Automated Verification (Unity `6000.6.10f1` Test Runner)
 
-All web assets from `PANAHON-Web-Based` (`origin/main` `3f719a4`) are imported under `Assets/PANAHON/GameAssets/`:
-
-| Folder | Contents | File Count |
-| --- | --- | ---: |
-| `Artifacts/` | 16 Era Relic PNG icons (Spanish, American, Japanese, Myth) | 16 |
-| `Audio/` | Background soundtrack (`BgMusic.mp3`) | 1 |
-| `Branding/` | `panahon_chrono_shift_logo.png`, animated logo & Pixel Crew intro videos | 3 |
-| `Cards/` | Updated Artifact, Clue, Event, Danger, and Player card artwork sets | 234 |
-| `Characters/` | Castaway portraits (`Historian`, `Explorer`, `Guardian`, `Strategist`, `Rogue`, `Chronomancer`, extra sprites) | 8 |
-| `Map/` | `Full Map.png` & `Full Map with Tiles.png` | 2 |
-| `Metrics/` | `ENERGY.png` & `PARADOX METER.jpeg` | 2 |
-| `Tiles/` | Board tile PNG icons | 7 |
+- **EditMode (`Panahon.V2.Tests.EditMode`):** **17 / 17 Passed** (`GameStateMachineTests`, `Phase2RegistryAndSceneSpecTests`, `PerspectiveCameraMathTests`, `ParadoxAndTimelineTests`, `ArtifactFifoAndTriangulationTests`, `DeckAndRoleAbilityTests`, `MultiplayerSyncTests` incl. live 2-client WebSocket crossplay + host migration).
+- **PlayMode (`Panahon.V2.Tests.PlayMode`):** **5 / 5 Passed** (`SceneFlowAndCrossplayPlayModeTests`: `Boot -> MainMenu`, all 4 Era scenes standalone isolation, 90° camera rotation lock, Time Gate Chrono-Warp VFX transition, and `MatchSummary` standalone).
 
 ---
 
 ## Project Structure
 
 ```text
-Assets/PANAHON/
-├── Scripts/
-│   ├── Board/         # BoardTile, BoardPath, BoardManager, TimeGatePortal, TimeRiftQuadrantPortal
-│   ├── Cards/         # CardDatabase, DeckManager
-│   ├── Core/          # GameManager, TurnManager, TimelineManager, ParadoxManager, ScoreManager, PanahonAudioManager, CameraController
-│   ├── Data/          # CastawayRoleCatalog (6 roles + 16 relics), WebMapLayoutCatalog (100 coords), PanahonAssetManifest, CardData SOs
-│   ├── Networking/    # NetworkManager, NetworkPlayerSlot, NetworkTurnSync, PhotonFusionConfig
-│   ├── Player/        # PlayerController, PlayerInventory
-│   └── UI/
-│       ├── MainMenu/  # MainMenuUIBuilder, MainMenuManager, CustomLobbyUI, LobbyRoomUI, HowToPlayUI, SettingsManager, TitleModalsUI, PanningMapBackdrop, PauseMenuUI, ToastNotificationUI
-│       └── ...        # WebGameBoardBuilder, WebGameBoardController, ActionLogUI, CardModalUI, DiceRollerUI, PlayerHUDCard, TimelineMeterUI, etc.
-├── Editor/            # PanahonSceneBuilder, PanahonMainMenuSceneBuilder, PanahonSetupWindow, PanahonAssetImporter, PanahonWebAssetManifestSync
-├── GameAssets/        # Imported artwork, portraits, cards, map backgrounds, metrics, tiles, and audio
-├── Resources/         # PanahonAssetManifest, PanahonConfig.json, generated UI shape sprites
-├── Scenes/            # Generated Unity scenes (e.g. MainMenu.unity)
-└── Documentation/     # Game design documentation & setup notes
+SPECS/
+├── web-to-unity-mapping.md
+└── gameplay-and-netcode-spec.md
+
+Assets/_Project/
+├── Resources/PanahonGameRegistry.asset
+├── Scenes/{Boot,MainMenu,Lobby,Gameplay_Spanish,Gameplay_American,Gameplay_Japanese,Gameplay_Myth,MatchSummary}.unity
+├── ScriptableObjects/{Balance,Eras,Roles,Artifacts,Cards/{Clues,Events,Dangers},Audio}/
+├── Scripts/{Data,Core,Audio,Gameplay,Networking,UI,Editor}/
+└── Tests/{EditMode,PlayMode}/
+
+Assets/Plugins/Android/res/xml/network_security_config.xml
+Assets/PANAHON/GameAssets/   # 273 imported web artwork, portrait, card, map, tile, and audio assets
 ```
-
----
-
-## Version History
-
-- **v3.0.0** — Synced **PANAHON: Chrono Shift** (`origin/main` `3f719a4`) into Unity `6000.6.10f1`: Duelyst Title Screen, Play Drawer, Chrono Orb, Artifact Codex (16 Relics), Data Bank (104 Cards), Directives/Profile/Friends modals, Field Manual, 6-role Expedition Staging & Online Lobby, Web Game Board HUD preview, and 273 imported assets.
-- **v2.0.0** — 2.5D Tabletop refinement (Quads, Sprites, depth sorting).
-- **v1.0.0** — Initial base game framework.
