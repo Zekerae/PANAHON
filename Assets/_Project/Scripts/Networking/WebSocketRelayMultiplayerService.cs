@@ -13,6 +13,7 @@ namespace Panahon.V2.Networking
     /// <summary>
     /// Crossplay ClientWebSocket implementation of IMultiplayerService supporting Windows, Linux, and Android IL2CPP.
     /// Compatible with LocalLanHostRelayService (ws://) and cloud Node server.js relays (wss://).
+    /// All internal awaits use ConfigureAwait(false) to prevent UnitySynchronizationContext deadlocks.
     /// </summary>
     public sealed class WebSocketRelayMultiplayerService : IMultiplayerService, IDisposable
     {
@@ -65,7 +66,7 @@ namespace Panahon.V2.Networking
 
         public async Task<string> HostRoomAsync(string playerName, OperativeRoleId roleId, CancellationToken ct = default)
         {
-            await EnsureConnectedAsync(ct);
+            await EnsureConnectedAsync(ct).ConfigureAwait(false);
             localPlayerName = string.IsNullOrWhiteSpace(playerName) ? "Host Operative" : playerName.Trim();
             localRole = roleId;
             hostTcs = new TaskCompletionSource<string>(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -76,14 +77,14 @@ namespace Panahon.V2.Networking
                 protocolVersion = protocolVersionOverride,
                 playerName = localPlayerName,
                 roleId = (int)roleId
-            }, ct);
+            }, ct).ConfigureAwait(false);
 
-            return await WaitWithTimeoutAsync(hostTcs.Task, 6000, ct);
+            return await WaitWithTimeoutAsync(hostTcs.Task, 6000, ct).ConfigureAwait(false);
         }
 
         public async Task<IReadOnlyList<NetworkRosterEntry>> JoinRoomAsync(string roomCode, string playerName, OperativeRoleId roleId, CancellationToken ct = default)
         {
-            await EnsureConnectedAsync(ct);
+            await EnsureConnectedAsync(ct).ConfigureAwait(false);
             localPlayerName = string.IsNullOrWhiteSpace(playerName) ? "Guest Operative" : playerName.Trim();
             localRole = roleId;
             joinTcs = new TaskCompletionSource<IReadOnlyList<NetworkRosterEntry>>(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -95,14 +96,14 @@ namespace Panahon.V2.Networking
                 roomCode = (roomCode ?? string.Empty).Trim().ToUpperInvariant(),
                 playerName = localPlayerName,
                 roleId = (int)roleId
-            }, ct);
+            }, ct).ConfigureAwait(false);
 
-            return await WaitWithTimeoutAsync(joinTcs.Task, 6000, ct);
+            return await WaitWithTimeoutAsync(joinTcs.Task, 6000, ct).ConfigureAwait(false);
         }
 
         public async Task SpectateRoomAsync(string roomCode, string observerName, CancellationToken ct = default)
         {
-            await EnsureConnectedAsync(ct);
+            await EnsureConnectedAsync(ct).ConfigureAwait(false);
             IsSpectator = true;
             RoomCode = (roomCode ?? string.Empty).Trim().ToUpperInvariant();
             await SendEnvelopeAsync(new WireMessageEnvelope
@@ -112,7 +113,7 @@ namespace Panahon.V2.Networking
                 roomCode = RoomCode,
                 playerName = observerName,
                 isSpectator = true
-            }, ct);
+            }, ct).ConfigureAwait(false);
         }
 
         public async Task ReconnectAndSyncAsync(CancellationToken ct = default)
@@ -120,7 +121,7 @@ namespace Panahon.V2.Networking
             if (string.IsNullOrEmpty(RoomCode)) return;
             if (!IsConnected)
             {
-                await EnsureConnectedAsync(ct);
+                await EnsureConnectedAsync(ct).ConfigureAwait(false);
             }
             await SendEnvelopeAsync(new WireMessageEnvelope
             {
@@ -129,7 +130,7 @@ namespace Panahon.V2.Networking
                 roomCode = RoomCode,
                 playerId = LocalPlayerId,
                 playerName = localPlayerName
-            }, ct);
+            }, ct).ConfigureAwait(false);
             RequestSync();
         }
 
@@ -139,7 +140,7 @@ namespace Panahon.V2.Networking
             {
                 try
                 {
-                    await SendEnvelopeAsync(new WireMessageEnvelope { type = "LEAVE_ROOM", roomCode = RoomCode, playerId = LocalPlayerId }, CancellationToken.None);
+                    await SendEnvelopeAsync(new WireMessageEnvelope { type = "LEAVE_ROOM", roomCode = RoomCode, playerId = LocalPlayerId }, CancellationToken.None).ConfigureAwait(false);
                 }
                 catch { }
             }
@@ -228,7 +229,7 @@ namespace Panahon.V2.Networking
             CloseSocket();
             cts = new CancellationTokenSource();
             socket = new ClientWebSocket();
-            await socket.ConnectAsync(new Uri(relayUrl), ct);
+            await socket.ConnectAsync(new Uri(relayUrl), ct).ConfigureAwait(false);
             _ = Task.Run(() => ReceiveLoopAsync(cts.Token));
             _ = Task.Run(() => HeartbeatLoopAsync(cts.Token));
         }
@@ -245,8 +246,8 @@ namespace Panahon.V2.Networking
             {
                 try
                 {
-                    await Task.Delay(20000, token);
-                    if (IsConnected) await SendEnvelopeAsync(new WireMessageEnvelope { type = "PING" }, token);
+                    await Task.Delay(20000, token).ConfigureAwait(false);
+                    if (IsConnected) await SendEnvelopeAsync(new WireMessageEnvelope { type = "PING" }, token).ConfigureAwait(false);
                 }
                 catch { break; }
             }
@@ -264,7 +265,7 @@ namespace Panahon.V2.Networking
                         WebSocketReceiveResult result;
                         do
                         {
-                            result = await socket.ReceiveAsync(new ArraySegment<byte>(buffer), token);
+                            result = await socket.ReceiveAsync(new ArraySegment<byte>(buffer), token).ConfigureAwait(false);
                             if (result.MessageType == WebSocketMessageType.Close) return;
                             ms.Write(buffer, 0, result.Count);
                         }
@@ -277,7 +278,7 @@ namespace Panahon.V2.Networking
             }
             catch
             {
-                // Socket closed cleanly or dropped
+                // Clean disconnect
             }
         }
 
@@ -385,12 +386,12 @@ namespace Panahon.V2.Networking
         {
             if (!IsConnected) return;
             byte[] bytes = Encoding.UTF8.GetBytes(WireProtocolCodec.SerializeEnvelope(env));
-            await sendLock.WaitAsync(ct);
+            await sendLock.WaitAsync(ct).ConfigureAwait(false);
             try
             {
                 if (IsConnected)
                 {
-                    await socket.SendAsync(new ArraySegment<byte>(bytes), WebSocketMessageType.Text, true, ct);
+                    await socket.SendAsync(new ArraySegment<byte>(bytes), WebSocketMessageType.Text, true, ct).ConfigureAwait(false);
                 }
             }
             finally
@@ -402,9 +403,9 @@ namespace Panahon.V2.Networking
         private static async Task<T> WaitWithTimeoutAsync<T>(Task<T> task, int timeoutMs, CancellationToken ct)
         {
             var delay = Task.Delay(timeoutMs, ct);
-            var completed = await Task.WhenAny(task, delay);
+            var completed = await Task.WhenAny(task, delay).ConfigureAwait(false);
             if (completed != task) throw new TimeoutException("Multiplayer relay request timed out.");
-            return await task;
+            return await task.ConfigureAwait(false);
         }
     }
 }
