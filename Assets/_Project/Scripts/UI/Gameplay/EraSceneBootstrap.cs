@@ -45,7 +45,7 @@ namespace Panahon.V2.UI.Gameplay
         private Text diceText;
         private Text handText;
         private Text logText;
-        private Text audioButtonText;
+        private Image audioButtonIcon;
         private float aiStepCooldown;
         private float humanStepCooldown;
         private Key rollKey = Key.Space;
@@ -468,15 +468,6 @@ namespace Panahon.V2.UI.Gameplay
             return btn;
         }
 
-        private static void FitButtonLabel(Button button)
-        {
-            var label = button != null ? button.GetComponentInChildren<Text>(true) : null;
-            if (label == null) return;
-            label.resizeTextForBestFit = true;
-            label.resizeTextMinSize = 11;
-            label.resizeTextMaxSize = 16;
-        }
-
         private static void AnchorButtonToRight(Button button)
         {
             if (button == null) return;
@@ -539,23 +530,22 @@ namespace Panahon.V2.UI.Gameplay
             diceText.resizeTextMinSize = 13;
             diceText.resizeTextMaxSize = 16;
 
-            var audioButton = DuelystUiPrimitives.CreateButton("BtnAudio", "SOUND ON", topBar.transform, new Vector2(-350, 0), 88, 40,
+            var audioButton = DuelystUiPrimitives.CreateButton("BtnAudio", "", topBar.transform, new Vector2(-320, 0), 56, 42,
                 new Color(1f, 1f, 1f, 0.06f), new Color(1f, 1f, 1f, 0.18f), DuelystUiPrimitives.TextPrimary, 10);
             AnchorButtonToRight(audioButton);
             DuelystUiPrimitives.ApplyPixelButtonSkin(audioButton, false);
-            FitButtonLabel(audioButton);
-            audioButtonText = audioButton.GetComponentInChildren<Text>();
+            audioButtonIcon = DuelystUiPrimitives.ApplyPixelButtonIcon(audioButton, audioService != null && audioService.IsMuted ? "SoundOff" : "SoundOn", 24);
             audioButton.onClick.AddListener(() =>
             {
                 audioService?.ToggleMute();
                 RefreshAudioButton();
             });
 
-            var settingsButton = DuelystUiPrimitives.CreateButton("BtnSettings", "SETTINGS", topBar.transform, new Vector2(-250, 0), 82, 40,
+            var settingsButton = DuelystUiPrimitives.CreateButton("BtnSettings", "", topBar.transform, new Vector2(-240, 0), 56, 42,
                 new Color(1f, 1f, 1f, 0.06f), new Color(1f, 1f, 1f, 0.18f), DuelystUiPrimitives.TextPrimary, 9);
             AnchorButtonToRight(settingsButton);
             DuelystUiPrimitives.ApplyPixelButtonSkin(settingsButton, false);
-            FitButtonLabel(settingsButton);
+            DuelystUiPrimitives.ApplyPixelButtonIcon(settingsButton, "Settings", 25);
             settingsButton.onClick.AddListener(() =>
             {
                 audioService?.PlayButtonClick();
@@ -563,18 +553,18 @@ namespace Panahon.V2.UI.Gameplay
                 if (settingsPanel != null) settingsPanel.SetActive(true);
             });
 
-            var manualButton = DuelystUiPrimitives.CreateButton("BtnManual", "GUIDE", topBar.transform, new Vector2(-160, 0), 78, 40,
+            var manualButton = DuelystUiPrimitives.CreateButton("BtnManual", "", topBar.transform, new Vector2(-160, 0), 56, 42,
                 new Color(1f, 1f, 1f, 0.06f), new Color(1f, 1f, 1f, 0.18f), DuelystUiPrimitives.TextPrimary, 10);
             AnchorButtonToRight(manualButton);
             DuelystUiPrimitives.ApplyPixelButtonSkin(manualButton, false);
-            FitButtonLabel(manualButton);
+            DuelystUiPrimitives.ApplyPixelButtonIcon(manualButton, "Guide", 25);
             manualButton.onClick.AddListener(() => { audioService?.PlayButtonClick(); if (manualPanel != null) manualPanel.SetActive(true); });
 
-            var menuButton = DuelystUiPrimitives.CreateButton("BtnMenu", "EXIT", topBar.transform, new Vector2(-65, 0), 74, 40,
+            var menuButton = DuelystUiPrimitives.CreateButton("BtnMenu", "", topBar.transform, new Vector2(-80, 0), 56, 42,
                 new Color(0.075f, 0.185f, 0.178f, 0.96f), DuelystUiPrimitives.GoldBorder, DuelystUiPrimitives.TextPrimary, 10);
             AnchorButtonToRight(menuButton);
-            DuelystUiPrimitives.ApplyPixelButtonSkin(menuButton, true);
-            FitButtonLabel(menuButton);
+            DuelystUiPrimitives.ApplyPixelButtonSkin(menuButton, false);
+            DuelystUiPrimitives.ApplyPixelButtonIcon(menuButton, "Exit", 24);
             menuButton.onClick.AddListener(() => { audioService?.PlayButtonClick(); container.SceneLoader.LoadScene(SceneId.MainMenu); });
 
             // Compact roster card. A narrow footprint leaves the camera on the open board.
@@ -970,7 +960,7 @@ namespace Panahon.V2.UI.Gameplay
 
         private void RefreshAudioButton()
         {
-            if (audioButtonText != null) audioButtonText.text = audioService != null && audioService.IsMuted ? "SOUND OFF" : "SOUND ON";
+            if (audioButtonIcon != null) audioButtonIcon.sprite = DuelystUiPrimitives.GetPixelUtilityIcon(audioService != null && audioService.IsMuted ? "SoundOff" : "SoundOn");
         }
 
         private void ApplyGameplayKeySettings(PlayerSettingsData settings)

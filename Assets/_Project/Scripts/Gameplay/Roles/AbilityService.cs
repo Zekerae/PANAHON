@@ -163,7 +163,6 @@ namespace Panahon.V2.Gameplay.Roles
             if (op == null || op.SkipNextTurn) return false;
             int rec = balance != null ? balance.RestEnergyRecovery : 3;
             paradox.ModifyEnergy(op, rec);
-            paradox.ModifyHealth(op, 1);
             return true;
         }
 

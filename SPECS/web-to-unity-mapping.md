@@ -1,9 +1,18 @@
 # PANAHON: Chrono Shift — Web-to-Unity Mapping & Spec Gap Matrix
 
 - **Source Repository (Web):** `c:\Users\Ree\Documents\GitHub\PANAHON-Web-Based` (`origin/main` commit `3f719a4`)
-- **Target Repository (Unity):** `C:\Users\Ree\PANAHON` (`https://github.com/Zekerae/PANAHON.git`, Unity `6000.6.10f1`, URP `17.6.0`, InputSystem `1.20.1`, Test Framework `1.8.0`)
+- **Target Repository (Unity):** `C:\Users\Ree\PANAHON` (`https://github.com/Zekerae/PANAHON.git`, Unity `6000.6.12f1`, URP `17.6.0`, InputSystem `1.20.1`, Test Framework `1.8.0`)
 - **Target Platforms:** `Windows (x64)`, `Linux (x64)`, `Android (ARM64 IL2CPP)` — Full Crossplay
-- **Phase:** Phase 1 — Spec & Audit (Read-only audit; no Unity code or scenes modified yet)
+- **Phase:** Gameplay parity audit (Unity implementation active; known differences below must be closed before claiming complete web parity)
+
+---
+
+## Current Parity Audit Findings
+
+- Rest now matches the web rule: +3 Energy, no Health recovery, and it is unavailable when the operative's turn is skipped.
+- Strategist Supply Line now rewards the operative who survived a Danger card (+1 Energy), rather than incorrectly rewarding the Strategist.
+- **Still missing:** Spanish `dng_sp_1` (`Bulkang galit`) is a group hazard in the web game: every operative rolls, only a 6 is safe, and a failed roll costs 3 Energy (Guardian: 2), with no Health loss. Unity currently routes it through the regular single-target Danger resolver. Do not count group-hazard parity as complete until the match flow and tests cover every operative's roll and penalty.
+- Compare `panahon-game/src/gameEngine.js` and `gameData.js` from web baseline commit `3f719a4` with Unity `MatchEngine`, `CardResolutionService`, and `AbilityService` when continuing this audit. Keep this matrix and the README in sync as each difference is resolved.
 
 ---
 
