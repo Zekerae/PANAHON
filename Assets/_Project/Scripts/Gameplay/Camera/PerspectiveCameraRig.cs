@@ -45,6 +45,12 @@ namespace Panahon.V2.Gameplay.Camera
         public bool RotateLeft() => RequestRotate(-1);
         public bool RotateRight() => RequestRotate(1);
 
+        private void OnDestroy()
+        {
+            if (stateMachine != null && stateMachine.CurrentState == GameState.CameraRotating)
+                stateMachine.TryTransitionTo(GameState.Exploring, "Camera rig destroyed mid-rotation");
+        }
+
         public void SetViewImmediate(CardinalView view)
         {
             if (activeRotationRoutine != null)

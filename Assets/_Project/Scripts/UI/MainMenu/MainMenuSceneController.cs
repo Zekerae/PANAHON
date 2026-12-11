@@ -41,7 +41,6 @@ namespace Panahon.V2.UI.MainMenu
         private void BuildUi()
         {
             Canvas canvas = DuelystUiPrimitives.CreateRootCanvas("MainMenuCanvas");
-            var safe = DuelystUiPrimitives.CreateSafeAreaRoot(canvas.transform);
             DuelystUiPrimitives.CreateStretchPanel("Bg", canvas.transform, DuelystUiPrimitives.BgDark);
 
             var reg = container.Registry;
@@ -57,6 +56,9 @@ namespace Panahon.V2.UI.MainMenu
             panningMapRect = mapObj.GetComponent<RectTransform>();
 
             DuelystUiPrimitives.CreateStretchPanel("Scrim", canvas.transform, new Color(0.05f, 0.04f, 0.035f, 0.56f)).GetComponent<Image>().raycastTarget = false;
+
+            // Keep the menu controls above the full-screen background and scrim.
+            var safe = DuelystUiPrimitives.CreateSafeAreaRoot(canvas.transform);
 
             // Brand Logo Top-Left inside Safe Area
             var logoBox = DuelystUiPrimitives.CreateRect("LogoBox", safe, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(420, 200), new Vector2(250, -124));

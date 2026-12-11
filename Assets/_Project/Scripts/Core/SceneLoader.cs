@@ -43,6 +43,8 @@ namespace Panahon.V2.Core
             AsyncOperation op = SceneManager.LoadSceneAsync(sceneName, LoadSceneMode.Single);
             if (op == null)
             {
+                if (enteredEraTransition && stateMachine != null)
+                    stateMachine.TryTransitionTo(GameState.Exploring, "Scene load failed to start");
                 isLoading = false;
                 yield break;
             }

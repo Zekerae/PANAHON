@@ -112,6 +112,26 @@ namespace Panahon.V2.Tests.PlayMode
         }
 
         [UnityTest]
+        public IEnumerator PerspectiveCameraRig_DestroyedMidRotation_ReleasesStateLock()
+        {
+            SceneManager.LoadScene("Gameplay_Spanish", LoadSceneMode.Single);
+            yield return null;
+            yield return null;
+
+            var rig = Object.FindAnyObjectByType<PerspectiveCameraRig>();
+            Assert.IsNotNull(rig);
+            Assert.IsTrue(rig.RotateRight());
+            Assert.AreEqual(GameState.CameraRotating, ServiceContainer.Instance.StateMachine.CurrentState);
+
+            Object.Destroy(rig.gameObject);
+            yield return null;
+            yield return null;
+
+            Assert.AreEqual(GameState.Exploring, ServiceContainer.Instance.StateMachine.CurrentState,
+                "Destroying the rig mid-rotation (era scene unload) must release the CameraRotating lock.");
+        }
+
+        [UnityTest]
         public IEnumerator MatchSummary_RunsStandaloneWithMockSnapshot()
         {
             SceneManager.LoadScene("MatchSummary", LoadSceneMode.Single);

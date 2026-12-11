@@ -150,7 +150,13 @@ namespace Panahon.V2.Gameplay.Match
                 State.ModalQueue.RemoveAt(0);
                 return;
             }
-            if (State.PendingModal != null || !encounterActive) return;
+            if (State.PendingModal != null) return;
+            if (!encounterActive)
+            {
+                if (StateMachine.SubPhase == ExploringSubPhase.MoveSteps && MovesRemaining <= 0)
+                    StateMachine.TrySetSubPhase(ExploringSubPhase.PostMoveAction);
+                return;
+            }
             encounterActive = false;
             if (resumeGateAtMoveEnd)
             {
@@ -160,6 +166,7 @@ namespace Panahon.V2.Gameplay.Match
             }
             if (encounterReturnPhase == "moving" && MovesRemaining > 0) StateMachine.TrySetSubPhase(ExploringSubPhase.MoveSteps);
             else if (encounterReturnPhase == "action") StateMachine.TrySetSubPhase(ExploringSubPhase.PostMoveAction);
+            else if (StateMachine.SubPhase == ExploringSubPhase.MoveSteps && MovesRemaining <= 0) StateMachine.TrySetSubPhase(ExploringSubPhase.PostMoveAction);
             // "stay": sub-phase unchanged (ability modals outside an encounter).
         }
 
@@ -169,6 +176,11 @@ namespace Panahon.V2.Gameplay.Match
             var modal = State.PendingModal;
             if (modal.NeedsRoll && !modal.Rolled) return false;
             State.PendingModal = null;
+            if (modal.ReturnPhase == "moving" || modal.ReturnPhase == "action")
+            {
+                encounterActive = true;
+                encounterReturnPhase = modal.ReturnPhase;
+            }
             if (!string.IsNullOrEmpty(modal.PayloadCardId))
             {
                 CreateEventChoice(modal.PayloadCardId);
@@ -842,7 +854,7 @@ namespace Panahon.V2.Gameplay.Match
             var front = Artifacts.PeekNextReturnArtifact(op);
             var result = Artifacts.TryReturnArtifactFifo(State, op, eraDef, StateMachine, Paradox);
             EmitLog($"{op.PlayerName} return attempt ({front.Nickname}): {result}.");
-            BeginEncounter("stay");
+            if (!encounterActive) BeginEncounter("stay");
             ShowModal(new PendingModalState
             {
                 Type = "artifact",
@@ -862,7 +874,7 @@ namespace Panahon.V2.Gameplay.Match
             if (op == null) return false;
             var result = Artifacts.TryRetrieveDisplacedArtifact(State, op, StateMachine, Paradox);
             EmitLog($"{op.PlayerName} retrieval attempt: {result}.");
-            BeginEncounter("stay");
+            if (!encounterActive) BeginEncounter("stay");
             ShowModal(new PendingModalState
             {
                 Type = "artifact",
@@ -959,7 +971,8 @@ namespace Panahon.V2.Gameplay.Match
                     bool reduce = action == "reduceEnergy";
                     bool ok = Abilities.TryUseGuardianTemporalRepair(State, op, reduce, Paradox);
                     EmitLog(ok ? $"{op.PlayerName} used Temporal Repair ({(reduce ? "-1 Paradox, -2 Energy" : "+1 Energy")})." : $"{op.PlayerName} could not use Temporal Repair.");
-                    ShowModal(new PendingModalState { Type = "ability", Title = "TEMPORAL REPAIR!", Body = reduce ? "Reduced Paradox by 1 for 2 Energy." : "Restored 1 Energy.", PlayerId = op.PlayerId, Era = op.CurrentEra, ReturnPhase = choice.ReturnPhase });
+                    if (ok)
+                        ShowModal(new PendingModalState { Type = "ability", Title = "TEMPORAL REPAIR!", Body = reduce ? "Reduced Paradox by 1 for 2 Energy." : "Restored 1 Energy.", PlayerId = op.PlayerId, Era = op.CurrentEra, ReturnPhase = choice.ReturnPhase });
                     break;
                 }
                 case "chronomancerTimeStop":

@@ -113,6 +113,244 @@ namespace Panahon.V2.Tests.EditMode
             Assert.AreEqual(ExploringSubPhase.PostMoveAction, engine.StateMachine.SubPhase);
         }
 
+        private static int FindPredecessor(EraDefinitionSO era, int targetIdx)
+        {
+            for (int i = 0; i < era.Nodes.Count; i++)
+            {
+                if (EraGraphNavigator.GetNextTileIndex(era, i, -1, 1, 0) == targetIdx) return i;
+            }
+            return -1;
+        }
+
+        [Test]
+        public void RetrieveOnLanding_DismissReachesPostMoveAction()
+        {
+            var engine = CreateEngine(out _, out var match);
+            engine.RollInitiative();
+            var op = engine.ActiveOperative;
+
+            op.Triangulation.OriginAnchor = true;
+            op.Triangulation.RiftVector = true;
+            op.Triangulation.ImpactSighting = true;
+            op.MissionPhase = 2;
+            op.CurrentEra = op.MissionDisplacedEra;
+            op.CarriedArtifactsFifo.Clear();
+            op.Energy = 10;
+
+            var era = engine.Registry.GetEra(op.CurrentEra);
+            int artifactIdx = FindNode(era, TileKind.Artifact);
+            int predecessor = FindPredecessor(era, artifactIdx);
+            Assert.GreaterOrEqual(predecessor, 0, "Test setup: no node leads into the artifact tile.");
+
+            op.TileIndex = predecessor;
+            op.PreviousTileIndex = -1;
+            Assert.AreEqual(1, engine.RollDice(1));
+            engine.ConfirmPreMove();
+            Assert.IsTrue(engine.MoveOneStep());
+
+            Assert.IsNotNull(match.PendingModal, "Landing retrieval must open a modal.");
+            Assert.AreEqual("artifact", match.PendingModal.Type);
+            Assert.AreEqual(1, op.CarriedArtifactsFifo.Count, "Relic must be carried after landing retrieval.");
+            Assert.IsTrue(engine.DismissModal());
+            Assert.AreEqual(ExploringSubPhase.PostMoveAction, engine.StateMachine.SubPhase,
+                "After a move-ending retrieval the turn must reach PostMoveAction so the human can end the turn.");
+
+            int playerIndexBefore = match.CurrentPlayerIndex;
+            engine.EndTurn();
+            Assert.AreNotEqual(playerIndexBefore, match.CurrentPlayerIndex, "EndTurn must advance after the retrieval modal.");
+        }
+
+        [Test]
+        public void ReturnOnLanding_DismissReachesPostMoveAction()
+        {
+            var engine = CreateEngine(out _, out var match);
+            engine.RollInitiative();
+            var op = engine.ActiveOperative;
+
+            op.CurrentEra = op.MissionOriginEra;
+            op.CarriedArtifactsFifo.Clear();
+            op.CarriedArtifactsFifo.Add(new ArtifactFifoEntry
+            {
+                ArtifactId = op.MissionArtifactId,
+                DisplayName = op.MissionArtifactName,
+                Nickname = op.MissionArtifactNickname,
+                OriginEra = op.MissionOriginEra,
+                DisplacedEra = op.MissionDisplacedEra
+            });
+            op.Energy = 10;
+
+            var era = engine.Registry.GetEra(op.CurrentEra);
+            int artifactIdx = FindNode(era, TileKind.Artifact);
+            int predecessor = FindPredecessor(era, artifactIdx);
+            Assert.GreaterOrEqual(predecessor, 0, "Test setup: no node leads into the artifact tile.");
+
+            op.TileIndex = predecessor;
+            op.PreviousTileIndex = -1;
+            Assert.AreEqual(1, engine.RollDice(1));
+            engine.ConfirmPreMove();
+            Assert.IsTrue(engine.MoveOneStep());
+
+            Assert.IsNotNull(match.PendingModal, "Landing return must open a modal.");
+            Assert.AreEqual("artifact", match.PendingModal.Type);
+            Assert.AreEqual(0, op.CarriedArtifactsFifo.Count, "Relic must be returned after landing on the origin artifact tile.");
+            Assert.IsTrue(engine.DismissModal());
+            Assert.AreEqual(ExploringSubPhase.PostMoveAction, engine.StateMachine.SubPhase,
+                "After a move-ending return the turn must reach PostMoveAction so the human can end the turn.");
+
+            int playerIndexBefore = match.CurrentPlayerIndex;
+            engine.EndTurn();
+            Assert.AreNotEqual(playerIndexBefore, match.CurrentPlayerIndex, "EndTurn must advance after the return modal.");
+        }
+
+        private static OperativeMatchState GuardianInPostMove(MatchEngine engine, MatchStateSnapshot match, int energy, int paradox)
+        {
+            var op = match.Operatives.Find(o => o.RoleId == OperativeRoleId.Guardian);
+            Assert.IsNotNull(op, "Setup: mock match must contain a Guardian operative.");
+            op.IsAi = true;
+            op.Completed = false;
+            op.SkipNextTurn = false;
+            op.UsedAbilityThisTurn = false;
+            op.ActiveCooldown = 0;
+            op.Energy = energy;
+            op.Paradox = paradox;
+            op.TileIndex = FindNode(engine.Registry.GetEra(op.CurrentEra), TileKind.Start);
+            match.CurrentPlayerIndex = match.Operatives.IndexOf(op);
+            Assert.IsTrue(engine.StateMachine.TrySetSubPhase(ExploringSubPhase.PostMoveAction));
+            return op;
+        }
+
+        [Test]
+        public void GuardianBot_LowEnergyHighParadox_TurnEndsWithoutLooping()
+        {
+            var engine = CreateEngine(out _, out var match);
+            engine.RollInitiative();
+            var op = GuardianInPostMove(engine, match, energy: 1, paradox: 3);
+            int guardianIndex = match.CurrentPlayerIndex;
+            var ai = new OperativeAiController();
+
+            int steps = 0;
+            while (match.CurrentPlayerIndex == guardianIndex && steps < 50 && !match.GameOver)
+            {
+                ai.ExecuteSingleStep(engine);
+                steps++;
+            }
+
+            Assert.AreNotEqual(guardianIndex, match.CurrentPlayerIndex,
+                $"Guardian bot turn must end within 50 AI steps (ran {steps}, energy {op.Energy}, paradox {op.Paradox}).");
+        }
+
+        [Test]
+        public void GuardianBot_ReduceParadoxPath_StillWorks()
+        {
+            var engine = CreateEngine(out _, out var match);
+            engine.RollInitiative();
+            var op = GuardianInPostMove(engine, match, energy: 5, paradox: 3);
+            int guardianIndex = match.CurrentPlayerIndex;
+            var ai = new OperativeAiController();
+
+            int steps = 0;
+            while (match.CurrentPlayerIndex == guardianIndex && steps < 50 && !match.GameOver)
+            {
+                ai.ExecuteSingleStep(engine);
+                steps++;
+            }
+
+            Assert.AreNotEqual(guardianIndex, match.CurrentPlayerIndex,
+                $"Guardian bot turn must end within 50 AI steps (ran {steps}).");
+            Assert.AreEqual(2, op.Paradox, "Reduce mode must lower Paradox by 1.");
+            Assert.AreEqual(3, op.Energy, "Reduce mode must spend 2 Energy.");
+        }
+
+        private static OperativeMatchState HistorianInPostMove(MatchEngine engine, MatchStateSnapshot match, int energy, bool skipNextTurn, bool completed)
+        {
+            var op = match.Operatives.Find(o => o.RoleId == OperativeRoleId.Historian);
+            Assert.IsNotNull(op, "Setup: mock match must contain a Historian operative.");
+            op.IsAi = true;
+            op.Completed = completed;
+            op.SkipNextTurn = skipNextTurn;
+            op.Stranded = energy <= 0;
+            op.UsedAbilityThisTurn = false;
+            op.ActiveCooldown = 0;
+            op.Energy = energy;
+            op.Paradox = 2;
+            op.CarriedArtifactsFifo.Clear();
+            op.TileIndex = FindNode(engine.Registry.GetEra(op.CurrentEra), TileKind.Start);
+            match.CurrentPlayerIndex = match.Operatives.IndexOf(op);
+            Assert.IsTrue(engine.StateMachine.TrySetSubPhase(ExploringSubPhase.PostMoveAction));
+            return op;
+        }
+
+        private static void RunUntilTurnEnds(MatchEngine engine, MatchStateSnapshot match, OperativeAiController ai, int fromIndex)
+        {
+            int steps = 0;
+            while (match.CurrentPlayerIndex == fromIndex && steps < 50 && !match.GameOver)
+            {
+                ai.ExecuteSingleStep(engine);
+                steps++;
+            }
+            Assert.AreNotEqual(fromIndex, match.CurrentPlayerIndex,
+                $"Bot turn must end within 50 AI steps (ran {steps}).");
+        }
+
+        [Test]
+        public void StunnedExhaustedBot_PostMoveRestFails_TurnStillEnds()
+        {
+            var engine = CreateEngine(out _, out var match);
+            engine.RollInitiative();
+            var op = HistorianInPostMove(engine, match, energy: 0, skipNextTurn: true, completed: false);
+
+            RunUntilTurnEnds(engine, match, new OperativeAiController(), match.Operatives.IndexOf(op));
+        }
+
+        [Test]
+        public void ExhaustedBot_RestSucceeds_TurnEndsWithEnergy()
+        {
+            var engine = CreateEngine(out _, out var match);
+            engine.RollInitiative();
+            var op = HistorianInPostMove(engine, match, energy: 0, skipNextTurn: false, completed: false);
+
+            RunUntilTurnEnds(engine, match, new OperativeAiController(), match.Operatives.IndexOf(op));
+            Assert.AreEqual(3, op.Energy, "A successful rest must restore 3 Energy before ending the turn.");
+        }
+
+        [Test]
+        public void CompletedStunnedBot_LowEnergy_TurnStillEnds()
+        {
+            var engine = CreateEngine(out _, out var match);
+            engine.RollInitiative();
+            var op = HistorianInPostMove(engine, match, energy: 1, skipNextTurn: true, completed: true);
+            foreach (var other in match.Operatives)
+            {
+                if (other != op) other.Energy = 10;
+            }
+            match.TimelineMeter = 0;
+
+            RunUntilTurnEnds(engine, match, new OperativeAiController(), match.Operatives.IndexOf(op));
+        }
+
+        [Test]
+        public void BotSoak_FourBotsReachGameOver()
+        {
+            var engine = CreateEngine(out _, out var match);
+            foreach (var operative in match.Operatives) operative.IsAi = true;
+            var ai = new OperativeAiController();
+
+            int falseStreak = 0;
+            int steps = 0;
+            const int maxSteps = 200000;
+            for (; steps < maxSteps && !match.GameOver; steps++)
+            {
+                bool acted = ai.ExecuteSingleStep(engine);
+                falseStreak = acted ? 0 : falseStreak + 1;
+                Assert.Less(falseStreak, 50, $"AI stalled at step {steps}, turn {match.TurnNumber}.");
+            }
+
+            int completed = 0;
+            foreach (var operative in match.Operatives) if (operative.Completed) completed++;
+            Assert.IsTrue(match.GameOver,
+                $"Four-bot match must reach an ending within {maxSteps} steps (steps={steps}, rounds={match.TurnNumber}, timeline={match.TimelineMeter}, completed={completed}/4, reason='{match.EndReason}').");
+        }
+
         [Test]
         public void SessionDecks_PersistAcrossEngineRecreation()
         {

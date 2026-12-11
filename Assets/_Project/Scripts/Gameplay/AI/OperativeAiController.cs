@@ -66,7 +66,7 @@ namespace Panahon.V2.Gameplay.AI
                     if (state.TimelineMeter >= 3 && op.Energy >= 2 && engine.CoopStabilize()) return true;
                     var needy = LowestEnergyTeammate(engine, includeCompleted: false);
                     if (needy != null && op.Energy >= 3 && engine.CoopTransfer(needy.PlayerId)) return true;
-                    if (op.Energy < 3) return engine.RestCurrentOperative();
+                    if (op.Energy < 3 && engine.RestCurrentOperative()) return true;
                     engine.EndTurn();
                     return true;
                 }
@@ -149,7 +149,7 @@ namespace Panahon.V2.Gameplay.AI
                         }
                     }
 
-                    if (op.Energy <= 0 || op.Stranded) return engine.RestCurrentOperative();
+                    if ((op.Energy <= 0 || op.Stranded) && engine.RestCurrentOperative()) return true;
                     engine.EndTurn();
                     return true;
                 }
@@ -291,7 +291,7 @@ namespace Panahon.V2.Gameplay.AI
                 case "clueHandLimit":
                     return engine.ResolveChoice(PickHandLimit(engine, choice, op));
                 case "guardianRepair":
-                    return engine.ResolveChoice(op.Paradox >= 2 ? "reduceEnergy" : "restoreEnergy");
+                    return engine.ResolveChoice(op.Paradox >= 2 && op.Energy >= 2 && choice.OptionActions.Contains("reduceEnergy") ? "reduceEnergy" : "restoreEnergy");
                 case "hideousPlan":
                     return engine.ResolveChoice(op.Paradox >= 3 ? "hideous_reset_paradox" : "hideous_restore_energy");
                 case "anitoGrab":

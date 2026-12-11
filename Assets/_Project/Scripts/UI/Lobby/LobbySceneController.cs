@@ -61,8 +61,8 @@ namespace Panahon.V2.UI.Lobby
         private void BuildUi()
         {
             Canvas canvas = DuelystUiPrimitives.CreateRootCanvas("LobbyCanvas");
-            var safe = DuelystUiPrimitives.CreateSafeAreaRoot(canvas.transform);
             DuelystUiPrimitives.CreateStretchPanel("Bg", canvas.transform, DuelystUiPrimitives.BgDark);
+            var safe = DuelystUiPrimitives.CreateSafeAreaRoot(canvas.transform);
 
             var frame = DuelystUiPrimitives.CreateRect("LobbyBox", safe, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(1140, 820), Vector2.zero);
             DuelystUiPrimitives.AddFrame(frame, DuelystUiPrimitives.PanelDark, DuelystUiPrimitives.GoldBorder);
