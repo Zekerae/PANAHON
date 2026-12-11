@@ -91,14 +91,15 @@ namespace Panahon.V2.Tests.EditMode
             var session = new SessionContext();
             session.BindRegistry(reg);
             var match = session.EnsureStandaloneMockMatch(EraId.Spanish);
-            match.Operatives[0].IsAi = true;
+            // Initiative reorders operatives, so make every operative a bot for this turn-loop test.
+            foreach (var operative in match.Operatives) operative.IsAi = true;
 
             var engine = new MatchEngine(reg, sm, match);
             var ai = new OperativeAiController();
 
             int initialTurn = match.TurnNumber;
             int safety = 0;
-            while (match.CurrentPlayerIndex == 0 && !match.GameOver && safety++ < 20)
+            while (match.CurrentPlayerIndex == 0 && !match.GameOver && safety++ < 80)
             {
                 Assert.IsTrue(ai.ExecuteSingleStep(engine));
             }

@@ -36,7 +36,9 @@ namespace Panahon.V2.UI.Summary
 
             string headline = result.IsTimelineCollapse
                 ? "TIMELINE COLLAPSE: ALL OPERATIVES LOST"
-                : "TIMELINE RESTORATION ACCOMPLISHED";
+                : result.EndReason == "time"
+                    ? "TIME EXPIRED: FINAL STANDINGS LOCKED IN"
+                    : "TIMELINE RESTORATION ACCOMPLISHED";
 
             DuelystUiPrimitives.AddText(
                 DuelystUiPrimitives.CreateRect("Headline", box.transform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(840, 56), new Vector2(0, -48)),

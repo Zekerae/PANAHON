@@ -182,6 +182,47 @@ namespace Panahon.V2.Gameplay.Cards
             return card;
         }
 
+        public bool HasBlindClue(EraId era)
+        {
+            if (!clueDecks.TryGetValue(era, out var deck)) return false;
+            var faceUp = faceUpDisplays.TryGetValue(era, out var list) ? list : new List<ClueCardSO>();
+            for (int i = 0; i < deck.Count; i++) if (!faceUp.Contains(deck[i])) return true;
+            return false;
+        }
+
+        public ClueCardSO ClaimClueById(EraId era, string cardId)
+        {
+            if (!clueDecks.TryGetValue(era, out var deck)) return null;
+            int idx = deck.FindIndex(c => c != null && c.CardId == cardId);
+            if (idx < 0) return null;
+            var picked = deck[idx];
+            deck.RemoveAt(idx);
+            if (faceUpDisplays.TryGetValue(era, out var faceUp)) faceUp.Remove(picked);
+            ReplenishFaceUp(era);
+            return picked;
+        }
+
+        public List<ClueCardSO> GetDeckSnapshot(EraId era)
+        {
+            return clueDecks.TryGetValue(era, out var deck) ? new List<ClueCardSO>(deck) : new List<ClueCardSO>();
+        }
+
+        public DangerCardSO FindDangerById(string cardId)
+        {
+            if (registry == null || string.IsNullOrEmpty(cardId)) return null;
+            for (int i = 0; i < registry.Dangers.Count; i++)
+                if (registry.Dangers[i] != null && registry.Dangers[i].CardId == cardId) return registry.Dangers[i];
+            return null;
+        }
+
+        public EventCardSO FindEventById(string cardId)
+        {
+            if (registry == null || string.IsNullOrEmpty(cardId)) return null;
+            for (int i = 0; i < registry.Events.Count; i++)
+                if (registry.Events[i] != null && registry.Events[i].CardId == cardId) return registry.Events[i];
+            return null;
+        }
+
         public ClueCardSO FindClueById(string cardId)
         {
             if (registry == null || string.IsNullOrEmpty(cardId)) return null;

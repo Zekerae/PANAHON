@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Panahon.V2.Data;
+using Panahon.V2.Gameplay.Cards;
 
 namespace Panahon.V2.Core
 {
@@ -16,6 +17,10 @@ namespace Panahon.V2.Core
         public MatchStateSnapshot ActiveMatch { get; set; }
         public MatchResultSnapshot LastMatchResult { get; set; }
         public EraId FocusedSceneEra { get; set; } = EraId.Spanish;
+
+        // One deck set and one roll stream per match, shared across era scene loads.
+        public DeckService MatchDecks { get; private set; }
+        public Random MatchRng { get; private set; }
 
         public void BindRegistry(GameRegistrySO registry)
         {
@@ -54,9 +59,14 @@ namespace Panahon.V2.Core
             int startEnergy = balance != null ? balance.StartingEnergy : 10;
             int minutes = balance != null ? balance.GameTimeMinutes : 40;
 
+            int seed = launch.MatchSeed != 0 ? launch.MatchSeed : Environment.TickCount;
+            var setupRng = new Random(seed);
+            MatchDecks = new DeckService(Registry, seed);
+            MatchRng = new Random(seed);
+
             var snapshot = new MatchStateSnapshot
             {
-                MatchSeed = launch.MatchSeed != 0 ? launch.MatchSeed : Environment.TickCount,
+                MatchSeed = seed,
                 TurnNumber = 1,
                 CurrentPlayerIndex = 0,
                 TimelineMeter = 0,
@@ -65,19 +75,39 @@ namespace Panahon.V2.Core
                 GameOver = false
             };
 
+            // Web initGame parity: shuffled unique missions, shuffled start eras, START tile placement.
+            var missionPool = Registry != null ? new List<ArtifactDefinitionSO>(Registry.Artifacts) : new List<ArtifactDefinitionSO>();
+            Shuffle(missionPool, setupRng);
+            var shuffledEras = new List<EraId> { EraId.Spanish, EraId.American, EraId.Japanese, EraId.Myth };
+            Shuffle(shuffledEras, setupRng);
+            while (shuffledEras.Count < launch.Slots.Count)
+            {
+                var again = new List<EraId> { EraId.Spanish, EraId.American, EraId.Japanese, EraId.Myth };
+                Shuffle(again, setupRng);
+                shuffledEras.AddRange(again);
+            }
+
             int playerNum = 0;
             for (int i = 0; i < launch.Slots.Count; i++)
             {
                 var slot = launch.Slots[i];
                 if (slot == null || slot.SlotKind == LobbySlotKind.Closed) continue;
 
-                EraId originEra = (EraId)(playerNum % 4);
-                EraId displacedEra = (EraId)((playerNum + 1) % 4);
-                EraId currentEra = overrideStartEra ?? launch.InitialFocusEra;
-
-                ArtifactDefinitionSO relic = (Registry != null && Registry.Artifacts.Count > 0)
-                    ? Registry.Artifacts[(playerNum * 4) % Registry.Artifacts.Count]
+                ArtifactDefinitionSO relic = missionPool.Count > 0
+                    ? missionPool[playerNum % missionPool.Count]
                     : null;
+                EraId originEra = relic != null ? relic.OriginEra : (EraId)(playerNum % 4);
+                var otherEras = new List<EraId>();
+                for (int e = 0; e < 4; e++) { var era = (EraId)e; if (era != originEra) otherEras.Add(era); }
+                EraId displacedEra = otherEras[playerNum % otherEras.Count];
+                EraId currentEra = shuffledEras[playerNum % shuffledEras.Count];
+                int startTile = 0;
+                var eraDef = Registry != null ? Registry.GetEra(currentEra) : null;
+                if (eraDef != null)
+                {
+                    for (int n = 0; n < eraDef.Nodes.Count; n++)
+                        if (eraDef.Nodes[n].TileKind == TileKind.Start) { startTile = eraDef.Nodes[n].Index; break; }
+                }
 
                 var op = new OperativeMatchState
                 {
@@ -88,13 +118,14 @@ namespace Panahon.V2.Core
                     IsAi = slot.SlotKind == LobbySlotKind.Ai,
                     AiDifficulty = slot.Difficulty,
                     CurrentEra = currentEra,
-                    TileIndex = 0,
+                    TileIndex = startTile,
+                    PreviousTileIndex = -1,
                     Energy = startEnergy,
                     Paradox = 0,
                     MissionArtifactId = relic != null ? relic.ArtifactId : $"relic_{playerNum}",
                     MissionArtifactName = relic != null ? relic.DisplayName : "Historical Relic",
                     MissionArtifactNickname = relic != null ? relic.Nickname : "Relic",
-                    MissionOriginEra = relic != null ? relic.OriginEra : originEra,
+                    MissionOriginEra = originEra,
                     MissionDisplacedEra = displacedEra,
                     MissionPhase = 1
                 };
@@ -136,6 +167,15 @@ namespace Panahon.V2.Core
             });
             LastMatchResult = sample;
             return LastMatchResult;
+        }
+
+        private static void Shuffle<T>(List<T> list, Random rng)
+        {
+            for (int i = list.Count - 1; i > 0; i--)
+            {
+                int j = rng.Next(0, i + 1);
+                (list[i], list[j]) = (list[j], list[i]);
+            }
         }
     }
 }

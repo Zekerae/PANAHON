@@ -91,12 +91,45 @@ namespace Panahon.V2.Data
         public bool Completed;
         public int PlacementRank;
 
+        public int SkipTurnsRemaining;
         public int ActiveCooldown;
         public int PassiveCooldown;
         public int ReverseTimeCooldown;
         public int TemporalForesightCooldown;
         public bool UsedAbilityThisTurn;
         public bool UsedForesightThisTurn;
+    }
+
+    /// <summary>Web-parity pause card (clue/event/danger/paradox/ability/info). Blocks all other actions until rolled/dismissed.</summary>
+    [Serializable]
+    public class PendingModalState
+    {
+        public string Type = "info"; // clue, event, danger, paradox, ability, info
+        public string Title = string.Empty;
+        public string Body = string.Empty;
+        public string CardId = string.Empty;
+        public EraId Era;
+        public int PlayerId;
+        public bool NeedsRoll;
+        public bool Rolled;
+        public int DiceRoll;
+        public string ReturnPhase = "action"; // moving | action
+        public string PayloadCardId = string.Empty; // event card awaiting choice creation on dismiss
+    }
+
+    /// <summary>Web-parity decision point. Options are action strings consumed by MatchEngine.ResolveChoice.</summary>
+    [Serializable]
+    public class PendingChoiceState
+    {
+        public string Type = string.Empty;
+        public int PlayerId;
+        public string Title = string.Empty;
+        public string Body = string.Empty;
+        public List<string> OptionActions = new List<string>();
+        public List<string> OptionLabels = new List<string>();
+        public List<string> PayloadIds = new List<string>();
+        public EraId Era;
+        public string ReturnPhase = "action";
     }
 
     [Serializable]
@@ -118,6 +151,22 @@ namespace Panahon.V2.Data
         public List<int> PlacementQueue = new List<int>();
         public List<OperativeMatchState> Operatives = new List<OperativeMatchState>();
         public List<TileModifierState> TileModifiers = new List<TileModifierState>();
+
+        // Web-parity turn/pending state. Persisted on the snapshot so era scene reloads rebind the same pauses.
+        public PendingModalState PendingModal;
+        public List<PendingModalState> ModalQueue = new List<PendingModalState>();
+        public PendingChoiceState PendingChoice;
+        public bool InitiativeDone;
+        public List<int> InitiativeRolls = new List<int>();
+        public int MovesRemaining;
+        public int StepsTakenThisTurn;
+        public int LastDiceRoll;
+        public bool HasMovedThisTurn;
+        public bool ReverseDirection;
+        public bool MomentumActive;
+        public bool MomentumUsedMidTile;
+        public bool PreMoveResolved;
+        public bool MomentumPauseAvailable;
 
         public OperativeMatchState ActiveOperative =>
             (Operatives != null && CurrentPlayerIndex >= 0 && CurrentPlayerIndex < Operatives.Count)
