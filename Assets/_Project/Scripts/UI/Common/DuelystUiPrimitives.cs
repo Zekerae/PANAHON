@@ -9,19 +9,23 @@ namespace Panahon.V2.UI
     /// </summary>
     public static class DuelystUiPrimitives
     {
-        public static readonly Color BgDark = new Color(0.055f, 0.043f, 0.035f, 1f);
-        public static readonly Color PanelDark = new Color(0.098f, 0.075f, 0.059f, 0.96f);
-        public static readonly Color HeaderDark = new Color(0.145f, 0.106f, 0.078f, 0.98f);
-        public static readonly Color CardDark = new Color(0.125f, 0.094f, 0.071f, 0.95f);
-        public static readonly Color BtnDark = new Color(0.176f, 0.129f, 0.094f, 0.94f);
-        public static readonly Color GoldAccent = new Color(0.961f, 0.720f, 0.180f, 1f);
-        public static readonly Color GoldBorder = new Color(0.761f, 0.592f, 0.302f, 0.92f);
-        public static readonly Color BronzeBorder = new Color(0.353f, 0.259f, 0.176f, 1f);
-        public static readonly Color CyanAccent = new Color(0.220f, 0.741f, 0.973f, 1f);
-        public static readonly Color TextPrimary = new Color(0.965f, 0.937f, 0.875f, 1f);
-        public static readonly Color TextSecondary = new Color(0.722f, 0.651f, 0.565f, 1f);
+        public static readonly Color BgDark = new Color(0.012f, 0.040f, 0.052f, 1f);
+        public static readonly Color PanelDark = new Color(0.025f, 0.090f, 0.102f, 0.96f);
+        public static readonly Color HeaderDark = new Color(0.035f, 0.125f, 0.125f, 0.98f);
+        public static readonly Color CardDark = new Color(0.055f, 0.145f, 0.148f, 0.96f);
+        public static readonly Color BtnDark = new Color(0.075f, 0.185f, 0.178f, 0.98f);
+        public static readonly Color GoldAccent = new Color(0.965f, 0.745f, 0.310f, 1f);
+        public static readonly Color GoldBorder = new Color(0.835f, 0.560f, 0.200f, 0.78f);
+        public static readonly Color BronzeBorder = new Color(0.270f, 0.790f, 0.690f, 0.48f);
+        public static readonly Color CyanAccent = new Color(0.260f, 0.920f, 0.760f, 1f);
+        public static readonly Color TextPrimary = new Color(0.925f, 0.965f, 0.885f, 1f);
+        public static readonly Color TextSecondary = new Color(0.565f, 0.760f, 0.705f, 1f);
 
         private static Font cachedFont;
+        private static Sprite cachedRoundedRectSprite;
+        private static Material cachedSpriteMaterial;
+        private static readonly Dictionary<string, Sprite> pixelUiSpriteCache = new Dictionary<string, Sprite>();
+        private static Sprite[] pixelUiAtlasSprites;
 
         public static Font DefaultFont
         {
@@ -94,10 +98,98 @@ namespace Panahon.V2.UI
         {
             var img = obj.AddComponent<Image>();
             img.color = fillColor;
+            if (cachedRoundedRectSprite == null) cachedRoundedRectSprite = Resources.Load<Sprite>("UI_RoundedRect");
+            if (cachedRoundedRectSprite != null)
+            {
+                img.sprite = cachedRoundedRectSprite;
+                img.type = Image.Type.Sliced;
+            }
             var outline = obj.AddComponent<Outline>();
             outline.effectColor = borderColor;
             outline.effectDistance = new Vector2(1.6f, 1.6f);
             return img;
+        }
+
+        public static Sprite GetPixelUiSprite(string assetName, float borderPixels = 0f)
+        {
+            if (string.IsNullOrEmpty(assetName)) return null;
+            string key = assetName + "|" + borderPixels.ToString("0.##");
+            if (pixelUiSpriteCache.TryGetValue(key, out Sprite cached) && cached != null) return cached;
+
+            int atlasSlice = PixelUiAtlasSlice(assetName);
+            if (atlasSlice >= 0)
+            {
+                if (pixelUiAtlasSprites == null)
+                    pixelUiAtlasSprites = Resources.LoadAll<Sprite>("UI/PixelUI/PixelUIAtlas");
+                string expectedName = $"01_Unity_Pixel_UI_SpriteSheet_Transparent_{atlasSlice}";
+                for (int i = 0; i < pixelUiAtlasSprites.Length; i++)
+                {
+                    Sprite source = pixelUiAtlasSprites[i];
+                    if (source == null || source.name != expectedName) continue;
+                    source.texture.filterMode = FilterMode.Point;
+                    source.texture.wrapMode = TextureWrapMode.Clamp;
+                    Sprite result = source;
+                    if (borderPixels > 0f)
+                    {
+                        Vector4 atlasBorder = new Vector4(borderPixels, borderPixels, borderPixels, borderPixels);
+                        result = Sprite.Create(source.texture, source.rect, new Vector2(0.5f, 0.5f),
+                            source.pixelsPerUnit, 0, SpriteMeshType.FullRect, atlasBorder);
+                        result.name = $"PixelUI_{assetName}";
+                    }
+                    pixelUiSpriteCache[key] = result;
+                    return result;
+                }
+            }
+
+            Texture2D texture = Resources.Load<Texture2D>($"UI/PixelUI/{assetName}");
+            if (texture == null) return null;
+            texture.filterMode = FilterMode.Point;
+            texture.wrapMode = TextureWrapMode.Clamp;
+            Vector4 border = new Vector4(borderPixels, borderPixels, borderPixels, borderPixels);
+            Sprite sprite = Sprite.Create(texture, new Rect(0f, 0f, texture.width, texture.height),
+                new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect, border);
+            sprite.name = $"PixelUI_{assetName}";
+            pixelUiSpriteCache[key] = sprite;
+            return sprite;
+        }
+
+        private static int PixelUiAtlasSlice(string assetName)
+        {
+            switch (assetName)
+            {
+                case "TopBar": return 0;
+                case "EventFrame": return 2;
+                case "MissionPanel": return 3;
+                case "ActionDock": return 4;
+                case "ButtonNeutral": return 14;
+                case "ButtonPrimary": return 18;
+                default: return -1;
+            }
+        }
+
+        public static void ApplyPixelButtonSkin(Button button, bool primary)
+        {
+            if (button == null) return;
+            Image image = button.GetComponent<Image>();
+            Sprite sprite = GetPixelUiSprite(primary ? "ButtonPrimary" : "ButtonNeutral", 12f);
+            if (image != null && sprite != null)
+            {
+                image.sprite = sprite;
+                image.type = Image.Type.Sliced;
+                image.color = Color.white;
+            }
+            var label = button.GetComponentInChildren<Text>(true);
+            if (label != null) label.color = new Color(0.24f, 0.16f, 0.09f, 1f);
+        }
+
+        public static Material GetSpriteMaterial()
+        {
+            if (cachedSpriteMaterial != null) return cachedSpriteMaterial;
+            Shader spriteShader = Shader.Find("Universal Render Pipeline/2D/Sprite-Unlit-Default")
+                                  ?? Shader.Find("Sprites/Default")
+                                  ?? Shader.Find("Unlit/Transparent");
+            if (spriteShader != null) cachedSpriteMaterial = new Material(spriteShader);
+            return cachedSpriteMaterial;
         }
 
         public static Text AddText(GameObject obj, string text, int fontSize, Color color, TextAnchor alignment = TextAnchor.MiddleLeft, FontStyle style = FontStyle.Normal)
@@ -189,6 +281,21 @@ namespace Panahon.V2.UI
                             ?? Shader.Find("Standard");
             Material mat = new Material(shader);
             mat.color = color;
+            return mat;
+        }
+
+        public static Material CreateTexturedUnlitMaterial(Texture texture)
+        {
+            Shader shader = Shader.Find("Universal Render Pipeline/Unlit")
+                            ?? Shader.Find("Unlit/Texture")
+                            ?? Shader.Find("Sprites/Default");
+            if (shader == null) return null;
+            var mat = new Material(shader) { color = Color.white };
+            if (texture != null)
+            {
+                if (mat.HasProperty("_BaseMap")) mat.SetTexture("_BaseMap", texture);
+                if (mat.HasProperty("_MainTex")) mat.SetTexture("_MainTex", texture);
+            }
             return mat;
         }
     }
