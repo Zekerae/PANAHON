@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using System.Text;
 using UnityEngine;
@@ -58,10 +59,31 @@ namespace Panahon.V2.UI.Gameplay
         private readonly List<Button> warpButtons = new List<Button>();
         private readonly List<OperativeCardWidgets> operativeCards = new List<OperativeCardWidgets>();
 
-        private GameObject modalPanel, modalCardFrame, choicePanel, premovePanel, momentumPanel, initiativePanel, manualPanel, settingsPanel;
-        private Text modalTitleText, modalBodyText, choiceTitleText, choiceBodyText, premoveLabelText, momentumLabelText, initiativeLabelText;
+        private GameObject modalPanel, modalCardFrame, choicePanel, premovePanel, momentumPanel, initiativePanel, manualPanel, settingsPanel, turnPromptPanel;
+        private Text modalTitleText, modalBodyText, choiceTitleText, choiceBodyText, premoveLabelText, momentumLabelText, initiativeLabelText, turnPromptBodyText;
         private Image modalCardImage;
-        private Button modalRollButton, modalDismissButton;
+        private Button modalRollButton, modalDismissButton, turnPromptRollButton, turnPromptRestButton, turnPromptSkipButton, turnPromptAbilityButton;
+
+        // Web Dice.jsx parity: 3x3 pip layouts, cell indices 0 (top-left) to 8 (bottom-right).
+        private static readonly int[][] DicePipConfigs =
+        {
+            null,
+            new[] { 4 },
+            new[] { 2, 6 },
+            new[] { 2, 4, 6 },
+            new[] { 0, 2, 6, 8 },
+            new[] { 0, 2, 4, 6, 8 },
+            new[] { 0, 2, 3, 5, 6, 8 }
+        };
+        private RectTransform diceFaceRect;
+        private readonly Image[] dicePipImages = new Image[9];
+        private readonly RectTransform[] dicePipRects = new RectTransform[9];
+        private Text diceUnknownText;
+        private Text diceResultText;
+        private Vector2 diceFaceBasePos;
+        private int lastObservedDiceRoll = -1;
+        private int diceAnimToken;
+        private Coroutine diceRollCoroutine;
         private readonly List<Button> choiceButtons = new List<Button>();
         private Button premoveReverseButton, premoveForeDownButton, premoveForeUpButton;
 
@@ -214,6 +236,7 @@ namespace Panahon.V2.UI.Gameplay
                 }
             }
 
+            PollDiceRollIndicator();
             RefreshPanels();
         }
 
@@ -725,6 +748,7 @@ namespace Panahon.V2.UI.Gameplay
                 "WASD / ARROWS PAN   ·   MIDDLE DRAG   ·   SCROLL ZOOM   ·   Q / E ROTATE", 11, DuelystUiPrimitives.CyanAccent, TextAnchor.MiddleCenter);
 
             BuildPanels(safe);
+            BuildDiceIndicator(safe);
             settingsPanel = ZoomSettingsPanelBuilder.Build(safe, container.Settings, () =>
             {
                 cameraInput?.SetInputBlocked(false);
@@ -856,6 +880,32 @@ namespace Panahon.V2.UI.Gameplay
             HudButton("BtnMomentumContinue", "KEEP MOVING", momentumPanel.transform, new Vector2(235, 0), 170, 44)
                 .onClick.AddListener(() => { audioService?.PlayButtonClick(); if (engine.MoveOneStep()) AfterAction(); else RefreshHud(); });
             momentumPanel.SetActive(false);
+
+            // Human turn-start prompt. Built last so it sits above every other panel and
+            // blocks the bottom dock while it is up: on a local human's RollDice phase the
+            // player must explicitly Roll, Rest (or Skip a skipped turn) before play moves on.
+            turnPromptPanel = DuelystUiPrimitives.CreateStretchRect("TurnStartPrompt", safe);
+            var promptBackdrop = turnPromptPanel.GetComponent<Image>() ?? turnPromptPanel.AddComponent<Image>();
+            promptBackdrop.color = new Color(0.01f, 0.02f, 0.04f, 0.72f);
+            promptBackdrop.raycastTarget = true;
+            var promptCard = DuelystUiPrimitives.CreateRect("TurnPromptCard", turnPromptPanel.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(560, 420), new Vector2(0, 10));
+            DuelystUiPrimitives.AddFrame(promptCard, DuelystUiPrimitives.PanelDark, DuelystUiPrimitives.GoldBorder);
+            ApplyPixelPanelSkin(promptCard, "EventFrame");
+            var promptPlate = DuelystUiPrimitives.CreateRect("TextPlate", promptCard.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(512, 190), new Vector2(0, 78));
+            DuelystUiPrimitives.AddFrame(promptPlate, new Color(0.03f, 0.05f, 0.07f, 0.97f), DuelystUiPrimitives.GoldBorder);
+            DuelystUiPrimitives.AddText(DuelystUiPrimitives.CreateRect("Title", promptCard.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(512, 44), new Vector2(0, 132)),
+                "<b>YOUR TURN</b>", 20, DuelystUiPrimitives.GoldAccent, TextAnchor.MiddleCenter, FontStyle.Bold);
+            turnPromptBodyText = DuelystUiPrimitives.AddText(DuelystUiPrimitives.CreateRect("Body", promptCard.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(488, 120), new Vector2(0, 64)),
+                "", 14, DuelystUiPrimitives.TextPrimary, TextAnchor.MiddleCenter);
+            turnPromptRollButton = HudButton("BtnPromptRoll", "ROLL DICE", promptCard.transform, new Vector2(-140, -88), 248, 52, gold: true);
+            turnPromptRollButton.onClick.AddListener(() => { audioService?.PlayButtonClick(); if (engine.RollDice() > 0) AfterAction(); else RefreshHud(); });
+            turnPromptRestButton = HudButton("BtnPromptRest", "REST (+3 ENERGY)", promptCard.transform, new Vector2(140, -88), 248, 52);
+            turnPromptRestButton.onClick.AddListener(() => { audioService?.PlayButtonClick(); if (engine.RestCurrentOperative()) AfterAction(); else RefreshHud(); });
+            turnPromptSkipButton = HudButton("BtnPromptSkip", "SKIP TURN", promptCard.transform, new Vector2(0, -88), 260, 52, gold: true);
+            turnPromptSkipButton.onClick.AddListener(() => { audioService?.PlayButtonClick(); if (engine.SkipCurrentTurn()) AfterAction(); else RefreshHud(); });
+            turnPromptAbilityButton = HudButton("BtnPromptAbility", "ROLE ABILITY", promptCard.transform, new Vector2(0, -162), 300, 44, gold: true);
+            turnPromptAbilityButton.onClick.AddListener(() => { audioService?.PlayButtonClick(); if (engine.UseRoleAbility()) AfterAction(); else RefreshHud(); });
+            turnPromptPanel.SetActive(false);
         }
 
         private void AddEraWarpButton(string shortLabel, EraId targetEra, Transform parent, float x)
@@ -996,7 +1046,26 @@ namespace Panahon.V2.UI.Gameplay
         private void HandleGameplayKeyInput()
         {
             var keyboard = Keyboard.current;
-            if (keyboard == null || engine.HasPending
+            if (keyboard == null) return;
+
+            // While the turn-start prompt is up, roll/rest keys drive the prompt itself,
+            // and Enter picks the primary action (Roll, else Skip, else Rest).
+            if (turnPromptPanel != null && turnPromptPanel.activeSelf
+                && !(settingsPanel != null && settingsPanel.activeSelf)
+                && !(manualPanel != null && manualPanel.activeSelf))
+            {
+                if (keyboard[rollKey].wasPressedThisFrame) InvokeShortcut(turnPromptRollButton);
+                else if (keyboard[restKey].wasPressedThisFrame) InvokeShortcut(turnPromptRestButton);
+                else if (keyboard[endTurnKey].wasPressedThisFrame)
+                {
+                    if (turnPromptRollButton != null && turnPromptRollButton.interactable) InvokeShortcut(turnPromptRollButton);
+                    else if (turnPromptSkipButton != null && turnPromptSkipButton.gameObject.activeSelf) InvokeShortcut(turnPromptSkipButton);
+                    else InvokeShortcut(turnPromptRestButton);
+                }
+                return;
+            }
+
+            if (engine.HasPending
                 || manualPanel != null && manualPanel.activeSelf
                 || settingsPanel != null && settingsPanel.activeSelf
                 || modalPanel != null && modalPanel.activeSelf
@@ -1081,6 +1150,139 @@ namespace Panahon.V2.UI.Gameplay
             if (modal == null || engine == null || engine.State == null) return false;
             var owner = engine.State.Operatives.Find(o => o.PlayerId == modal.PlayerId);
             return owner != null && !owner.IsAi;
+        }
+
+        // Movement dice indicator (web Dice.jsx parity): an ivory pixel die at the top
+        // center that tumbles through random faces every 65ms while rolling, then lands
+        // on the true value with the web squash-and-bounce settle. Display only — it
+        // never blocks input and never changes engine timing.
+        private void BuildDiceIndicator(Transform safe)
+        {
+            var root = DuelystUiPrimitives.CreateRect("DiceIndicator", safe, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(150, 158), new Vector2(0, -148));
+            DuelystUiPrimitives.AddFrame(root, new Color(0.03f, 0.05f, 0.07f, 0.92f), DuelystUiPrimitives.GoldBorder);
+            DuelystUiPrimitives.AddText(DuelystUiPrimitives.CreateRect("DiceLabel", root.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(140, 18), new Vector2(0, 66)),
+                "MOVEMENT DIE", 11, DuelystUiPrimitives.CyanAccent, TextAnchor.MiddleCenter, FontStyle.Bold);
+
+            diceFaceBasePos = new Vector2(0, 8);
+            var faceObj = DuelystUiPrimitives.CreateRect("DiceFace", root.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(76, 76), diceFaceBasePos);
+            DuelystUiPrimitives.AddFrame(faceObj, new Color(0.992f, 0.961f, 0.886f, 1f), new Color(0.14f, 0.08f, 0.03f, 1f));
+            diceFaceRect = faceObj.GetComponent<RectTransform>();
+
+            for (int cell = 0; cell < 9; cell++)
+            {
+                int col = cell % 3;
+                int row = cell / 3;
+                var pipObj = DuelystUiPrimitives.CreateRect($"Pip{cell}", faceObj.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(13, 13), new Vector2((col - 1) * 23f, (1 - row) * 23f));
+                dicePipRects[cell] = pipObj.GetComponent<RectTransform>();
+                dicePipImages[cell] = pipObj.AddComponent<Image>();
+                dicePipImages[cell].color = new Color(0.14f, 0.08f, 0.03f, 1f);
+                dicePipImages[cell].gameObject.SetActive(false);
+            }
+
+            diceUnknownText = DuelystUiPrimitives.AddText(DuelystUiPrimitives.CreateRect("DiceUnknown", faceObj.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(76, 76), Vector2.zero),
+                "?", 34, new Color(0.35f, 0.20f, 0.10f, 1f), TextAnchor.MiddleCenter, FontStyle.Bold);
+            diceResultText = DuelystUiPrimitives.AddText(DuelystUiPrimitives.CreateRect("DiceResult", root.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(146, 22), new Vector2(0, -56)),
+                "", 13, DuelystUiPrimitives.TextPrimary, TextAnchor.MiddleCenter, FontStyle.Bold);
+
+            foreach (var graphic in root.GetComponentsInChildren<Graphic>(true)) graphic.raycastTarget = false;
+        }
+
+        private void PollDiceRollIndicator()
+        {
+            if (engine == null || diceFaceRect == null) return;
+            int roll = engine.LastDiceRoll;
+            if (roll == lastObservedDiceRoll) return;
+            lastObservedDiceRoll = roll;
+
+            if (roll > 0)
+            {
+                diceAnimToken++;
+                if (diceRollCoroutine != null) StopCoroutine(diceRollCoroutine);
+                diceRollCoroutine = StartCoroutine(AnimateDiceRoll(roll, diceAnimToken));
+            }
+            else
+            {
+                diceAnimToken++;
+                if (diceRollCoroutine != null) { StopCoroutine(diceRollCoroutine); diceRollCoroutine = null; }
+                diceFaceRect.localRotation = Quaternion.identity;
+                diceFaceRect.localScale = Vector3.one;
+                diceFaceRect.anchoredPosition = diceFaceBasePos;
+                ShowDiceFace(0);
+                if (diceResultText != null) diceResultText.text = "";
+            }
+        }
+
+        private void ShowDiceFace(int value)
+        {
+            bool unknown = value < 1 || value > 6;
+            if (diceUnknownText != null) diceUnknownText.gameObject.SetActive(unknown);
+            var config = unknown ? null : DicePipConfigs[value];
+            for (int cell = 0; cell < 9; cell++)
+            {
+                bool on = config != null && System.Array.IndexOf(config, cell) >= 0;
+                if (dicePipImages[cell] != null) dicePipImages[cell].gameObject.SetActive(on);
+                if (on && dicePipRects[cell] != null)
+                {
+                    bool ace = value == 1;
+                    dicePipRects[cell].sizeDelta = new Vector2(ace ? 20f : 13f, ace ? 20f : 13f);
+                    dicePipImages[cell].color = ace
+                        ? new Color(0.86f, 0.15f, 0.15f, 1f)
+                        : new Color(0.14f, 0.08f, 0.03f, 1f);
+                }
+            }
+        }
+
+        private IEnumerator AnimateDiceRoll(int finalValue, int token)
+        {
+            if (diceResultText != null) diceResultText.text = "Rolling...";
+
+            // Tumble phase: cycle faces at the web 65ms rate with a bouncing, tilting die.
+            const float cycleSeconds = 0.065f;
+            const float tumbleSeconds = 0.65f;
+            float elapsed = 0f;
+            while (elapsed < tumbleSeconds)
+            {
+                if (token != diceAnimToken) yield break;
+                ShowDiceFace(Random.Range(1, 7));
+                float p = elapsed / tumbleSeconds;
+                float hop = Mathf.Abs(Mathf.Sin(p * Mathf.PI * 3f));
+                diceFaceRect.localRotation = Quaternion.Euler(0f, 0f, Random.Range(-16f, 16f));
+                diceFaceRect.anchoredPosition = diceFaceBasePos + new Vector2(0f, 2f + hop * 10f);
+                float s = 1.08f + hop * 0.08f;
+                diceFaceRect.localScale = new Vector3(s, s, 1f);
+                yield return new WaitForSecondsRealtime(cycleSeconds);
+                elapsed += cycleSeconds;
+            }
+
+            // Landed phase: settle on the true face with the web squash-and-bounce.
+            if (token != diceAnimToken) yield break;
+            ShowDiceFace(finalValue);
+            diceFaceRect.localRotation = Quaternion.identity;
+            diceFaceRect.anchoredPosition = diceFaceBasePos;
+            const float landSeconds = 0.5f;
+            float landElapsed = 0f;
+            while (landElapsed < landSeconds)
+            {
+                if (token != diceAnimToken) yield break;
+                diceFaceRect.localScale = LandedScale(landElapsed / landSeconds);
+                yield return new WaitForSecondsRealtime(0.05f);
+                landElapsed += 0.05f;
+            }
+
+            if (token != diceAnimToken) yield break;
+            diceFaceRect.localScale = Vector3.one;
+            diceFaceRect.anchoredPosition = diceFaceBasePos;
+            if (diceResultText != null)
+                diceResultText.text = $"Rolled {finalValue} · {finalValue} space{(finalValue == 1 ? "" : "s")}";
+            diceRollCoroutine = null;
+        }
+
+        private static Vector3 LandedScale(float t)
+        {
+            // Web pixelDiceLand keyframes: squash, stretch up, settle.
+            if (t < 0.35f) return Vector3.Lerp(new Vector3(1.22f, 0.80f, 1f), new Vector3(0.90f, 1.12f, 1f), t / 0.35f);
+            if (t < 0.65f) return Vector3.Lerp(new Vector3(0.90f, 1.12f, 1f), new Vector3(1.06f, 0.96f, 1f), (t - 0.35f) / 0.30f);
+            return Vector3.Lerp(new Vector3(1.06f, 0.96f, 1f), Vector3.one, (t - 0.65f) / 0.35f);
         }
 
         private Sprite ResolveModalCardSprite(PendingModalState modal)
@@ -1209,6 +1411,58 @@ namespace Panahon.V2.UI.Gameplay
             }
 
             if (momentumPanel != null) momentumPanel.SetActive(humanTurn && engine.MomentumPauseAvailable && !engine.HasPending);
+
+            // Turn-start prompt: a local human in the RollDice phase must choose Roll or
+            // Rest (or Skip when skipped) in this modal before anything else proceeds.
+            // Card modals/choices take precedence, so the prompt yields while HasPending.
+            bool showTurnPrompt = turnPromptPanel != null && active != null && humanTurn && active.IsLocal
+                && state.InitiativeDone && !state.GameOver && !engine.HasPending
+                && engine.StateMachine.CurrentState == GameState.Exploring
+                && engine.StateMachine.SubPhase == ExploringSubPhase.RollDice;
+            if (turnPromptPanel != null) turnPromptPanel.SetActive(showTurnPrompt);
+            if (showTurnPrompt)
+            {
+                bool needsRest = active.Health <= 0 || active.Energy <= 0;
+                bool isSkipped = active.SkipNextTurn;
+                if (turnPromptBodyText != null)
+                {
+                    turnPromptBodyText.text = isSkipped
+                        ? $"{active.PlayerName}, your turn is skipped.\nHP {active.Health}/{OperativeMatchState.MaxHealth}  ·  EN {active.Energy}\nTap SKIP TURN to pass this turn."
+                        : needsRest
+                            ? $"{active.PlayerName}, you cannot roll right now.\nHP {active.Health}/{OperativeMatchState.MaxHealth}  ·  EN {active.Energy}\nRest to recover +3 Energy and end your turn."
+                            : $"{active.PlayerName}, it is your turn.\nHP {active.Health}/{OperativeMatchState.MaxHealth}  ·  EN {active.Energy}\nRoll the movement die, or Rest to recover +3 Energy and end your turn.";
+                }
+                if (turnPromptRollButton != null)
+                {
+                    turnPromptRollButton.gameObject.SetActive(!isSkipped);
+                    turnPromptRollButton.interactable = !isSkipped && !needsRest;
+                }
+                if (turnPromptRestButton != null)
+                {
+                    turnPromptRestButton.gameObject.SetActive(!isSkipped);
+                    turnPromptRestButton.interactable = !isSkipped;
+                }
+                if (turnPromptSkipButton != null)
+                {
+                    turnPromptSkipButton.gameObject.SetActive(isSkipped);
+                    turnPromptSkipButton.interactable = isSkipped;
+                }
+                if (turnPromptAbilityButton != null)
+                {
+                    // Explorer Momentum is usable before rolling; keep it reachable from the prompt.
+                    bool canAbility = !isSkipped && active.RoleId == OperativeRoleId.Explorer
+                        && !active.UsedAbilityThisTurn && active.ActiveCooldown <= 0;
+                    turnPromptAbilityButton.gameObject.SetActive(canAbility);
+                    turnPromptAbilityButton.interactable = canAbility;
+                    if (canAbility)
+                    {
+                        var roleDefinition = container.Registry != null ? container.Registry.GetRole(active.RoleId) : null;
+                        SetButtonLabel(turnPromptAbilityButton, roleDefinition != null && !string.IsNullOrEmpty(roleDefinition.ActiveName)
+                            ? roleDefinition.ActiveName.ToUpperInvariant()
+                            : "ROLE ABILITY");
+                    }
+                }
+            }
         }
 
         private void RefreshButtonStates()
