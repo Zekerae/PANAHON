@@ -1,7 +1,11 @@
 {
     "name": "Panahon.Scripts",
     "rootNamespace": "Panahon",
-    "references": [],
+    "references": [
+        "GUID:0231d3f8c04d9a04982eee7faae07513",
+        "GUID:13e9bece5ae32604589e3f66cc181609",
+        "GUID:a7533ba7e481cb24db1b6a92ac6805f4"
+    ],
     "includePlatforms": [],
     "excludePlatforms": [],
     "allowUnsafeCode": false,

@@ -34,7 +34,17 @@ namespace Panahon.UI.MainMenu
 
         public void Show(string title, string message, ToastType type = ToastType.Info, float duration = 3.5f)
         {
+            // Toasts may be requested while the menu panel that owns this banner is hidden.
+            // In that case SetActive(true) cannot activate the hierarchy and StartCoroutine throws.
+            if (transform.parent != null && !transform.parent.gameObject.activeInHierarchy)
+            {
+                return;
+            }
+
             gameObject.SetActive(true);
+            // Awake may disable a toast that was created under an inactive menu panel.
+            if (!gameObject.activeSelf) gameObject.SetActive(true);
+            if (!isActiveAndEnabled) return;
             if (titleText != null) titleText.text = title;
             if (messageText != null) messageText.text = message;
 

@@ -20,6 +20,13 @@ MonoBehaviour:
   FullMapWithTilesSprite: {fileID: 21300000, guid: 193315d6df0ee954582c93815b63727f, type: 3}
   EnergyIcon: {fileID: 21300000, guid: e144d943152859140b54f124db0d2c39, type: 3}
   ParadoxIcon: {fileID: 21300000, guid: 220cab5ebdd36134d8f274f527ef00be, type: 3}
+  EmptyTileSprite: {fileID: 21300000, guid: 6b6efa0259591e149a570e0ec11cdf13, type: 3}
+  ClueTileSprite: {fileID: 21300000, guid: df7f2541495dfb845858b08f517c3551, type: 3}
+  ArtifactTileSprite: {fileID: 21300000, guid: 47990c1776a44314da319cda5ec3be7f, type: 3}
+  EventTileSprite: {fileID: 21300000, guid: 8e8302b61697f0b4891b09143583b848, type: 3}
+  DangerTileSprite: {fileID: 21300000, guid: 1b556364ba8620d4791457485d14b5d1, type: 3}
+  TimeGateTileSprite: {fileID: 21300000, guid: 09f00dbef221ea945907c478d638e718, type: 3}
+  ParadoxTileSprite: {fileID: 21300000, guid: a435768a485e2844f9c6f0b34e65282d, type: 3}
   Eras:
   - {fileID: 11400000, guid: f27b6bccff92a1a4c9443f895ab5dc38, type: 2}
   - {fileID: 11400000, guid: 49334b71c6cc85f4bab9a2a0d984646f, type: 2}

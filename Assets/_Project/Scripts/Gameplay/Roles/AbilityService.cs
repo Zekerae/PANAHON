@@ -52,7 +52,7 @@ namespace Panahon.V2.Gameplay.Roles
         {
             if (!CanActivate(op, OperativeRoleId.Explorer, 2)) return false;
             paradox.ModifyEnergy(op, -2, momentumActive: true);
-            op.Stranded = false;
+            op.Stranded = op.Health <= 0;
             op.UsedAbilityThisTurn = true;
             op.ActiveCooldown = 2;
             return true;
@@ -163,6 +163,7 @@ namespace Panahon.V2.Gameplay.Roles
             if (op == null || op.SkipNextTurn) return false;
             int rec = balance != null ? balance.RestEnergyRecovery : 3;
             paradox.ModifyEnergy(op, rec);
+            paradox.ModifyHealth(op, 1);
             return true;
         }
 

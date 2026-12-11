@@ -37,6 +37,20 @@ namespace Panahon.V2.Core
                         var loaded = JsonUtility.FromJson<PlayerSettingsData>(json);
                         if (loaded != null)
                         {
+                            // Older settings files predate zoom options and deserialize these fields as zero/false.
+                            if (loaded.ZoomSensitivity <= 0f)
+                            {
+                                loaded.ZoomSensitivity = 1.5f;
+                                loaded.InvertZoomScroll = true;
+                            }
+                            loaded.ZoomSensitivity = Mathf.Clamp(loaded.ZoomSensitivity, 0.25f, 4f);
+                            if (string.IsNullOrWhiteSpace(loaded.MoveForwardKey)) loaded.MoveForwardKey = "W";
+                            if (string.IsNullOrWhiteSpace(loaded.MoveBackwardKey)) loaded.MoveBackwardKey = "S";
+                            if (string.IsNullOrWhiteSpace(loaded.MoveLeftKey)) loaded.MoveLeftKey = "A";
+                            if (string.IsNullOrWhiteSpace(loaded.MoveRightKey)) loaded.MoveRightKey = "D";
+                            if (string.IsNullOrWhiteSpace(loaded.RotateLeftKey)) loaded.RotateLeftKey = "Q";
+                            if (string.IsNullOrWhiteSpace(loaded.RotateRightKey)) loaded.RotateRightKey = "E";
+                            if (string.IsNullOrWhiteSpace(loaded.FocusKey)) loaded.FocusKey = "F";
                             Current = loaded;
                             return Current;
                         }

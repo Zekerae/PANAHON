@@ -16,6 +16,7 @@ namespace Panahon.V2.UI.MainMenu
         private AudioService audioService;
         private GameObject playDrawerPanel;
         private GameObject modalRoot;
+        private GameObject settingsPanel;
         private Text modalTitleText;
         private Text modalBodyText;
         private Text audioBtnText;
@@ -79,7 +80,11 @@ namespace Panahon.V2.UI.MainMenu
             DuelystUiPrimitives.CreateButton("BtnProfile", "PROFILE", topBar.transform, new Vector2(-78, 0), 144, 38, DuelystUiPrimitives.BtnDark, DuelystUiPrimitives.GoldBorder, DuelystUiPrimitives.TextPrimary, 12)
                 .onClick.AddListener(() => ShowModal("OPERATIVE PROFILE", $"Callsign: {container.Settings.Current.Callsign}\nPreferred Role: {container.Settings.Current.PreferredRole}\nPlatform: {container.Platform.CurrentPlatformTag}"));
             DuelystUiPrimitives.CreateButton("BtnSettings", "SETTINGS", topBar.transform, new Vector2(78, 0), 148, 38, DuelystUiPrimitives.BtnDark, DuelystUiPrimitives.GoldBorder, DuelystUiPrimitives.TextPrimary, 12)
-                .onClick.AddListener(() => ShowModal("SETTINGS & CROSSPLAY", $"Master Volume: {Mathf.RoundToInt(container.Settings.Current.MasterVolume * 100f)}%\nRelay URL: {container.Settings.Current.RelayServerUrl}\nCrossplay: Windows / Linux / Android Enabled"));
+                .onClick.AddListener(() =>
+                {
+                    audioService?.PlayButtonClick();
+                    if (settingsPanel != null) settingsPanel.SetActive(true);
+                });
             DuelystUiPrimitives.CreateButton("BtnFriends", "FRIENDS", topBar.transform, new Vector2(234, 0), 144, 38, DuelystUiPrimitives.BtnDark, DuelystUiPrimitives.GoldBorder, DuelystUiPrimitives.TextPrimary, 12)
                 .onClick.AddListener(() => ShowModal("TIMELINE ALLIES", "Enter PLAY > ONLINE MULTIPLAYER to create or join a 5-character crossplay room across Windows, Linux, and Android."));
 
@@ -154,6 +159,7 @@ namespace Panahon.V2.UI.MainMenu
             quitBtn.onClick.AddListener(Application.Quit);
 
             BuildModalOverlay(safe);
+            settingsPanel = ZoomSettingsPanelBuilder.Build(safe, container.Settings, () => audioService?.PlayButtonClick());
         }
 
         private Button CreateNavRow(string name, string title, string badge, Transform parent)

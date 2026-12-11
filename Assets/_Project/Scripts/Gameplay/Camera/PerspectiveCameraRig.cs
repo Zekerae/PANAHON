@@ -12,15 +12,28 @@ namespace Panahon.V2.Gameplay.Camera
     public class PerspectiveCameraRig : MonoBehaviour
     {
         [SerializeField] private float rotationDuration = 0.28f;
-        [SerializeField] private Vector3 localCameraOffset = new Vector3(0f, 14f, -18f);
+        [SerializeField] private Vector3 localCameraOffset = new Vector3(0f, 17f, -22f);
+        [SerializeField] private float minimumZoomDistance = 14f;
+        [SerializeField] private float maximumZoomDistance = 40f;
+        [SerializeField] private float panSpeed = 18f;
+        [SerializeField] private Vector2 panBounds = new Vector2(11f, 8f);
+        [SerializeField, Range(0.25f, 4f)] private float zoomSensitivity = 1.5f;
 
         private GameStateMachine stateMachine;
         private Transform pivotTransform;
+        private Transform targetCameraTransform;
         private CardinalView activeView = CardinalView.North;
         private Coroutine activeRotationRoutine;
+        private float zoomDistance;
 
         public CardinalView ActiveView => activeView;
         public bool IsRotating => activeRotationRoutine != null;
+        public float ZoomDistance => zoomDistance;
+        public float ZoomSensitivity
+        {
+            get => zoomSensitivity;
+            set => zoomSensitivity = Mathf.Clamp(value, 0.25f, 4f);
+        }
 
         public event Action<CardinalView> OnRotationCompleted;
 
@@ -35,11 +48,63 @@ namespace Panahon.V2.Gameplay.Camera
             if (targetCamera != null)
             {
                 targetCamera.transform.SetParent(pivotTransform, false);
+                targetCameraTransform = targetCamera.transform;
                 targetCamera.orthographic = false;
-                targetCamera.fieldOfView = 42f;
-                targetCamera.transform.localPosition = localCameraOffset;
-                targetCamera.transform.LookAt(pivotTransform.position);
+                targetCamera.fieldOfView = 40f;
+                zoomDistance = localCameraOffset.magnitude;
+                targetCameraTransform.localPosition = localCameraOffset;
+                targetCameraTransform.LookAt(pivotTransform.position);
             }
+        }
+
+        public void Pan(Vector2 direction, float deltaTime)
+        {
+            if (pivotTransform == null || direction.sqrMagnitude < 0.001f) return;
+            Vector3 planarDirection = pivotTransform.right * direction.x + pivotTransform.forward * direction.y;
+            planarDirection.y = 0f;
+            if (planarDirection.sqrMagnitude < 0.001f) return;
+            Vector3 next = pivotTransform.position + planarDirection.normalized * (panSpeed * zoomDistance / 28f * deltaTime);
+            SetPanPosition(next);
+        }
+
+        public void PanByScreenDelta(Vector2 screenDelta)
+        {
+            if (pivotTransform == null || Screen.height <= 0) return;
+            Vector3 right = targetCameraTransform != null ? targetCameraTransform.right : pivotTransform.right;
+            Vector3 forward = targetCameraTransform != null ? targetCameraTransform.forward : pivotTransform.forward;
+            right.y = 0f;
+            forward.y = 0f;
+            Vector3 movement = (-right * screenDelta.x - forward * screenDelta.y)
+                               * (zoomDistance * 1.7f / Screen.height);
+            SetPanPosition(pivotTransform.position + movement);
+        }
+
+        public void ZoomBy(float steps, bool applySensitivity = true)
+        {
+            if (targetCameraTransform == null || Mathf.Abs(steps) < 0.001f) return;
+            float sensitivity = applySensitivity ? zoomSensitivity : 1f;
+            zoomDistance = Mathf.Clamp(zoomDistance + steps * 2.6f * sensitivity, minimumZoomDistance, maximumZoomDistance);
+            localCameraOffset = localCameraOffset.normalized * zoomDistance;
+            targetCameraTransform.localPosition = localCameraOffset;
+        }
+
+        public void FocusOn(Vector3 worldPosition)
+        {
+            if (pivotTransform == null) return;
+            SetPanPosition(new Vector3(worldPosition.x, pivotTransform.position.y, worldPosition.z));
+        }
+
+        public void CenterMap()
+        {
+            if (pivotTransform != null) pivotTransform.position = Vector3.zero;
+        }
+
+        private void SetPanPosition(Vector3 position)
+        {
+            position.x = Mathf.Clamp(position.x, -panBounds.x, panBounds.x);
+            position.z = Mathf.Clamp(position.z, -panBounds.y, panBounds.y);
+            position.y = 0f;
+            pivotTransform.position = position;
         }
 
         public bool RotateLeft() => RequestRotate(-1);

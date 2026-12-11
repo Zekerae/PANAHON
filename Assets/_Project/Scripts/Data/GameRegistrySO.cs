@@ -21,6 +21,15 @@ namespace Panahon.V2.Data
         public Sprite EnergyIcon;
         public Sprite ParadoxIcon;
 
+        [Header("Board Tile Art")]
+        public Sprite EmptyTileSprite;
+        public Sprite ClueTileSprite;
+        public Sprite ArtifactTileSprite;
+        public Sprite EventTileSprite;
+        public Sprite DangerTileSprite;
+        public Sprite TimeGateTileSprite;
+        public Sprite ParadoxTileSprite;
+
         [Header("Game Catalogs")]
         public List<EraDefinitionSO> Eras = new List<EraDefinitionSO>(4);
         public List<RoleDefinitionSO> Roles = new List<RoleDefinitionSO>(6);
@@ -36,6 +45,22 @@ namespace Panahon.V2.Data
                 if (Eras[i] != null && Eras[i].EraId == eraId) return Eras[i];
             }
             return Eras.Count > 0 ? Eras[0] : null;
+        }
+
+        public Sprite GetTileSprite(TileKind kind)
+        {
+            switch (kind)
+            {
+                case TileKind.Clue: return ClueTileSprite;
+                case TileKind.Artifact: return ArtifactTileSprite;
+                case TileKind.Event: return EventTileSprite;
+                case TileKind.Danger: return DangerTileSprite;
+                case TileKind.TimeGate: return TimeGateTileSprite;
+                case TileKind.Paradox: return ParadoxTileSprite;
+                case TileKind.Start:
+                case TileKind.Empty:
+                default: return EmptyTileSprite;
+            }
         }
 
         public RoleDefinitionSO GetRole(OperativeRoleId roleId)

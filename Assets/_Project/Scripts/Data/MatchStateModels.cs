@@ -72,6 +72,8 @@ namespace Panahon.V2.Data
         public int TileIndex;
         public int PreviousTileIndex = -1;
 
+        public const int MaxHealth = 10;
+        public int Health = MaxHealth;
         public int Energy = 10;
         public int Paradox = 0;
         public bool Stranded;
@@ -210,6 +212,15 @@ namespace Panahon.V2.Data
         public bool Muted = false;
         public bool Fullscreen = true;
         public int QualityLevel = 1;
+        public float ZoomSensitivity = 1.5f;
+        public bool InvertZoomScroll = true;
+        public string MoveForwardKey = "W";
+        public string MoveBackwardKey = "S";
+        public string MoveLeftKey = "A";
+        public string MoveRightKey = "D";
+        public string RotateLeftKey = "Q";
+        public string RotateRightKey = "E";
+        public string FocusKey = "F";
         public string Callsign = "Operative One";
         public OperativeRoleId PreferredRole = OperativeRoleId.Historian;
         public string RelayServerUrl = "wss://panahon-relay-server.onrender.com";

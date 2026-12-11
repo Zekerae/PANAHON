@@ -341,7 +341,7 @@ namespace Panahon.UI.MainMenu
                 return;
             }
 
-            ShowMissionPreviewModal(configuredSlots, false, "");
+            LaunchMigratedGameplay(configuredSlots, false, string.Empty);
         }
 
         private void HandleGameStartRequested()
@@ -377,7 +377,61 @@ namespace Panahon.UI.MainMenu
                 return;
             }
 
-            ShowMissionPreviewModal(list, true, NetworkManager.Instance?.CurrentRoomCode ?? "");
+            int humanCount = 0;
+            foreach (var slot in list)
+            {
+                if (slot.SlotType == LobbySlotType.Human) humanCount++;
+            }
+            if (humanCount > 1)
+            {
+                ShowToast("Online Match", "Online play is not connected to the migrated board yet.", ToastType.Info);
+                return;
+            }
+
+            LaunchMigratedGameplay(list, false, string.Empty);
+        }
+
+        private void LaunchMigratedGameplay(List<LobbySlotConfig> configuredSlots, bool isOnline, string roomCode)
+        {
+            // The legacy menu manager persists across scene loads; stop its BGM before the V2 AudioService starts.
+            PanahonAudioManager.Instance?.StopBgMusic();
+            var container = Panahon.V2.UI.AppCompositionBootstrap.EnsureInitialized();
+            var slots = new List<Panahon.V2.Data.LobbySlotSetup>();
+            if (configuredSlots != null)
+            {
+                foreach (var slot in configuredSlots)
+                {
+                    if (slot == null || slot.SlotType == LobbySlotType.Closed) continue;
+                    slots.Add(new Panahon.V2.Data.LobbySlotSetup
+                    {
+                        SlotIndex = slot.SlotIndex,
+                        SlotKind = (Panahon.V2.Data.LobbySlotKind)slot.SlotType,
+                        PlayerName = slot.PlayerName,
+                        RoleId = (Panahon.V2.Data.OperativeRoleId)slot.RoleId,
+                        Difficulty = (Panahon.V2.Data.AiDifficultyLevel)slot.Difficulty
+                    });
+                }
+            }
+
+            if (slots.Count == 0)
+            {
+                ShowToast("No Operatives", "Configure at least one operative before launching.", ToastType.Info);
+                return;
+            }
+
+            var launch = new Panahon.V2.Data.MatchLaunchContext
+            {
+                MatchSeed = Random.Range(1000, 999999),
+                IsOnlineMatch = isOnline,
+                RoomCode = roomCode ?? string.Empty,
+                InitialFocusEra = Panahon.V2.Data.EraId.Spanish,
+                Slots = slots
+            };
+
+            container.StateMachine.ResetMatch(Panahon.V2.Core.ExploringSubPhase.Initiative);
+            container.Session.InitializeMatchFromLaunch(launch, Panahon.V2.Data.EraId.Spanish);
+            var gameplayScene = Panahon.V2.Data.SceneIdExtensions.ToSceneId(Panahon.V2.Data.EraId.Spanish);
+            container.SceneLoader.LoadScene(gameplayScene, container.StateMachine);
         }
 
         private void ShowMissionPreviewModal(List<LobbySlotConfig> activeList, bool isOnline, string roomCode)
