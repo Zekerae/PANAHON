@@ -743,52 +743,67 @@ namespace Panahon.V2.UI.Gameplay
                 .onClick.AddListener(() => { audioService?.PlayButtonClick(); if (engine.RollInitiative()) AfterAction(); else RefreshHud(); });
             initiativePanel.SetActive(false);
 
-            // Modal panel
-            modalPanel = DuelystUiPrimitives.CreateRect("ModalPanel", safe, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(560, 544), new Vector2(0, 20));
+            // Modal panel. The card art is large (web modal parity), and all text sits on a
+            // solid dark plate so light text stays readable whether the pixel skin loads or not.
+            modalPanel = DuelystUiPrimitives.CreateRect("ModalPanel", safe, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(720, 612), new Vector2(0, 16));
             DuelystUiPrimitives.AddFrame(modalPanel, DuelystUiPrimitives.PanelDark, DuelystUiPrimitives.GoldBorder);
             ApplyPixelPanelSkin(modalPanel, "EventFrame");
-            modalCardFrame = DuelystUiPrimitives.CreateRect("CardFrame", modalPanel.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(112, 150), new Vector2(-148, 108));
-            DuelystUiPrimitives.AddFrame(modalCardFrame, new Color(0.20f, 0.14f, 0.09f, 1f), DuelystUiPrimitives.GoldAccent);
+            var modalTextPlate = DuelystUiPrimitives.CreateRect("TextPlate", modalPanel.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(386, 440), new Vector2(155, 34));
+            DuelystUiPrimitives.AddFrame(modalTextPlate, new Color(0.03f, 0.05f, 0.07f, 0.97f), DuelystUiPrimitives.GoldBorder);
+            modalCardFrame = DuelystUiPrimitives.CreateRect("CardFrame", modalPanel.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(248, 330), new Vector2(-210, 36));
+            DuelystUiPrimitives.AddFrame(modalCardFrame, new Color(0.05f, 0.04f, 0.03f, 1f), DuelystUiPrimitives.GoldAccent);
             var cardArt = DuelystUiPrimitives.CreateStretchRect("CardArtwork", modalCardFrame.transform);
             cardArt.GetComponent<RectTransform>().offsetMin = new Vector2(5, 5);
             cardArt.GetComponent<RectTransform>().offsetMax = new Vector2(-5, -5);
             modalCardImage = cardArt.AddComponent<Image>();
             modalCardImage.preserveAspect = true;
             modalCardFrame.SetActive(false);
-            modalTitleText = DuelystUiPrimitives.AddText(DuelystUiPrimitives.CreateRect("Title", modalPanel.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(320, 48), new Vector2(82, 172)),
-                "", 19, new Color(0.24f, 0.16f, 0.09f, 1f), TextAnchor.MiddleLeft, FontStyle.Bold);
-            modalBodyText = DuelystUiPrimitives.AddText(DuelystUiPrimitives.CreateRect("Body", modalPanel.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(430, 124), new Vector2(0, -88)),
-                "", 15, new Color(0.24f, 0.16f, 0.09f, 1f), TextAnchor.UpperLeft);
-            modalRollButton = HudButton("BtnModalRoll", "ROLL D6", modalPanel.transform, new Vector2(0, -222), 220, 44, gold: true);
+            modalTitleText = DuelystUiPrimitives.AddText(DuelystUiPrimitives.CreateRect("Title", modalPanel.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(362, 64), new Vector2(155, 208)),
+                "", 19, DuelystUiPrimitives.GoldAccent, TextAnchor.MiddleLeft, FontStyle.Bold);
+            modalBodyText = DuelystUiPrimitives.AddText(DuelystUiPrimitives.CreateRect("Body", modalPanel.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(362, 320), new Vector2(155, -32)),
+                "", 15, DuelystUiPrimitives.TextPrimary, TextAnchor.UpperLeft);
+            modalRollButton = HudButton("BtnModalRoll", "ROLL D6", modalPanel.transform, new Vector2(155, -262), 260, 48, gold: true);
             modalRollButton.onClick.AddListener(() =>
             {
                 audioService?.PlayButtonClick();
                 var m = engine.State.PendingModal;
-                bool ok = m != null && m.Type == "danger" ? engine.RollDangerDie() : engine.RollEventDie();
+                if (m == null || !ModalOwnerIsHuman(m)) return; // observer only on AI turns
+                bool ok = m.Type == "danger" ? engine.RollDangerDie() : engine.RollEventDie();
                 if (ok) AfterAction(); else RefreshHud();
             });
-            modalDismissButton = HudButton("BtnModalDismiss", "CONTINUE", modalPanel.transform, new Vector2(0, -222), 220, 44);
-            modalDismissButton.onClick.AddListener(() => { audioService?.PlayButtonClick(); if (engine.DismissModal()) AfterAction(); else RefreshHud(); });
+            modalDismissButton = HudButton("BtnModalDismiss", "CONTINUE", modalPanel.transform, new Vector2(155, -262), 260, 48);
+            modalDismissButton.onClick.AddListener(() =>
+            {
+                audioService?.PlayButtonClick();
+                var m = engine.State.PendingModal;
+                if (m == null || !ModalOwnerIsHuman(m)) return; // observer only on AI turns
+                if (engine.DismissModal()) AfterAction(); else RefreshHud();
+            });
             modalPanel.SetActive(false);
 
-            // Choice panel
-            choicePanel = DuelystUiPrimitives.CreateRect("ChoicePanel", safe, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(560, 544), new Vector2(0, 40));
+            // Choice panel. Title/body sit on a solid dark plate with light text so contrast
+            // holds regardless of the pixel skin behind the panel.
+            choicePanel = DuelystUiPrimitives.CreateRect("ChoicePanel", safe, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(680, 612), new Vector2(0, 40));
             DuelystUiPrimitives.AddFrame(choicePanel, DuelystUiPrimitives.PanelDark, DuelystUiPrimitives.CyanAccent);
             ApplyPixelPanelSkin(choicePanel, "EventFrame");
+            var choiceTextPlate = DuelystUiPrimitives.CreateRect("TextPlate", choicePanel.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(624, 160), new Vector2(0, 212));
+            DuelystUiPrimitives.AddFrame(choiceTextPlate, new Color(0.03f, 0.05f, 0.07f, 0.97f), DuelystUiPrimitives.GoldBorder);
             choiceTitleText = DuelystUiPrimitives.AddText(DuelystUiPrimitives.CreateRect("Title", choicePanel.transform, new Vector2(0f, 0.88f), new Vector2(1f, 1f), new Vector2(-64, -26), Vector2.zero),
-                "", 18, new Color(0.24f, 0.16f, 0.09f, 1f), TextAnchor.MiddleCenter, FontStyle.Bold);
+                "", 18, DuelystUiPrimitives.GoldAccent, TextAnchor.MiddleCenter, FontStyle.Bold);
             choiceBodyText = DuelystUiPrimitives.AddText(DuelystUiPrimitives.CreateRect("Body", choicePanel.transform, new Vector2(0f, 0.80f), new Vector2(1f, 0.88f), new Vector2(-64, -12), Vector2.zero),
-                "", 12, new Color(0.24f, 0.16f, 0.09f, 1f), TextAnchor.MiddleCenter);
+                "", 13, DuelystUiPrimitives.TextPrimary, TextAnchor.MiddleCenter);
             choiceButtons.Clear();
             for (int i = 0; i < 6; i++)
             {
                 int idx = i;
-                var b = HudButton($"ChoiceOpt{i}", $"Option {i + 1}", choicePanel.transform, new Vector2(0, 145 - i * 42), 480, 36);
+                var b = HudButton($"ChoiceOpt{i}", $"Option {i + 1}", choicePanel.transform, new Vector2(0, 105 - i * 42), 560, 36);
                 b.onClick.AddListener(() =>
                 {
                     audioService?.PlayButtonClick();
                     var c = engine.State.PendingChoice;
-                    if (c != null && idx < c.OptionActions.Count && engine.ResolveChoice(c.OptionActions[idx])) AfterAction(); else RefreshHud();
+                    var own = c != null ? engine.State.Operatives.Find(o => o.PlayerId == c.PlayerId) : null;
+                    if (own != null && own.IsAi) return; // observer only on AI turns
+                    if (c != null && c.OptionActions != null && idx < c.OptionActions.Count && engine.ResolveChoice(c.OptionActions[idx])) AfterAction(); else RefreshHud();
                 });
                 choiceButtons.Add(b);
             }
@@ -1040,20 +1055,48 @@ namespace Panahon.V2.UI.Gameplay
             }
         }
 
-        private Sprite ResolveModalCardSprite(string cardId)
+        private bool ModalOwnerIsHuman(PendingModalState modal)
         {
-            if (container == null || container.Registry == null || string.IsNullOrEmpty(cardId)) return null;
+            if (modal == null || engine == null || engine.State == null) return false;
+            var owner = engine.State.Operatives.Find(o => o.PlayerId == modal.PlayerId);
+            return owner != null && !owner.IsAi;
+        }
+
+        private Sprite ResolveModalCardSprite(PendingModalState modal)
+        {
+            if (container == null || container.Registry == null || modal == null) return null;
             var registry = container.Registry;
-            if (registry.Clues != null)
-                for (int i = 0; i < registry.Clues.Count; i++)
-                    if (registry.Clues[i] != null && registry.Clues[i].CardId == cardId) return registry.Clues[i].CardSprite;
-            if (registry.Events != null)
-                for (int i = 0; i < registry.Events.Count; i++)
-                    if (registry.Events[i] != null && registry.Events[i].CardId == cardId) return registry.Events[i].CardSprite;
-            if (registry.Dangers != null)
-                for (int i = 0; i < registry.Dangers.Count; i++)
-                    if (registry.Dangers[i] != null && registry.Dangers[i].CardId == cardId) return registry.Dangers[i].CardSprite;
-            return null;
+            string cardId = modal.CardId;
+            if (!string.IsNullOrEmpty(cardId))
+            {
+                if (registry.Clues != null)
+                    for (int i = 0; i < registry.Clues.Count; i++)
+                        if (registry.Clues[i] != null && registry.Clues[i].CardId == cardId && registry.Clues[i].CardSprite != null) return registry.Clues[i].CardSprite;
+                if (registry.Events != null)
+                    for (int i = 0; i < registry.Events.Count; i++)
+                        if (registry.Events[i] != null && registry.Events[i].CardId == cardId && registry.Events[i].CardSprite != null) return registry.Events[i].CardSprite;
+                if (registry.Dangers != null)
+                    for (int i = 0; i < registry.Dangers.Count; i++)
+                        if (registry.Dangers[i] != null && registry.Dangers[i].CardId == cardId && registry.Dangers[i].CardSprite != null) return registry.Dangers[i].CardSprite;
+                if (registry.Artifacts != null)
+                    for (int i = 0; i < registry.Artifacts.Count; i++)
+                        if (registry.Artifacts[i] != null && registry.Artifacts[i].ArtifactId == cardId)
+                        {
+                            if (registry.Artifacts[i].CardSprite != null) return registry.Artifacts[i].CardSprite;
+                            if (registry.Artifacts[i].IconSprite != null) return registry.Artifacts[i].IconSprite;
+                        }
+            }
+
+            // Fallback so the large card frame is never empty: the tile art for the modal kind.
+            switch (modal.Type)
+            {
+                case "clue": return registry.GetTileSprite(TileKind.Clue);
+                case "event": return registry.GetTileSprite(TileKind.Event);
+                case "danger": return registry.GetTileSprite(TileKind.Danger);
+                case "artifact": return registry.GetTileSprite(TileKind.Artifact);
+                case "paradox": return registry.GetTileSprite(TileKind.Paradox);
+                default: return registry.GetTileSprite(TileKind.Start);
+            }
         }
 
         private void RefreshPanels()
@@ -1076,36 +1119,52 @@ namespace Panahon.V2.UI.Gameplay
                         modalBodyText.text = modal.Body + (modal.NeedsRoll && modal.Rolled ? $"  (Rolled {modal.DiceRoll})" : "");
                     if (modalCardImage != null)
                     {
-                        Sprite cardSprite = ResolveModalCardSprite(modal.CardId);
+                        Sprite cardSprite = ResolveModalCardSprite(modal);
                         modalCardImage.sprite = cardSprite;
                         modalCardImage.enabled = cardSprite != null;
                         if (modalCardFrame != null) modalCardFrame.SetActive(cardSprite != null);
                     }
+                    // Only the modal owner's side may roll/dismiss: during a bot turn the
+                    // human observer watches the large card but cannot drive it.
+                    bool modalOwnerHuman = ModalOwnerIsHuman(modal);
                     if (modalRollButton != null)
                     {
                         modalRollButton.gameObject.SetActive(modal.NeedsRoll && !modal.Rolled);
+                        modalRollButton.interactable = modalOwnerHuman;
                         SetButtonLabel(modalRollButton, modal.Type == "danger" ? "ROLL SURVIVAL D6" : "ROLL EVENT D6");
                     }
-                    if (modalDismissButton != null) modalDismissButton.gameObject.SetActive(!modal.NeedsRoll || modal.Rolled);
+                    if (modalDismissButton != null)
+                    {
+                        modalDismissButton.gameObject.SetActive(!modal.NeedsRoll || modal.Rolled);
+                        modalDismissButton.interactable = modalOwnerHuman;
+                    }
                 }
             }
 
             var choice = state.PendingChoice;
             if (choicePanel != null)
             {
-                bool show = choice != null && modal == null && humanTurn;
+                // Observer view: an AI-owned choice is shown (buttons disabled) while the bot
+                // holds its read pause, so the human sees what the bot is deciding between.
+                var choiceOwner = choice != null ? state.Operatives.Find(o => o.PlayerId == choice.PlayerId) : null;
+                bool choiceOwnerHuman = choiceOwner != null && !choiceOwner.IsAi;
+                bool show = choice != null && modal == null;
                 choicePanel.SetActive(show);
                 if (show)
                 {
                     if (choiceTitleText != null) choiceTitleText.text = choice.Title;
-                    if (choiceBodyText != null) choiceBodyText.text = choice.Body;
+                    if (choiceBodyText != null)
+                        choiceBodyText.text = choiceOwnerHuman
+                            ? choice.Body
+                            : $"{(choiceOwner != null ? choiceOwner.PlayerName : "AI Bot")} (AI) is choosing:\n{choice.Body}";
                     for (int i = 0; i < choiceButtons.Count; i++)
                     {
-                        bool has = i < choice.OptionActions.Count;
+                        bool has = choice.OptionActions != null && i < choice.OptionActions.Count;
                         choiceButtons[i].gameObject.SetActive(has);
+                        choiceButtons[i].interactable = choiceOwnerHuman;
                         if (has)
                         {
-                            string label = i < choice.OptionLabels.Count ? choice.OptionLabels[i] : choice.OptionActions[i];
+                            string label = choice.OptionLabels != null && i < choice.OptionLabels.Count ? choice.OptionLabels[i] : choice.OptionActions[i];
                             SetButtonLabel(choiceButtons[i], label);
                         }
                     }

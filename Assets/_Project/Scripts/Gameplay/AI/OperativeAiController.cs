@@ -12,9 +12,19 @@ namespace Panahon.V2.Gameplay.AI
     /// </summary>
     public class OperativeAiController
     {
+        // Web pacing parity (aiPlayer.js): at the scene step rate of ~0.65s these give
+        // ~5.9s for Event/Danger/Paradox modals and ~3.9s for Clue/Info modals and choices,
+        // so human observers can read the card before the bot acts on it.
+        public const int ModalPreRollSteps = 2;
+        public const int ModalLongReadSteps = 9;
+        public const int ModalShortReadSteps = 6;
+        public const int ChoiceReadSteps = 6;
+
         private string modalKey = string.Empty;
         private int modalStepsSeen;
         private bool modalRolledSeen;
+        private string choiceKey = string.Empty;
+        private int choiceStepsSeen;
 
         public bool ExecuteSingleStep(MatchEngine engine)
         {
@@ -40,25 +50,38 @@ namespace Panahon.V2.Gameplay.AI
 
                     if (modal.NeedsRoll && !modal.Rolled)
                     {
-                        if (modalStepsSeen < 2) return true; // let the card "show" first
+                        if (modalStepsSeen < ModalPreRollSteps) return true; // let the card "show" first
                         if (modal.Type == "danger") return engine.RollDangerDie();
                         if (modal.Type == "event") return engine.RollEventDie();
                         return true;
                     }
                     if (modal.Rolled && !modalRolledSeen) { modalRolledSeen = true; modalStepsSeen = 0; return true; }
-                    if (modalStepsSeen < 5) return true; // read pause, roughly web pacing at scene step rate
+                    if (modalStepsSeen < RequiredModalSteps(modal.Type)) return true; // read pause, web pacing
                     modalKey = string.Empty;
+                    modalStepsSeen = 0;
+                    modalRolledSeen = false;
                     return engine.DismissModal();
                 }
                 modalKey = string.Empty;
                 modalStepsSeen = 0;
                 modalRolledSeen = false;
 
-                // 2. Pending choice.
+                // 2. Pending choice: hold it on screen for the read pause so observers see
+                // the options (and the bot's pick) instead of resolving invisibly.
                 if (state.PendingChoice != null)
                 {
-                    return HandleAiChoice(engine, state.PendingChoice, op);
+                    var choice = state.PendingChoice;
+                    string key = choice.Type + "|" + choice.PlayerId + "|" + choice.Title + "|"
+                        + (choice.OptionActions != null ? choice.OptionActions.Count : -1);
+                    if (key != choiceKey) { choiceKey = key; choiceStepsSeen = 0; }
+                    choiceStepsSeen++;
+                    if (choiceStepsSeen < ChoiceReadSteps) return true;
+                    choiceKey = string.Empty;
+                    choiceStepsSeen = 0;
+                    return HandleAiChoice(engine, choice, op);
                 }
+                choiceKey = string.Empty;
+                choiceStepsSeen = 0;
 
                 // Completed operatives help the team, then pass (web cooperative branch).
                 if (op.Completed)
@@ -162,15 +185,42 @@ namespace Panahon.V2.Gameplay.AI
             }
             catch (Exception)
             {
+                modalKey = string.Empty;
+                modalStepsSeen = 0;
+                modalRolledSeen = false;
+                choiceKey = string.Empty;
+                choiceStepsSeen = 0;
                 try
                 {
-                    if (engine.State.PendingChoice != null) { engine.State.PendingChoice = null; }
-                    if (engine.State.PendingModal != null) { engine.State.PendingModal.Rolled = true; engine.DismissModal(); }
+                    // Web watchdog parity: never delete a pending choice outright. Resolve it
+                    // through the engine (first offered action, then "continueMoving") so its
+                    // effect still applies. Only clear as a last resort when no offered action
+                    // can resolve the choice at all, which would otherwise stall the bot forever.
+                    if (engine.State.PendingChoice != null && engine.State.PendingModal == null)
+                    {
+                        var pending = engine.State.PendingChoice;
+                        string fallback = pending.OptionActions != null && pending.OptionActions.Count > 0
+                            ? pending.OptionActions[0]
+                            : "continueMoving";
+                        if (!engine.ResolveChoice(fallback) && !engine.ResolveChoice("continueMoving"))
+                        {
+                            engine.State.PendingChoice = null;
+                        }
+                    }
+                    else if (engine.State.PendingModal != null) { engine.State.PendingModal.Rolled = true; engine.DismissModal(); }
                     else engine.EndTurn();
                 }
                 catch (Exception) { /* watchdog failed; driver safety cap will surface it */ }
                 return true;
             }
+        }
+
+        private static int RequiredModalSteps(string modalType)
+        {
+            // Web: 6.0s for Event/Danger (and Paradox hazards), 4.2s for Clue/Info reveals.
+            return (modalType == "event" || modalType == "danger" || modalType == "paradox")
+                ? ModalLongReadSteps
+                : ModalShortReadSteps;
         }
 
         private static OperativeMatchState LowestEnergyTeammate(MatchEngine engine, bool includeCompleted)

@@ -175,9 +175,18 @@ namespace Panahon.V2.Gameplay.Cards
 
                 case EventEffectKind.GainEnergyAndDrawClue:
                     paradox?.ModifyEnergy(target, card.PrimaryValue);
-                    var drawn = decks?.DrawBlindClue(match, target.CurrentEra);
-                    if (drawn != null) decks.TryAddClueToHand(target, drawn);
-                    outcome.Summary = $"{card.CardName}: +{card.PrimaryValue} Energy & drew 1 Clue.";
+                    if (decks != null && decks.IsHandFull(target))
+                    {
+                        // Do not draw-and-lose the clue: tell the player the hand is full
+                        // and leave the clue in the deck.
+                        outcome.Summary = $"{card.CardName}: +{card.PrimaryValue} Energy. Hand full — clue stayed in the deck.";
+                    }
+                    else
+                    {
+                        var drawn = decks?.DrawBlindClue(match, target.CurrentEra);
+                        if (drawn != null) decks.TryAddClueToHand(target, drawn);
+                        outcome.Summary = $"{card.CardName}: +{card.PrimaryValue} Energy & drew 1 Clue.";
+                    }
                     break;
 
                 case EventEffectKind.GainEnergyAndParadox:
