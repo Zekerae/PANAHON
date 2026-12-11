@@ -45,7 +45,7 @@ namespace Panahon.V2.UI.Gameplay
         private Text diceText;
         private Text handText;
         private Text logText;
-        private Text audioButtonText;
+        private Image audioButtonIcon;
         private float aiStepCooldown;
         private float humanStepCooldown;
         private Key rollKey = Key.Space;
@@ -468,15 +468,6 @@ namespace Panahon.V2.UI.Gameplay
             return btn;
         }
 
-        private static void FitButtonLabel(Button button)
-        {
-            var label = button != null ? button.GetComponentInChildren<Text>(true) : null;
-            if (label == null) return;
-            label.resizeTextForBestFit = true;
-            label.resizeTextMinSize = 11;
-            label.resizeTextMaxSize = 16;
-        }
-
         private static void AnchorButtonToRight(Button button)
         {
             if (button == null) return;
@@ -512,37 +503,49 @@ namespace Panahon.V2.UI.Gameplay
 
             // Keep text and controls on a plain pixel panel; the ornamental atlas header contains
             // baked-in gears and badges that collide with live labels at runtime resolutions.
-            var topBar = DuelystUiPrimitives.CreateRect("TopBar", safe, new Vector2(0.035f, 1f), new Vector2(0.965f, 1f), new Vector2(0, 112), new Vector2(0, -62));
+            var topBar = DuelystUiPrimitives.CreateRect("TopBar", safe, new Vector2(0.035f, 1f), new Vector2(0.965f, 1f), new Vector2(0, 132), new Vector2(0, -72));
             DuelystUiPrimitives.AddFrame(topBar, new Color(0.055f, 0.038f, 0.026f, 0.98f), new Color(0.77f, 0.52f, 0.22f, 0.95f));
+            ApplyPixelPanelSkin(topBar, "TopBar");
+
+            // The atlas header has baked gears and a badge at its right end. Keep that art
+            // clear of the live controls by giving them a dedicated dark pixel dock.
+            var headerControlsDock = DuelystUiPrimitives.CreateRect("HeaderControlsDock", topBar.transform,
+                new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(740, 86), new Vector2(-385, 0));
+            DuelystUiPrimitives.AddFrame(headerControlsDock, new Color(0.055f, 0.038f, 0.026f, 0.96f), new Color(0.77f, 0.52f, 0.22f, 0.55f));
 
             string title = eraDef != null ? $"{eraDef.DisplayName.ToUpperInvariant()}  /  {eraDef.YearSpan}" : sceneEra.ToString().ToUpperInvariant();
             DuelystUiPrimitives.AddText(DuelystUiPrimitives.CreateRect("EraName", topBar.transform, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(400, 48), new Vector2(220, 0)),
-                $"<b>{title}</b>", 19, DuelystUiPrimitives.GoldAccent, TextAnchor.MiddleLeft);
+                $"<b>{title}</b>", 19, new Color(0.24f, 0.16f, 0.09f, 1f), TextAnchor.MiddleLeft);
 
-            stateBadgeText = DuelystUiPrimitives.AddText(DuelystUiPrimitives.CreateRect("StateBadge", topBar.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(500, 48), new Vector2(-60, 0)),
-                "", 17, DuelystUiPrimitives.TextPrimary, TextAnchor.MiddleCenter);
-            timerText = DuelystUiPrimitives.AddText(DuelystUiPrimitives.CreateRect("Timer", topBar.transform, new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(96, 48), new Vector2(-560, 0)),
+            stateBadgeText = DuelystUiPrimitives.AddText(DuelystUiPrimitives.CreateRect("StateBadge", topBar.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(300, 48), Vector2.zero),
+                "", 19, new Color(0.24f, 0.16f, 0.09f, 1f), TextAnchor.MiddleCenter);
+            stateBadgeText.resizeTextForBestFit = true;
+            stateBadgeText.resizeTextMinSize = 16;
+            stateBadgeText.resizeTextMaxSize = 19;
+            timerText = DuelystUiPrimitives.AddText(DuelystUiPrimitives.CreateRect("Timer", topBar.transform, new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(84, 48), new Vector2(-560, 0)),
                 "40:00", 19, DuelystUiPrimitives.GoldAccent, TextAnchor.MiddleCenter, FontStyle.Bold);
-            diceText = DuelystUiPrimitives.AddText(DuelystUiPrimitives.CreateRect("Dice", topBar.transform, new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(96, 48), new Vector2(-445, 0)),
-                "DICE: —", 15, DuelystUiPrimitives.TextSecondary, TextAnchor.MiddleCenter);
+            diceText = DuelystUiPrimitives.AddText(DuelystUiPrimitives.CreateRect("Dice", topBar.transform, new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(84, 48), new Vector2(-445, 0)),
+                "D6: —", 16, DuelystUiPrimitives.TextSecondary, TextAnchor.MiddleCenter);
+            diceText.resizeTextForBestFit = true;
+            diceText.resizeTextMinSize = 13;
+            diceText.resizeTextMaxSize = 16;
 
-            var audioButton = DuelystUiPrimitives.CreateButton("BtnAudio", "SOUND", topBar.transform, new Vector2(-345, 0), 72, 40,
+            var audioButton = DuelystUiPrimitives.CreateButton("BtnAudio", "", topBar.transform, new Vector2(-320, 0), 56, 42,
                 new Color(1f, 1f, 1f, 0.06f), new Color(1f, 1f, 1f, 0.18f), DuelystUiPrimitives.TextPrimary, 10);
             AnchorButtonToRight(audioButton);
             DuelystUiPrimitives.ApplyPixelButtonSkin(audioButton, false);
-            FitButtonLabel(audioButton);
-            audioButtonText = audioButton.GetComponentInChildren<Text>();
+            audioButtonIcon = DuelystUiPrimitives.ApplyPixelButtonIcon(audioButton, audioService != null && audioService.IsMuted ? "SoundOff" : "SoundOn", 24);
             audioButton.onClick.AddListener(() =>
             {
                 audioService?.ToggleMute();
                 RefreshAudioButton();
             });
 
-            var settingsButton = DuelystUiPrimitives.CreateButton("BtnSettings", "SETTINGS", topBar.transform, new Vector2(-260, 0), 80, 40,
+            var settingsButton = DuelystUiPrimitives.CreateButton("BtnSettings", "", topBar.transform, new Vector2(-240, 0), 56, 42,
                 new Color(1f, 1f, 1f, 0.06f), new Color(1f, 1f, 1f, 0.18f), DuelystUiPrimitives.TextPrimary, 9);
             AnchorButtonToRight(settingsButton);
             DuelystUiPrimitives.ApplyPixelButtonSkin(settingsButton, false);
-            FitButtonLabel(settingsButton);
+            DuelystUiPrimitives.ApplyPixelButtonIcon(settingsButton, "Settings", 25);
             settingsButton.onClick.AddListener(() =>
             {
                 audioService?.PlayButtonClick();
@@ -550,18 +553,18 @@ namespace Panahon.V2.UI.Gameplay
                 if (settingsPanel != null) settingsPanel.SetActive(true);
             });
 
-            var manualButton = DuelystUiPrimitives.CreateButton("BtnManual", "GUIDE", topBar.transform, new Vector2(-170, 0), 72, 40,
+            var manualButton = DuelystUiPrimitives.CreateButton("BtnManual", "", topBar.transform, new Vector2(-160, 0), 56, 42,
                 new Color(1f, 1f, 1f, 0.06f), new Color(1f, 1f, 1f, 0.18f), DuelystUiPrimitives.TextPrimary, 10);
             AnchorButtonToRight(manualButton);
             DuelystUiPrimitives.ApplyPixelButtonSkin(manualButton, false);
-            FitButtonLabel(manualButton);
+            DuelystUiPrimitives.ApplyPixelButtonIcon(manualButton, "Guide", 25);
             manualButton.onClick.AddListener(() => { audioService?.PlayButtonClick(); if (manualPanel != null) manualPanel.SetActive(true); });
 
-            var menuButton = DuelystUiPrimitives.CreateButton("BtnMenu", "EXIT", topBar.transform, new Vector2(-78, 0), 72, 40,
+            var menuButton = DuelystUiPrimitives.CreateButton("BtnMenu", "", topBar.transform, new Vector2(-80, 0), 56, 42,
                 new Color(0.075f, 0.185f, 0.178f, 0.96f), DuelystUiPrimitives.GoldBorder, DuelystUiPrimitives.TextPrimary, 10);
             AnchorButtonToRight(menuButton);
-            DuelystUiPrimitives.ApplyPixelButtonSkin(menuButton, true);
-            FitButtonLabel(menuButton);
+            DuelystUiPrimitives.ApplyPixelButtonSkin(menuButton, false);
+            DuelystUiPrimitives.ApplyPixelButtonIcon(menuButton, "Exit", 24);
             menuButton.onClick.AddListener(() => { audioService?.PlayButtonClick(); container.SceneLoader.LoadScene(SceneId.MainMenu); });
 
             // Compact roster card. A narrow footprint leaves the camera on the open board.
@@ -608,40 +611,59 @@ namespace Panahon.V2.UI.Gameplay
                 titleText.resizeTextMinSize = 15;
                 titleText.resizeTextMaxSize = 19;
                 var detailsText = DuelystUiPrimitives.AddText(DuelystUiPrimitives.CreateRect("Stats", card.transform,
-                    new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(214, 17), new Vector2(45, 8)),
-                    "ROLE · ERA · CLUES", 16, DuelystUiPrimitives.TextSecondary, TextAnchor.MiddleLeft);
+                    new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(214, 22), new Vector2(45, 7)),
+                    "ROLE · CLUE COUNT", 18, DuelystUiPrimitives.TextSecondary, TextAnchor.MiddleLeft);
                 detailsText.resizeTextForBestFit = true;
-                detailsText.resizeTextMinSize = 13;
-                detailsText.resizeTextMaxSize = 16;
+                detailsText.resizeTextMinSize = 15;
+                detailsText.resizeTextMaxSize = 18;
                 var healthLabel = DuelystUiPrimitives.AddText(DuelystUiPrimitives.CreateRect("HealthLabel", card.transform,
-                    new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(46, 14), new Vector2(6, -13)),
+                    new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(52, 14), new Vector2(4, -13)),
                 "HP 10/10", 15, new Color(0.32f, 0.19f, 0.09f), TextAnchor.MiddleLeft, FontStyle.Bold);
                 var energyLabel = DuelystUiPrimitives.AddText(DuelystUiPrimitives.CreateRect("EnergyLabel", card.transform,
-                    new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(46, 14), new Vector2(6, -30)),
+                    new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(52, 14), new Vector2(4, -30)),
                 "EN 10/10", 15, new Color(0.07f, 0.34f, 0.32f), TextAnchor.MiddleLeft, FontStyle.Bold);
+                healthLabel.resizeTextForBestFit = true;
+                healthLabel.resizeTextMinSize = 12;
+                healthLabel.resizeTextMaxSize = 15;
+                energyLabel.resizeTextForBestFit = true;
+                energyLabel.resizeTextMinSize = 12;
+                energyLabel.resizeTextMaxSize = 15;
                 Image[] healthSegments = CreateStatusSegments(card.transform, "Health", -13, OperativeMatchState.MaxHealth, new Color(0.94f, 0.49f, 0.20f));
                 int maxEnergy = container.Registry != null && container.Registry.BalanceConfig != null ? container.Registry.BalanceConfig.MaxEnergy : 10;
                 Image[] energySegments = CreateStatusSegments(card.transform, "Energy", -30, maxEnergy, new Color(0.12f, 0.73f, 0.67f));
                 operativeCards.Add(new OperativeCardWidgets { Root = card, Accent = accent, Glow = glow, Portrait = portrait, Background = bg, Title = titleText, Details = detailsText, HealthLabel = healthLabel, EnergyLabel = energyLabel, HealthSegments = healthSegments, EnergySegments = energySegments });
             }
 
-            // Mission and recent events share one slim card on the opposite edge.
-            var rightPanel = DuelystUiPrimitives.CreateRect("RightPanel", safe, new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(420, 390), new Vector2(-216, 0));
+            // Mission and recent events share a pixel-art dossier frame. Text stays in its
+            // two clean parchment fields, away from the decorative corners and action tab.
+            var rightPanel = DuelystUiPrimitives.CreateRect("RightPanel", safe, new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(420, 440), new Vector2(-216, 0));
             DuelystUiPrimitives.AddFrame(rightPanel, new Color(0.055f, 0.038f, 0.026f, 0.97f), new Color(0.77f, 0.52f, 0.22f, 0.9f));
-            DuelystUiPrimitives.AddText(DuelystUiPrimitives.CreateRect("MissionHeader", rightPanel.transform, new Vector2(0.07f, 0.88f), new Vector2(0.93f, 0.99f), Vector2.zero, Vector2.zero),
-                "MISSION", 21, DuelystUiPrimitives.GoldAccent, TextAnchor.MiddleLeft, FontStyle.Bold);
-            handText = DuelystUiPrimitives.AddText(DuelystUiPrimitives.CreateRect("HandTxt", rightPanel.transform, new Vector2(0.07f, 0.39f), new Vector2(0.93f, 0.85f), Vector2.zero, Vector2.zero),
-                "", 20, DuelystUiPrimitives.TextPrimary, TextAnchor.UpperLeft);
+            ApplyPixelPanelSkin(rightPanel, "EventFrame");
+            DuelystUiPrimitives.AddText(DuelystUiPrimitives.CreateRect("MissionHeader", rightPanel.transform, new Vector2(0.13f, 0.80f), new Vector2(0.87f, 0.89f), Vector2.zero, Vector2.zero),
+                "MISSION", 19, new Color(0.24f, 0.16f, 0.09f, 1f), TextAnchor.MiddleLeft, FontStyle.Bold);
+            handText = DuelystUiPrimitives.AddText(DuelystUiPrimitives.CreateRect("HandTxt", rightPanel.transform, new Vector2(0.13f, 0.51f), new Vector2(0.87f, 0.76f), Vector2.zero, Vector2.zero),
+                "", 18, new Color(0.24f, 0.16f, 0.09f, 1f), TextAnchor.UpperLeft);
             handText.resizeTextForBestFit = true;
-            handText.resizeTextMinSize = 16;
-            handText.resizeTextMaxSize = 20;
-            DuelystUiPrimitives.AddText(DuelystUiPrimitives.CreateRect("LogHeader", rightPanel.transform, new Vector2(0.07f, 0.28f), new Vector2(0.93f, 0.36f), Vector2.zero, Vector2.zero),
-                "FIELD LOG", 17, DuelystUiPrimitives.CyanAccent, TextAnchor.MiddleLeft, FontStyle.Bold);
-            logText = DuelystUiPrimitives.AddText(DuelystUiPrimitives.CreateRect("LogTxt", rightPanel.transform, new Vector2(0.07f, 0.05f), new Vector2(0.93f, 0.25f), Vector2.zero, Vector2.zero),
-                "", 16, DuelystUiPrimitives.TextPrimary, TextAnchor.UpperLeft);
+            handText.resizeTextMinSize = 15;
+            handText.resizeTextMaxSize = 18;
+            DuelystUiPrimitives.AddText(DuelystUiPrimitives.CreateRect("LogHeader", rightPanel.transform, new Vector2(0.13f, 0.40f), new Vector2(0.87f, 0.47f), Vector2.zero, Vector2.zero),
+                "FIELD LOG", 16, new Color(0.07f, 0.34f, 0.32f, 1f), TextAnchor.MiddleLeft, FontStyle.Bold);
+            logText = DuelystUiPrimitives.AddText(DuelystUiPrimitives.CreateRect("LogTxt", rightPanel.transform, new Vector2(0.13f, 0.19f), new Vector2(0.87f, 0.38f), Vector2.zero, Vector2.zero),
+                "", 15, new Color(0.24f, 0.16f, 0.09f, 1f), TextAnchor.UpperLeft);
             logText.resizeTextForBestFit = true;
             logText.resizeTextMinSize = 13;
-            logText.resizeTextMaxSize = 16;
+            logText.resizeTextMaxSize = 15;
+            var focusButton = DuelystUiPrimitives.CreateButton("BtnFocusFromDossier", "FOCUS HERO", rightPanel.transform,
+                new Vector2(0, -170), 150, 32, Color.clear, Color.clear, new Color(0.24f, 0.16f, 0.09f, 1f), 16);
+            var focusButtonImage = focusButton.GetComponent<Image>();
+            focusButtonImage.sprite = null;
+            focusButtonImage.color = Color.clear;
+            focusButton.transition = Selectable.Transition.None;
+            var focusButtonText = focusButton.GetComponentInChildren<Text>();
+            focusButtonText.resizeTextForBestFit = true;
+            focusButtonText.resizeTextMinSize = 14;
+            focusButtonText.resizeTextMaxSize = 16;
+            focusButton.onClick.AddListener(() => { audioService?.PlayButtonClick(); FocusActiveOperative(); });
 
             // Floating action dock: primary turn controls above, situational actions below.
             var bottomBar = DuelystUiPrimitives.CreateRect("BottomBar", safe, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(1280, 136), new Vector2(0, 78));
@@ -873,7 +895,6 @@ namespace Panahon.V2.UI.Gameplay
         private void RefreshStateBadge()
         {
             if (stateBadgeText == null || container == null) return;
-            CardinalView v = cameraRig != null ? cameraRig.ActiveView : CardinalView.North;
             var active = engine != null ? engine.ActiveOperative : null;
             string player = active != null ? active.PlayerName.ToUpperInvariant() : "MATCH SETUP";
             string turn = container.StateMachine.SubPhase.ToString()
@@ -881,7 +902,7 @@ namespace Panahon.V2.UI.Gameplay
                 .Replace("MoveSteps", "MOVING")
                 .Replace("PostMoveAction", "ACTION")
                 .ToUpperInvariant();
-            stateBadgeText.text = $"<b>{player}</b>   ·   {turn}   ·   VIEW {v.ToString().ToUpperInvariant()}";
+            stateBadgeText.text = $"<b>{player}</b>   ·   {turn}";
         }
 
         private void RefreshHud()
@@ -896,7 +917,7 @@ namespace Panahon.V2.UI.Gameplay
             int mins = Mathf.FloorToInt(remaining / 60f);
             int secs = Mathf.FloorToInt(remaining % 60f);
             if (timerText != null) timerText.text = $"{mins:00}:{secs:00}";
-            if (diceText != null) diceText.text = engine.LastDiceRoll > 0 ? $"DICE: {engine.LastDiceRoll}" : "DICE: -";
+            if (diceText != null) diceText.text = engine.LastDiceRoll > 0 ? $"D6: {engine.LastDiceRoll}" : "D6: -";
 
             for (int i = 0; i < engine.State.Operatives.Count; i++)
             {
@@ -924,7 +945,7 @@ namespace Panahon.V2.UI.Gameplay
                 if (outline != null) outline.effectColor = new Color(roleColor.r, roleColor.g, roleColor.b, isActive ? 0.90f : 0.25f);
                 string roleName = role != null ? role.DisplayName.ToUpperInvariant().Replace("THE ", string.Empty) : op.RoleId.ToString().ToUpperInvariant();
                 widgets.Title.text = $"{(isActive ? "● " : "")}{op.PlayerName}";
-                widgets.Details.text = $"<color=#{ColorUtility.ToHtmlStringRGB(roleColor)}>{roleName}</color>  ·  TILE {op.TileIndex + 1}  ·  CLUE {op.Triangulation.CompletedSteps}/3";
+                widgets.Details.text = $"<color=#{ColorUtility.ToHtmlStringRGB(roleColor)}>{roleName}</color>  ·  CLUE {op.Triangulation.CompletedSteps}/3";
             }
             for (int i = engine.State.Operatives.Count; i < operativeCards.Count; i++) operativeCards[i].Root.SetActive(false);
 
@@ -954,7 +975,7 @@ namespace Panahon.V2.UI.Gameplay
 
         private void RefreshAudioButton()
         {
-            if (audioButtonText != null) audioButtonText.text = audioService != null && audioService.IsMuted ? "AUDIO OFF" : "AUDIO ON";
+            if (audioButtonIcon != null) audioButtonIcon.sprite = DuelystUiPrimitives.GetPixelUtilityIcon(audioService != null && audioService.IsMuted ? "SoundOff" : "SoundOn");
         }
 
         private void ApplyGameplayKeySettings(PlayerSettingsData settings)

@@ -54,7 +54,7 @@ namespace Panahon.V2.Gameplay.Cards
                 outcome.Succeeded = true;
                 outcome.NegatedByShield = true;
                 outcome.Summary = $"{target.PlayerName}'s Sanctuary Shield completely negated {card.CardName}!";
-                GrantStrategistSupplyLine(match, paradox);
+                GrantStrategistSupplyLine(match, target, paradox);
                 return outcome;
             }
 
@@ -62,7 +62,7 @@ namespace Panahon.V2.Gameplay.Cards
             outcome.Succeeded = passed;
             if (passed)
             {
-                GrantStrategistSupplyLine(match, paradox);
+                GrantStrategistSupplyLine(match, target, paradox);
                 outcome.Summary = $"{target.PlayerName} rolled {d6Roll} and survived {card.CardName}!";
                 return outcome;
             }
@@ -261,15 +261,16 @@ namespace Panahon.V2.Gameplay.Cards
             return outcome;
         }
 
-        private static void GrantStrategistSupplyLine(MatchStateSnapshot match, ParadoxSystem paradox)
+        private static void GrantStrategistSupplyLine(MatchStateSnapshot match, OperativeMatchState survivor, ParadoxSystem paradox)
         {
-            if (match == null || paradox == null) return;
+            if (match == null || survivor == null || paradox == null) return;
             for (int i = 0; i < match.Operatives.Count; i++)
             {
                 var op = match.Operatives[i];
                 if (op.RoleId == OperativeRoleId.Strategist)
                 {
-                    paradox.ModifyEnergy(op, 1);
+                    paradox.ModifyEnergy(survivor, 1);
+                    return;
                 }
             }
         }

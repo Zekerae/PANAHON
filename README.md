@@ -1,6 +1,6 @@
 # P.A.N.A.H.O.N.: Chrono Shift — Native Unity 6 Port (Crossplay: Windows, Linux & Android)
 
-Native Unity `6000.6.10f1` (URP `17.6.0`, InputSystem `1.20.1`, Test Framework `1.8.0`) port of **PANAHON: Chrono Shift** (*Portal Anomaly Navigation and Historical Origin Network*), rebuilt from `PANAHON-Web-Based` (`origin/main` `3f719a4`) using Spec-Driven Development (Phases 1–5 complete).
+Native Unity `6000.6.12f1` (URP `17.6.0`, InputSystem `1.20.1`, Test Framework `1.8.0`) port of **PANAHON: Chrono Shift** (*Portal Anomaly Navigation and Historical Origin Network*), rebuilt from `PANAHON-Web-Based` (`origin/main` `3f719a4`) using Spec-Driven Development (Phases 1–5 complete).
 
 - **Specifications:** [SPECS/web-to-unity-mapping.md](SPECS/web-to-unity-mapping.md) & [SPECS/gameplay-and-netcode-spec.md](SPECS/gameplay-and-netcode-spec.md)
 - **Target Platforms:** **Windows (`x64`)**, **Linux (`x64`)**, and **Android (`ARM64 IL2CPP`)** — full JSON-over-WebSocket crossplay (`Protocol v1.0.0`).
@@ -9,11 +9,17 @@ Native Unity `6000.6.10f1` (URP `17.6.0`, InputSystem `1.20.1`, Test Framework `
 
 ## Quick Start (Unity Editor)
 
-1. Open **`C:\Users\Ree\PANAHON`** in **Unity Hub** using **Unity `6000.6.10f1`**.
+1. Open the repository in **Unity Hub** using the project version in `ProjectSettings/ProjectVersion.txt` (**Unity `6000.6.12f1`**).
 2. Open **`Assets/_Project/Scenes/Boot.unity`** *(Build Settings index `0`)* and press **Play** to run the full end-to-end flow:
    `Boot` -> `MainMenu` -> `Lobby` -> `Gameplay_{Spanish,American,Japanese,Myth}` -> `MatchSummary`.
 3. **Standalone Scene Iteration:** Any Era scene (`Gameplay_Spanish`, `Gameplay_American`, `Gameplay_Japanese`, `Gameplay_Myth`), `Lobby`, or `MatchSummary` can also be opened and played directly in isolation — `AppCompositionBootstrap` and `SessionContext` auto-seed a mock 4-operative match.
 4. **Rebuild All ScriptableObjects & 8 Scenes:** Run **`Tools > P.A.N.A.H.O.N. > Phase 2 > Build All ScriptableObjects & 8 Scenes`**.
+
+### Matching the Gameplay View Across Team Checkouts
+
+- Start from `Assets/_Project/Scenes/Boot.unity` and press Play, or use the `Assets/_Project/Scenes/Gameplay_*.unity` scenes for direct gameplay testing. These scenes attach `EraSceneBootstrap`, which builds the perspective camera and 2.5D diorama at runtime.
+- Do not start from `Assets/PANAHON/Scenes/MainMenu.unity` or the older scenes under `Assets/Scenes/`; those are legacy content and do not use the current gameplay flow.
+- After pulling, let Unity finish importing and compiling before entering Play Mode. Confirm the teammate is on the same commit and Unity version listed in `ProjectSettings/ProjectVersion.txt`.
 
 ---
 
@@ -21,9 +27,9 @@ Native Unity `6000.6.10f1` (URP `17.6.0`, InputSystem `1.20.1`, Test Framework `
 
 ### 1. Decoupled 8-Scene Flow & Persistent Services
 - **`Boot.unity`** — Initializes `DontDestroyOnLoad` `ServiceContainer`, `GameRegistrySO`, `SaveSettingsService` (`Application.persistentDataPath`), `PlatformAdapter` (Android landscape lock + 60 FPS cap), `AudioService`, `MultiplayerServiceRouter`, `TimeWarpTransitionOverlay`, `SceneLoader`, and `GameStateMachine`, then loads `MainMenu`.
-- **`MainMenu.unity`** — Duelyst-style Title Screen with panning `Full Map.png`, `panahon_chrono_shift_logo.png`, Play Drawer (`Player vs AI`, `Online Multiplayer`, `Custom Game`, `Chrono Observatory`), Chrono Orb, Artifact Codex (`16 Relics`), Data Bank (`100 Cards`), Field Manual, Quests, Profile, and Settings.
+- **`MainMenu.unity`** — Duelyst-style Title Screen with panning `Full Map.png`, `panahon_chrono_shift_logo.png`, Play Drawer (`Player vs AI`, `Online Multiplayer`, `Custom Game`, `Chrono Observatory`), Chrono Orb, Artifact Codex (`16 Relics`), Data Bank (`100 Cards`), Field Manual, Quests, Profile, and Settings. Utility controls use icon-only pixel-art buttons; navigation and drawer buttons share the matching pixel button frames.
 - **`Lobby.unity`** — Chrono Expedition Staging (4 slots `Human / AI / Deactivated`, 6 unique roles with auto-swap, presets, starting Era selector) + Online LAN/Cloud WebSocket room hosting.
-- **`Gameplay_Spanish.unity`, `Gameplay_American.unity`, `Gameplay_Japanese.unity`, `Gameplay_Myth.unity`** — Distinct 2.5D era dioramas with 25-node directed graphs (including Spanish crossroads & 6 junction rules), URP-safe materials, `SafeAreaPanel` HUD, and full gameplay systems.
+- **`Gameplay_Spanish.unity`, `Gameplay_American.unity`, `Gameplay_Japanese.unity`, `Gameplay_Myth.unity`** — Distinct 2.5D era dioramas with 25-node directed graphs (including Spanish crossroads & 6 junction rules), URP-safe materials, and a safe-area gameplay HUD. Pixel-art wood and parchment frames organize the header, operative roster, mission/log dossier, and action dock. Header utility controls use icon-only pixel-art buttons in a dark dock; the center plaque shows only the active operative and turn action. Operative cards show the name, role/clue count, and segmented health and energy; the dossier action label matches the `FOCUS HERO` command.
 - **`MatchSummary.unity`** — FIFO placement leaderboard (`#1..#4`), Global Timeline Collapse debrief, Rematch (`Lobby`), and Return to `MainMenu`.
 
 ### 2. Core Gameplay Systems (`Panahon.V2.Gameplay`)
@@ -31,7 +37,7 @@ Native Unity `6000.6.10f1` (URP `17.6.0`, InputSystem `1.20.1`, Test Framework `
 - **Time Gate Chrono-Warp VFX:** `TimeWarpTransitionOverlay` (`DontDestroyOnLoad` overlay) renders spinning era-tinted concentric vortex rings, radial warp streaks, camera FOV tunnel kick, chronal flash, and animated timeline year-roll across Era scene transitions.
 - **Temporal Triangulation & Artifact FIFO Return:** `TriangulationTracker` (3 steps: `OriginAnchor` -> Time Gate `RiftVector` -> Displaced `ImpactSighting`) + `ArtifactFifoService` (premature pickup `+1 Paradox`, Era Contamination `+1 Paradox`, strict First-In First-Out carry return queue, FIFO placement ranks `#1..#4`, and Cooperative Support actions for completed operatives).
 - **Paradox & Timeline Stability:** `ParadoxSystem` enforcing web-parity thresholds (`Lv 2` Friction, `Lv 3` `-2 Energy`, `Lv 4` Danger Draw, `Lv 5` Critical Breach `+2 Timeline` + stun + reset to `Lv 2`; Shared Timeline Collapse when `> 5`).
-- **Cards, 6 Roles & AI:** `DeckService` (64 Clues/Decoys with 3-card Face-Up Display & 3-card hand limit, 20 Events, 16 Dangers, Global Glitch randomization), `CardResolutionService`, `AbilityService` (`Historian`, `Explorer`, `Guardian`, `Strategist`, `Rogue`, `Chronomancer`, `Reverse Time`, `Rest`, `Trade`), `MatchEngine`, and `OperativeAiController`.
+- **Cards, 6 Roles & AI:** `DeckService` (64 Clues/Decoys with 3-card Face-Up Display & 3-card hand limit, 20 Events, 16 Dangers, Global Glitch randomization), `CardResolutionService`, `AbilityService` (`Historian`, `Explorer`, `Guardian`, `Strategist`, `Rogue`, `Chronomancer`, `Reverse Time`, `Rest`, `Trade`), `MatchEngine`, and `OperativeAiController`. Rest follows the web game rule: recover 3 Energy; it does not restore Health and cannot be used when the operative's turn is skipped. Strategist Supply Line grants +1 Energy to an operative who survives a Danger card.
 
 ### 3. Crossplay Networking (`Panahon.V2.Networking`)
 - `IMultiplayerService` abstraction decoupled from gameplay logic.
@@ -41,7 +47,7 @@ Native Unity `6000.6.10f1` (URP `17.6.0`, InputSystem `1.20.1`, Test Framework `
 
 ---
 
-## Automated Verification (Unity `6000.6.10f1` Test Runner)
+## Automated Verification (Unity `6000.6.12f1` Test Runner)
 
 - **EditMode (`Panahon.V2.Tests.EditMode`):** **24 / 24 Passed** in the last confirmed full run (`GameStateMachineTests`, `Phase2RegistryAndSceneSpecTests`, `PerspectiveCameraMathTests`, `ParadoxAndTimelineTests`, `ArtifactFifoAndTriangulationTests`, `DeckAndRoleAbilityTests`, `MultiplayerSyncTests`, and `VsAiFlowTests`).
 - **PlayMode (`Panahon.V2.Tests.PlayMode`):** **5 / 5 Passed** (`SceneFlowAndCrossplayPlayModeTests`: `Boot -> MainMenu`, all 4 Era scenes standalone isolation, 90° camera rotation lock, Time Gate Chrono-Warp VFX transition, and `MatchSummary` standalone).

@@ -1,6 +1,6 @@
 # PANAHON: Chrono Shift — Gameplay, Scene & Netcode Technical Specification
 
-- **Target Unity Version:** Unity `6000.6.10f1` (URP `17.6.0`, InputSystem `1.20.1`, Test Framework `1.8.0`)
+- **Target Unity Version:** Unity `6000.6.12f1` (URP `17.6.0`, InputSystem `1.20.1`, Test Framework `1.8.0`)
 - **Target Platforms:** `PC (Windows x64, Linux x64) + Android (ARM64 IL2CPP)` — Crossplay
 - **Authoritative Parity Baseline:** `PANAHON-Web-Based` (`origin/main` commit `3f719a4`)
 - **Root Workspace:** `C:\Users\Ree\PANAHON` -> `Assets/_Project/`

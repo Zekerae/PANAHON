@@ -25,6 +25,7 @@ namespace Panahon.V2.UI
         private static Sprite cachedRoundedRectSprite;
         private static Material cachedSpriteMaterial;
         private static readonly Dictionary<string, Sprite> pixelUiSpriteCache = new Dictionary<string, Sprite>();
+        private static readonly Dictionary<string, Sprite> pixelUtilityIconCache = new Dictionary<string, Sprite>();
         private static Sprite[] pixelUiAtlasSprites;
 
         public static Font DefaultFont
@@ -163,8 +164,154 @@ namespace Panahon.V2.UI
                 case "ActionDock": return 4;
                 case "ButtonNeutral": return 14;
                 case "ButtonPrimary": return 18;
+                case "SettingsIcon": return 19;
                 default: return -1;
             }
+        }
+
+        public static Image ApplyPixelButtonIcon(Button button, string iconName, float size = 24f)
+        {
+            if (button == null) return null;
+            Text label = button.GetComponentInChildren<Text>(true);
+            if (label != null)
+            {
+                label.text = string.Empty;
+                label.enabled = false;
+            }
+
+            var iconRoot = CreateRect("PixelIcon", button.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
+                new Vector2(size, size), Vector2.zero);
+            var icon = iconRoot.AddComponent<Image>();
+            icon.sprite = GetPixelUtilityIcon(iconName);
+            icon.preserveAspect = true;
+            icon.raycastTarget = false;
+            return icon;
+        }
+
+        public static Sprite GetPixelUtilityIcon(string iconName)
+        {
+            if (string.IsNullOrEmpty(iconName)) return null;
+            if (iconName == "Settings") return GetPixelUiSprite("SettingsIcon");
+            if (pixelUtilityIconCache.TryGetValue(iconName, out Sprite cached) && cached != null) return cached;
+
+            const int side = 24;
+            var texture = new Texture2D(side, side, TextureFormat.RGBA32, false);
+            texture.name = $"PixelUtilityIcon_{iconName}";
+            texture.filterMode = FilterMode.Point;
+            texture.wrapMode = TextureWrapMode.Clamp;
+            var pixels = new Color32[side * side];
+            var dark = new Color32(58, 39, 25, 255);
+            var gold = new Color32(212, 160, 67, 255);
+            var parchment = new Color32(241, 214, 158, 255);
+            var teal = new Color32(56, 184, 164, 255);
+            var red = new Color32(218, 76, 57, 255);
+
+            switch (iconName)
+            {
+                case "SoundOn":
+                case "SoundOff":
+                    FillIconRect(pixels, side, 2, 8, 5, 8, dark);
+                    FillIconRect(pixels, side, 6, 6, 5, 12, dark);
+                    FillIconRect(pixels, side, 3, 9, 3, 6, gold);
+                    FillIconRect(pixels, side, 7, 8, 3, 8, parchment);
+                    if (iconName == "SoundOn")
+                    {
+                        SetIconPixel(pixels, side, 14, 9, teal); SetIconPixel(pixels, side, 15, 10, teal);
+                        SetIconPixel(pixels, side, 15, 13, teal); SetIconPixel(pixels, side, 14, 14, teal);
+                        SetIconPixel(pixels, side, 18, 6, gold); SetIconPixel(pixels, side, 19, 8, gold);
+                        SetIconPixel(pixels, side, 20, 10, gold); SetIconPixel(pixels, side, 20, 13, gold);
+                        SetIconPixel(pixels, side, 19, 16, gold); SetIconPixel(pixels, side, 18, 18, gold);
+                    }
+                    else
+                    {
+                        for (int i = 0; i < 7; i++)
+                        {
+                            SetIconPixel(pixels, side, 15 + i, 6 + i, dark);
+                            SetIconPixel(pixels, side, 16 + i, 6 + i, red);
+                            SetIconPixel(pixels, side, 15 + i, 17 - i, dark);
+                            SetIconPixel(pixels, side, 16 + i, 17 - i, red);
+                        }
+                    }
+                    break;
+
+                case "Guide":
+                    FillIconRect(pixels, side, 2, 4, 10, 16, dark);
+                    FillIconRect(pixels, side, 12, 4, 10, 16, dark);
+                    FillIconRect(pixels, side, 4, 6, 7, 12, parchment);
+                    FillIconRect(pixels, side, 13, 6, 7, 12, parchment);
+                    FillIconRect(pixels, side, 11, 4, 2, 16, gold);
+                    FillIconRect(pixels, side, 5, 8, 5, 1, gold);
+                    FillIconRect(pixels, side, 5, 11, 5, 1, teal);
+                    FillIconRect(pixels, side, 14, 8, 5, 1, gold);
+                    FillIconRect(pixels, side, 14, 11, 5, 1, teal);
+                    break;
+
+                case "Exit":
+                    FillIconRect(pixels, side, 3, 2, 13, 20, dark);
+                    FillIconRect(pixels, side, 5, 4, 9, 16, gold);
+                    FillIconRect(pixels, side, 7, 6, 5, 12, parchment);
+                    SetIconPixel(pixels, side, 10, 11, dark);
+                    FillIconRect(pixels, side, 14, 10, 7, 3, teal);
+                    SetIconPixel(pixels, side, 19, 7, gold); SetIconPixel(pixels, side, 20, 8, gold);
+                    SetIconPixel(pixels, side, 21, 9, gold); SetIconPixel(pixels, side, 22, 10, gold);
+                    SetIconPixel(pixels, side, 21, 13, gold); SetIconPixel(pixels, side, 20, 14, gold);
+                    SetIconPixel(pixels, side, 19, 15, gold);
+                    break;
+
+                case "Quests":
+                    FillIconRect(pixels, side, 4, 3, 15, 18, dark);
+                    FillIconRect(pixels, side, 6, 5, 11, 14, parchment);
+                    FillIconRect(pixels, side, 8, 7, 6, 1, teal);
+                    FillIconRect(pixels, side, 8, 10, 8, 1, gold);
+                    FillIconRect(pixels, side, 8, 13, 5, 1, gold);
+                    SetIconPixel(pixels, side, 18, 17, dark); SetIconPixel(pixels, side, 19, 18, gold);
+                    SetIconPixel(pixels, side, 20, 17, dark); SetIconPixel(pixels, side, 19, 16, parchment);
+                    break;
+
+                case "Profile":
+                    FillIconRect(pixels, side, 8, 14, 8, 7, dark);
+                    FillIconRect(pixels, side, 6, 4, 12, 8, dark);
+                    FillIconRect(pixels, side, 8, 6, 8, 7, gold);
+                    FillIconRect(pixels, side, 6, 16, 12, 4, gold);
+                    FillIconRect(pixels, side, 8, 17, 8, 3, parchment);
+                    break;
+
+                case "Friends":
+                    FillIconRect(pixels, side, 3, 5, 7, 7, dark);
+                    FillIconRect(pixels, side, 13, 4, 8, 8, dark);
+                    FillIconRect(pixels, side, 5, 7, 4, 4, gold);
+                    FillIconRect(pixels, side, 15, 6, 4, 4, parchment);
+                    FillIconRect(pixels, side, 2, 14, 10, 7, dark);
+                    FillIconRect(pixels, side, 12, 14, 10, 7, dark);
+                    FillIconRect(pixels, side, 4, 16, 6, 3, teal);
+                    FillIconRect(pixels, side, 14, 16, 6, 3, gold);
+                    break;
+
+                default:
+                    FillIconRect(pixels, side, 4, 4, 16, 16, dark);
+                    FillIconRect(pixels, side, 6, 6, 12, 12, gold);
+                    break;
+            }
+
+            texture.SetPixels32(pixels);
+            texture.Apply(false, false);
+            var sprite = Sprite.Create(texture, new Rect(0, 0, side, side), new Vector2(0.5f, 0.5f), 100f);
+            sprite.name = $"PixelUtilityIcon_{iconName}";
+            pixelUtilityIconCache[iconName] = sprite;
+            return sprite;
+        }
+
+        private static void FillIconRect(Color32[] pixels, int side, int x, int y, int width, int height, Color32 color)
+        {
+            for (int px = x; px < x + width; px++)
+                for (int py = y; py < y + height; py++)
+                    SetIconPixel(pixels, side, px, py, color);
+        }
+
+        private static void SetIconPixel(Color32[] pixels, int side, int x, int y, Color32 color)
+        {
+            if (x < 0 || x >= side || y < 0 || y >= side) return;
+            pixels[y * side + x] = color;
         }
 
         public static void ApplyPixelButtonSkin(Button button, bool primary)

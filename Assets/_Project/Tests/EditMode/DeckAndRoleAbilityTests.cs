@@ -13,6 +13,23 @@ namespace Panahon.V2.Tests.EditMode
     public class DeckAndRoleAbilityTests
     {
         [Test]
+        public void Rest_RecoversThreeEnergyWithoutHealingAndRejectsSkippedTurn()
+        {
+            var reg = Resources.Load<GameRegistrySO>("PanahonGameRegistry");
+            var paradox = new ParadoxSystem(reg.BalanceConfig, reg.ParadoxRules);
+            var abilities = new AbilityService(reg.BalanceConfig);
+            var operative = new OperativeMatchState { Energy = 2, Health = 1 };
+
+            Assert.IsTrue(abilities.TryRest(operative, paradox));
+            Assert.AreEqual(5, operative.Energy);
+            Assert.AreEqual(1, operative.Health);
+
+            operative.SkipNextTurn = true;
+            Assert.IsFalse(abilities.TryRest(operative, paradox));
+            Assert.AreEqual(5, operative.Energy);
+        }
+
+        [Test]
         public void DeckService_Maintains3FaceUpCluesAndEnforces3CardHandLimit()
         {
             var reg = Resources.Load<GameRegistrySO>("PanahonGameRegistry");
@@ -77,10 +94,10 @@ namespace Panahon.V2.Tests.EditMode
 
             // Danger survival triggers Strategist Supply Line (+1 Energy)
             var volcano = reg.Dangers.Find(d => d.CardId == "dng_sp_1");
-            int stratBefore = strategist.Energy;
+            int chronoBefore = chrono.Energy;
             var res = resolver.ResolveDangerCard(match, chrono, volcano, 6, paradox, decks, reg.GetEra(EraId.Spanish));
             Assert.IsTrue(res.Succeeded);
-            Assert.AreEqual(stratBefore + 1, strategist.Energy);
+            Assert.AreEqual(chronoBefore + 1, chrono.Energy);
         }
 
         [Test]

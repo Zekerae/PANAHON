@@ -1155,7 +1155,7 @@ namespace Panahon.V2.Gameplay.Match
             if (State == null || HasPending) return false;
             var op = ActiveOperative;
             if (op == null || !Abilities.TryRest(op, Paradox)) return false;
-            EmitLog($"{op.PlayerName} rested (+3 Energy, +1 Health).");
+            EmitLog($"{op.PlayerName} rested (+3 Energy).");
             return true;
         }
 

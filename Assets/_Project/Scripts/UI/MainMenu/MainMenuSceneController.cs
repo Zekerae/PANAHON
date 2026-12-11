@@ -19,7 +19,7 @@ namespace Panahon.V2.UI.MainMenu
         private GameObject settingsPanel;
         private Text modalTitleText;
         private Text modalBodyText;
-        private Text audioBtnText;
+        private Image audioBtnIcon;
         private RectTransform panningMapRect;
         private float panTimer;
 
@@ -38,7 +38,7 @@ namespace Panahon.V2.UI.MainMenu
 
         private void HandleMuteChanged(bool muted)
         {
-            if (audioBtnText != null) audioBtnText.text = muted ? "AUDIO OFF" : "AUDIO ON";
+            if (audioBtnIcon != null) audioBtnIcon.sprite = DuelystUiPrimitives.GetPixelUtilityIcon(muted ? "SoundOff" : "SoundOn");
         }
 
         private void Update()
@@ -87,19 +87,30 @@ namespace Panahon.V2.UI.MainMenu
             }
 
             // Top-Right Utility Bar
-            var topBar = DuelystUiPrimitives.CreateRect("TopRightBar", safe, new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(640, 42), new Vector2(-340, -38));
-            DuelystUiPrimitives.CreateButton("BtnQuests", "QUESTS", topBar.transform, new Vector2(-232, 0), 144, 38, DuelystUiPrimitives.BtnDark, DuelystUiPrimitives.GoldBorder, DuelystUiPrimitives.TextPrimary, 12)
-                .onClick.AddListener(() => ShowModal("CHRONOSPHERE DIRECTIVES", "1. Timeline Stabilizer — Complete 1 Expedition\n2. Relic Excavation Unit — Collect 3 matching Clues\n3. Temporal Pathfinder — Cross 4 Time Gates\n4. Anomaly Containment — Survive 1 Hazard"));
-            DuelystUiPrimitives.CreateButton("BtnProfile", "PROFILE", topBar.transform, new Vector2(-78, 0), 144, 38, DuelystUiPrimitives.BtnDark, DuelystUiPrimitives.GoldBorder, DuelystUiPrimitives.TextPrimary, 12)
+            var topBar = DuelystUiPrimitives.CreateRect("TopRightBar", safe, new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(420, 64), new Vector2(-230, -48));
+            DuelystUiPrimitives.AddFrame(topBar, new Color(0.055f, 0.038f, 0.026f, 0.96f), new Color(0.77f, 0.52f, 0.22f, 0.88f));
+            var questsButton = DuelystUiPrimitives.CreateButton("BtnQuests", "", topBar.transform, new Vector2(-135, 0), 54, 48, DuelystUiPrimitives.BtnDark, DuelystUiPrimitives.GoldBorder, DuelystUiPrimitives.TextPrimary, 12);
+            DuelystUiPrimitives.ApplyPixelButtonSkin(questsButton, false);
+            DuelystUiPrimitives.ApplyPixelButtonIcon(questsButton, "Quests", 26);
+            questsButton.onClick.AddListener(() => ShowModal("CHRONOSPHERE DIRECTIVES", "1. Timeline Stabilizer — Complete 1 Expedition\n2. Relic Excavation Unit — Collect 3 matching Clues\n3. Temporal Pathfinder — Cross 4 Time Gates\n4. Anomaly Containment — Survive 1 Hazard"));
+            var profileButton = DuelystUiPrimitives.CreateButton("BtnProfile", "", topBar.transform, new Vector2(-45, 0), 54, 48, DuelystUiPrimitives.BtnDark, DuelystUiPrimitives.GoldBorder, DuelystUiPrimitives.TextPrimary, 12);
+            DuelystUiPrimitives.ApplyPixelButtonSkin(profileButton, false);
+            DuelystUiPrimitives.ApplyPixelButtonIcon(profileButton, "Profile", 26);
+            profileButton
                 .onClick.AddListener(() => ShowModal("OPERATIVE PROFILE", $"Callsign: {container.Settings.Current.Callsign}\nPreferred Role: {container.Settings.Current.PreferredRole}\nPlatform: {container.Platform.CurrentPlatformTag}"));
-            DuelystUiPrimitives.CreateButton("BtnSettings", "SETTINGS", topBar.transform, new Vector2(78, 0), 148, 38, DuelystUiPrimitives.BtnDark, DuelystUiPrimitives.GoldBorder, DuelystUiPrimitives.TextPrimary, 12)
+            var menuSettingsButton = DuelystUiPrimitives.CreateButton("BtnSettings", "", topBar.transform, new Vector2(45, 0), 54, 48, DuelystUiPrimitives.BtnDark, DuelystUiPrimitives.GoldBorder, DuelystUiPrimitives.TextPrimary, 12);
+            DuelystUiPrimitives.ApplyPixelButtonSkin(menuSettingsButton, false);
+            DuelystUiPrimitives.ApplyPixelButtonIcon(menuSettingsButton, "Settings", 27);
+            menuSettingsButton
                 .onClick.AddListener(() =>
                 {
                     audioService?.PlayButtonClick();
                     if (settingsPanel != null) settingsPanel.SetActive(true);
                 });
-            DuelystUiPrimitives.CreateButton("BtnFriends", "FRIENDS", topBar.transform, new Vector2(234, 0), 144, 38, DuelystUiPrimitives.BtnDark, DuelystUiPrimitives.GoldBorder, DuelystUiPrimitives.TextPrimary, 12)
-                .onClick.AddListener(() => ShowModal("TIMELINE ALLIES", "Enter PLAY > ONLINE MULTIPLAYER to create or join a 5-character crossplay room across Windows, Linux, and Android."));
+            var friendsButton = DuelystUiPrimitives.CreateButton("BtnFriends", "", topBar.transform, new Vector2(135, 0), 54, 48, DuelystUiPrimitives.BtnDark, DuelystUiPrimitives.GoldBorder, DuelystUiPrimitives.TextPrimary, 12);
+            DuelystUiPrimitives.ApplyPixelButtonSkin(friendsButton, false);
+            DuelystUiPrimitives.ApplyPixelButtonIcon(friendsButton, "Friends", 27);
+            friendsButton.onClick.AddListener(() => ShowModal("TIMELINE ALLIES", "Enter PLAY > ONLINE MULTIPLAYER to create or join a 5-character crossplay room across Windows, Linux, and Android."));
 
             // Left Vertical Nav Column
             var navCol = DuelystUiPrimitives.CreateRect("LeftNav", safe, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(450, 560), new Vector2(265, -72));
@@ -147,28 +158,27 @@ namespace Panahon.V2.UI.MainMenu
                 DuelystUiPrimitives.CreateRect("VersionTxt", safe, new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(460, 26), new Vector2(260, 24)),
                 "Pixel Crew  •  BSIT 3-8  •  PANAHON V2 (Crossplay Port)", 12, DuelystUiPrimitives.TextSecondary, TextAnchor.MiddleLeft);
 
-            var audioBtn = DuelystUiPrimitives.CreateButton("BtnAudio", audioService != null && audioService.IsMuted ? "AUDIO OFF" : "AUDIO ON",
-                safe, Vector2.zero, 126, 36, DuelystUiPrimitives.BtnDark, DuelystUiPrimitives.GoldBorder, DuelystUiPrimitives.TextPrimary, 11);
+            var audioBtn = DuelystUiPrimitives.CreateButton("BtnAudio", "", safe, Vector2.zero, 56, 42,
+                DuelystUiPrimitives.BtnDark, DuelystUiPrimitives.GoldBorder, DuelystUiPrimitives.TextPrimary, 11);
+            DuelystUiPrimitives.ApplyPixelButtonSkin(audioBtn, false);
             var aRt = audioBtn.GetComponent<RectTransform>();
             aRt.anchorMin = new Vector2(1f, 0f);
             aRt.anchorMax = new Vector2(1f, 0f);
-            aRt.anchoredPosition = new Vector2(-190, 28);
-            audioBtnText = audioBtn.GetComponentInChildren<Text>();
+            aRt.anchoredPosition = new Vector2(-120, 30);
+            audioBtnIcon = DuelystUiPrimitives.ApplyPixelButtonIcon(audioBtn, audioService != null && audioService.IsMuted ? "SoundOff" : "SoundOn", 24);
             audioBtn.onClick.AddListener(() =>
             {
                 audioService?.ToggleMute();
-                if (audioBtnText != null && audioService != null)
-                {
-                    audioBtnText.text = audioService.IsMuted ? "AUDIO OFF" : "AUDIO ON";
-                }
             });
 
-            var quitBtn = DuelystUiPrimitives.CreateButton("BtnQuit", "QUIT", safe, Vector2.zero, 96, 36,
-                new Color(0.42f, 0.13f, 0.13f, 0.9f), new Color(0.86f, 0.32f, 0.27f), Color.white, 11);
+            var quitBtn = DuelystUiPrimitives.CreateButton("BtnQuit", "", safe, Vector2.zero, 56, 42,
+                DuelystUiPrimitives.BtnDark, DuelystUiPrimitives.GoldBorder, DuelystUiPrimitives.TextPrimary, 11);
+            DuelystUiPrimitives.ApplyPixelButtonSkin(quitBtn, false);
             var qRt = quitBtn.GetComponent<RectTransform>();
             qRt.anchorMin = new Vector2(1f, 0f);
             qRt.anchorMax = new Vector2(1f, 0f);
-            qRt.anchoredPosition = new Vector2(-70, 28);
+            qRt.anchoredPosition = new Vector2(-54, 30);
+            DuelystUiPrimitives.ApplyPixelButtonIcon(quitBtn, "Exit", 24);
             quitBtn.onClick.AddListener(Application.Quit);
 
             BuildModalOverlay(safe);
@@ -179,6 +189,7 @@ namespace Panahon.V2.UI.MainMenu
         {
             var btn = DuelystUiPrimitives.CreateButton(name, "", parent, Vector2.zero, 450, 56,
                 DuelystUiPrimitives.BtnDark, DuelystUiPrimitives.GoldBorder, DuelystUiPrimitives.TextPrimary, 16);
+            DuelystUiPrimitives.ApplyPixelButtonSkin(btn, false);
             btn.gameObject.AddComponent<LayoutElement>().preferredHeight = 56;
             var txt = btn.GetComponentInChildren<Text>();
             txt.alignment = TextAnchor.MiddleLeft;
@@ -198,6 +209,7 @@ namespace Panahon.V2.UI.MainMenu
         {
             var btn = DuelystUiPrimitives.CreateButton("Play_" + mode, label, drawer, Vector2.zero, 430, 46,
                 DuelystUiPrimitives.CardDark, DuelystUiPrimitives.GoldBorder, DuelystUiPrimitives.TextPrimary, 12);
+            DuelystUiPrimitives.ApplyPixelButtonSkin(btn, false);
             btn.gameObject.AddComponent<LayoutElement>().preferredHeight = 46;
             btn.onClick.AddListener(() =>
             {
@@ -221,9 +233,10 @@ namespace Panahon.V2.UI.MainMenu
                 DuelystUiPrimitives.CreateRect("Body", box.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(760, 390), new Vector2(0, -10)),
                 "...", 13, DuelystUiPrimitives.TextPrimary, TextAnchor.UpperLeft);
 
-            DuelystUiPrimitives.CreateButton("CloseModal", "CLOSE", box.transform, new Vector2(0, -242), 220, 40,
-                DuelystUiPrimitives.BtnDark, DuelystUiPrimitives.GoldBorder, DuelystUiPrimitives.GoldAccent, 12)
-                .onClick.AddListener(() => modalRoot.SetActive(false));
+            var closeButton = DuelystUiPrimitives.CreateButton("CloseModal", "CLOSE", box.transform, new Vector2(0, -242), 220, 40,
+                DuelystUiPrimitives.BtnDark, DuelystUiPrimitives.GoldBorder, DuelystUiPrimitives.GoldAccent, 12);
+            DuelystUiPrimitives.ApplyPixelButtonSkin(closeButton, false);
+            closeButton.onClick.AddListener(() => modalRoot.SetActive(false));
 
             modalRoot.SetActive(false);
         }
