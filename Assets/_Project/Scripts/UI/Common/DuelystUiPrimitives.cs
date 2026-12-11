@@ -326,7 +326,15 @@ namespace Panahon.V2.UI
                 image.color = Color.white;
             }
             var label = button.GetComponentInChildren<Text>(true);
-            if (label != null) label.color = new Color(0.24f, 0.16f, 0.09f, 1f);
+            if (label != null)
+            {
+                // Dark text only works on the light pixel sprite. When the sprite is
+                // missing the button keeps its dark frame color, so use light text there
+                // instead of invisible dark-on-dark.
+                label.color = sprite != null
+                    ? new Color(0.24f, 0.16f, 0.09f, 1f)
+                    : TextPrimary;
+            }
         }
 
         public static Material GetSpriteMaterial()

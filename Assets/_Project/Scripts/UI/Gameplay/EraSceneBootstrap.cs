@@ -59,7 +59,7 @@ namespace Panahon.V2.UI.Gameplay
         private readonly List<Button> warpButtons = new List<Button>();
         private readonly List<OperativeCardWidgets> operativeCards = new List<OperativeCardWidgets>();
 
-        private GameObject modalPanel, modalCardFrame, choicePanel, premovePanel, momentumPanel, initiativePanel, manualPanel, settingsPanel, turnPromptPanel;
+        private GameObject modalPanel, modalCardFrame, choicePanel, premovePanel, momentumPanel, initiativePanel, manualPanel, settingsPanel, turnPromptPanel, modalBackdrop;
         private Text modalTitleText, modalBodyText, choiceTitleText, choiceBodyText, premoveLabelText, momentumLabelText, initiativeLabelText, turnPromptBodyText;
         private Image modalCardImage;
         private Button modalRollButton, modalDismissButton, turnPromptRollButton, turnPromptRestButton, turnPromptSkipButton, turnPromptAbilityButton;
@@ -75,6 +75,9 @@ namespace Panahon.V2.UI.Gameplay
             new[] { 0, 2, 4, 6, 8 },
             new[] { 0, 2, 3, 5, 6, 8 }
         };
+        private GameObject aiCardPanel, aiCardFrame;
+        private Text aiCardTitleText, aiCardBodyText;
+        private Image aiCardImage;
         private RectTransform diceFaceRect;
         private readonly Image[] dicePipImages = new Image[9];
         private readonly RectTransform[] dicePipRects = new RectTransform[9];
@@ -85,7 +88,11 @@ namespace Panahon.V2.UI.Gameplay
         private int diceAnimToken;
         private Coroutine diceRollCoroutine;
         private readonly List<Button> choiceButtons = new List<Button>();
-        private Button premoveReverseButton, premoveForeDownButton, premoveForeUpButton;
+        private Button premoveReverseButton, premoveForeDownButton, premoveForeUpButton, premoveBeginButton;
+        private GameObject postMovePanel;
+        private Text postMoveBodyText;
+        private Button postMoveAbilityButton, postMoveRestButton, postMoveReturnButton, postMoveTradeButton, postMoveCoopStabilizeButton, postMoveCoopTransferButton, postMoveEndButton;
+        private readonly List<Button> postMoveWarpButtons = new List<Button>();
 
         private sealed class OperativeCardWidgets
         {
@@ -789,12 +796,20 @@ namespace Panahon.V2.UI.Gameplay
                 .onClick.AddListener(() => { audioService?.PlayButtonClick(); if (engine.RollInitiative()) AfterAction(); else RefreshHud(); });
             initiativePanel.SetActive(false);
 
+            // Modal backdrop: dims and blocks the background HUD (dock buttons must not
+            // peek around or stay clickable while a card modal is up).
+            modalBackdrop = DuelystUiPrimitives.CreateStretchRect("ModalBackdrop", safe);
+            var modalBackdropImage = modalBackdrop.AddComponent<Image>();
+            modalBackdropImage.color = new Color(0.01f, 0.02f, 0.04f, 0.68f);
+            modalBackdropImage.raycastTarget = true;
+            modalBackdrop.SetActive(false);
+
             // Modal panel. The card art is large (web modal parity), and all text sits on a
             // solid dark plate so light text stays readable whether the pixel skin loads or not.
             modalPanel = DuelystUiPrimitives.CreateRect("ModalPanel", safe, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(720, 612), new Vector2(0, 16));
             DuelystUiPrimitives.AddFrame(modalPanel, DuelystUiPrimitives.PanelDark, DuelystUiPrimitives.GoldBorder);
             ApplyPixelPanelSkin(modalPanel, "EventFrame");
-            var modalTextPlate = DuelystUiPrimitives.CreateRect("TextPlate", modalPanel.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(386, 440), new Vector2(155, 34));
+            var modalTextPlate = DuelystUiPrimitives.CreateRect("TextPlate", modalPanel.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(360, 410), new Vector2(165, 40));
             DuelystUiPrimitives.AddFrame(modalTextPlate, new Color(0.03f, 0.05f, 0.07f, 0.97f), DuelystUiPrimitives.GoldBorder);
             modalCardFrame = DuelystUiPrimitives.CreateRect("CardFrame", modalPanel.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(248, 330), new Vector2(-210, 36));
             DuelystUiPrimitives.AddFrame(modalCardFrame, new Color(0.05f, 0.04f, 0.03f, 1f), DuelystUiPrimitives.GoldAccent);
@@ -804,11 +819,12 @@ namespace Panahon.V2.UI.Gameplay
             modalCardImage = cardArt.AddComponent<Image>();
             modalCardImage.preserveAspect = true;
             modalCardFrame.SetActive(false);
-            modalTitleText = DuelystUiPrimitives.AddText(DuelystUiPrimitives.CreateRect("Title", modalPanel.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(362, 64), new Vector2(155, 208)),
+            modalTitleText = DuelystUiPrimitives.AddText(DuelystUiPrimitives.CreateRect("Title", modalPanel.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(330, 58), new Vector2(165, 200)),
                 "", 19, DuelystUiPrimitives.GoldAccent, TextAnchor.MiddleLeft, FontStyle.Bold);
-            modalBodyText = DuelystUiPrimitives.AddText(DuelystUiPrimitives.CreateRect("Body", modalPanel.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(362, 320), new Vector2(155, -32)),
+            modalBodyText = DuelystUiPrimitives.AddText(DuelystUiPrimitives.CreateRect("Body", modalPanel.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(330, 280), new Vector2(165, -25)),
                 "", 15, DuelystUiPrimitives.TextPrimary, TextAnchor.UpperLeft);
-            modalRollButton = HudButton("BtnModalRoll", "ROLL D6", modalPanel.transform, new Vector2(155, -262), 260, 48, gold: true);
+            modalRollButton = HudButton("BtnModalRoll", "ROLL D6", modalPanel.transform, new Vector2(0, -230), 260, 48, gold: true);
+            StyleModalActionButton(modalRollButton);
             modalRollButton.onClick.AddListener(() =>
             {
                 audioService?.PlayButtonClick();
@@ -817,7 +833,8 @@ namespace Panahon.V2.UI.Gameplay
                 bool ok = m.Type == "danger" ? engine.RollDangerDie() : engine.RollEventDie();
                 if (ok) AfterAction(); else RefreshHud();
             });
-            modalDismissButton = HudButton("BtnModalDismiss", "CONTINUE", modalPanel.transform, new Vector2(155, -262), 260, 48);
+            modalDismissButton = HudButton("BtnModalDismiss", "CONTINUE", modalPanel.transform, new Vector2(0, -230), 260, 48);
+            StyleModalActionButton(modalDismissButton);
             modalDismissButton.onClick.AddListener(() =>
             {
                 audioService?.PlayButtonClick();
@@ -826,6 +843,35 @@ namespace Panahon.V2.UI.Gameplay
                 if (engine.DismissModal()) AfterAction(); else RefreshHud();
             });
             modalPanel.SetActive(false);
+
+            // AI card side panel: when a bot draws a card, only this one card shows, docked
+            // to the right edge — never the center modal. The center modal is for the
+            // human's own cards only. Solid dark plate, light text, clicks pass through.
+            // Docked just left of the mission/log panel (which spans the right 426px), so
+            // the bot card never overlaps it: card right edge sits 12px left of that panel.
+            aiCardPanel = DuelystUiPrimitives.CreateRect("AiCardPanel", safe, new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(276, 420), new Vector2(-576, 40));
+            DuelystUiPrimitives.AddFrame(aiCardPanel, DuelystUiPrimitives.PanelDark, DuelystUiPrimitives.CyanAccent);
+            DuelystUiPrimitives.AddText(DuelystUiPrimitives.CreateRect("AiCardHeader", aiCardPanel.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(252, 18), new Vector2(0, 192)),
+                "BOT CARD", 11, DuelystUiPrimitives.CyanAccent, TextAnchor.MiddleCenter, FontStyle.Bold);
+            aiCardTitleText = DuelystUiPrimitives.AddText(DuelystUiPrimitives.CreateRect("AiCardTitle", aiCardPanel.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(252, 40), new Vector2(0, 162)),
+                "", 15, DuelystUiPrimitives.GoldAccent, TextAnchor.MiddleCenter, FontStyle.Bold);
+            aiCardTitleText.resizeTextForBestFit = true;
+            aiCardTitleText.resizeTextMinSize = 11;
+            aiCardTitleText.resizeTextMaxSize = 15;
+            aiCardFrame = DuelystUiPrimitives.CreateRect("AiCardFrame", aiCardPanel.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(196, 256), new Vector2(0, 24));
+            DuelystUiPrimitives.AddFrame(aiCardFrame, new Color(0.05f, 0.04f, 0.03f, 1f), DuelystUiPrimitives.GoldAccent);
+            var aiCardArt = DuelystUiPrimitives.CreateStretchRect("AiCardArtwork", aiCardFrame.transform);
+            aiCardArt.GetComponent<RectTransform>().offsetMin = new Vector2(5, 5);
+            aiCardArt.GetComponent<RectTransform>().offsetMax = new Vector2(-5, -5);
+            aiCardImage = aiCardArt.AddComponent<Image>();
+            aiCardImage.preserveAspect = true;
+            aiCardBodyText = DuelystUiPrimitives.AddText(DuelystUiPrimitives.CreateRect("AiCardBody", aiCardPanel.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(252, 70), new Vector2(0, -150)),
+                "", 12, DuelystUiPrimitives.TextPrimary, TextAnchor.MiddleCenter);
+            aiCardBodyText.resizeTextForBestFit = true;
+            aiCardBodyText.resizeTextMinSize = 10;
+            aiCardBodyText.resizeTextMaxSize = 12;
+            foreach (var graphic in aiCardPanel.GetComponentsInChildren<Graphic>(true)) graphic.raycastTarget = false;
+            aiCardPanel.SetActive(false);
 
             // Choice panel. Title/body sit on a solid dark plate with light text so contrast
             // holds regardless of the pixel skin behind the panel.
@@ -855,20 +901,106 @@ namespace Panahon.V2.UI.Gameplay
             }
             choicePanel.SetActive(false);
 
-            // Pre-move decision panel
-            premovePanel = DuelystUiPrimitives.CreateRect("PreMovePanel", safe, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(820, 64), new Vector2(0, 215));
-            DuelystUiPrimitives.AddFrame(premovePanel, DuelystUiPrimitives.PanelDark, DuelystUiPrimitives.GoldBorder);
-            premoveLabelText = DuelystUiPrimitives.AddText(DuelystUiPrimitives.CreateRect("Lbl", premovePanel.transform, new Vector2(0f, 0f), new Vector2(0.32f, 1f), new Vector2(250, 64), Vector2.zero),
-                "Pre-move decision:", 13, DuelystUiPrimitives.GoldAccent, TextAnchor.MiddleLeft);
-            premoveReverseButton = HudButton("BtnReverse", "REVERSE TIME (3E)", premovePanel.transform, new Vector2(-135, 0), 190, 44);
+            // Pre-move decision modal (replaces the old bottom strip): when a real
+            // pre-move choice exists it pops up center-screen over a dim backdrop, so
+            // Reverse Time / Foresight / Begin Movement never use bottom-dock buttons.
+            premovePanel = DuelystUiPrimitives.CreateStretchRect("PreMoveModal", safe);
+            var premoveBackdrop = premovePanel.GetComponent<Image>() ?? premovePanel.AddComponent<Image>();
+            premoveBackdrop.color = new Color(0.01f, 0.02f, 0.04f, 0.62f);
+            premoveBackdrop.raycastTarget = true;
+            var premoveCard = DuelystUiPrimitives.CreateRect("PreMoveCard", premovePanel.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(560, 430), new Vector2(0, 10));
+            DuelystUiPrimitives.AddFrame(premoveCard, DuelystUiPrimitives.PanelDark, DuelystUiPrimitives.GoldBorder);
+            ApplyPixelPanelSkin(premoveCard, "EventFrame");
+            var premovePlate = DuelystUiPrimitives.CreateRect("TextPlate", premoveCard.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(512, 160), new Vector2(0, 92));
+            DuelystUiPrimitives.AddFrame(premovePlate, new Color(0.03f, 0.05f, 0.07f, 0.97f), DuelystUiPrimitives.GoldBorder);
+            DuelystUiPrimitives.AddText(DuelystUiPrimitives.CreateRect("Title", premoveCard.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(512, 40), new Vector2(0, 150)),
+                "<b>PRE-MOVE DECISION</b>", 19, DuelystUiPrimitives.GoldAccent, TextAnchor.MiddleCenter, FontStyle.Bold);
+            premoveLabelText = DuelystUiPrimitives.AddText(DuelystUiPrimitives.CreateRect("Body", premoveCard.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(488, 96), new Vector2(0, 84)),
+                "", 13, DuelystUiPrimitives.TextPrimary, TextAnchor.MiddleCenter);
+            premoveReverseButton = HudButton("BtnReverse", "REVERSE TIME (3E)", premoveCard.transform, new Vector2(0, -30), 340, 48);
+            StyleSolidButton(premoveReverseButton, gold: false);
             premoveReverseButton.onClick.AddListener(() => { audioService?.PlayButtonClick(); if (engine.ActivateReverseTime()) AfterAction(); else RefreshHud(); });
-            premoveForeDownButton = HudButton("BtnForeDown", "FORESIGHT -1", premovePanel.transform, new Vector2(75, 0), 150, 44);
+            premoveForeDownButton = HudButton("BtnForeDown", "FORESIGHT -1", premoveCard.transform, new Vector2(-86, -96), 164, 44);
+            StyleSolidButton(premoveForeDownButton, gold: false);
             premoveForeDownButton.onClick.AddListener(() => { audioService?.PlayButtonClick(); if (engine.AdjustChronomancerForesight(-1)) AfterAction(); else RefreshHud(); });
-            premoveForeUpButton = HudButton("BtnForeUp", "FORESIGHT +1", premovePanel.transform, new Vector2(235, 0), 150, 44);
+            premoveForeUpButton = HudButton("BtnForeUp", "FORESIGHT +1", premoveCard.transform, new Vector2(86, -96), 164, 44);
+            StyleSolidButton(premoveForeUpButton, gold: false);
             premoveForeUpButton.onClick.AddListener(() => { audioService?.PlayButtonClick(); if (engine.AdjustChronomancerForesight(1)) AfterAction(); else RefreshHud(); });
-            HudButton("BtnBeginMove", "BEGIN MOVEMENT", premovePanel.transform, new Vector2(375, 0), 170, 44, gold: true)
-                .onClick.AddListener(() => { audioService?.PlayButtonClick(); engine.ConfirmPreMove(); RefreshHud(); });
+            premoveBeginButton = HudButton("BtnBeginMove", "BEGIN MOVEMENT", premoveCard.transform, new Vector2(0, -162), 300, 52, gold: true);
+            StyleSolidButton(premoveBeginButton, gold: true);
+            premoveBeginButton.onClick.AddListener(() => { audioService?.PlayButtonClick(); engine.ConfirmPreMove(); RefreshHud(); });
             premovePanel.SetActive(false);
+
+            // Post-move action modal: after movement resolves, the human's Rest, role
+            // Ability, situational actions and End Turn live in this popup instead of
+            // the bottom dock (same pattern as the turn prompt and pre-move modal).
+            postMovePanel = DuelystUiPrimitives.CreateStretchRect("PostMoveModal", safe);
+            var postMoveBackdrop = postMovePanel.GetComponent<Image>() ?? postMovePanel.AddComponent<Image>();
+            postMoveBackdrop.color = new Color(0.01f, 0.02f, 0.04f, 0.62f);
+            postMoveBackdrop.raycastTarget = true;
+            var postMoveCard = DuelystUiPrimitives.CreateRect("PostMoveCard", postMovePanel.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(560, 640), new Vector2(0, 10));
+            DuelystUiPrimitives.AddFrame(postMoveCard, DuelystUiPrimitives.PanelDark, DuelystUiPrimitives.GoldBorder);
+            ApplyPixelPanelSkin(postMoveCard, "EventFrame");
+            var postMovePlate = DuelystUiPrimitives.CreateRect("TextPlate", postMoveCard.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(512, 110), new Vector2(0, 196));
+            DuelystUiPrimitives.AddFrame(postMovePlate, new Color(0.03f, 0.05f, 0.07f, 0.97f), DuelystUiPrimitives.GoldBorder);
+            DuelystUiPrimitives.AddText(DuelystUiPrimitives.CreateRect("Title", postMoveCard.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(512, 40), new Vector2(0, 262)),
+                "<b>ACTION PHASE</b>", 19, DuelystUiPrimitives.GoldAccent, TextAnchor.MiddleCenter, FontStyle.Bold);
+            postMoveBodyText = DuelystUiPrimitives.AddText(DuelystUiPrimitives.CreateRect("Body", postMoveCard.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(488, 80), new Vector2(0, 196)),
+                "", 13, DuelystUiPrimitives.TextPrimary, TextAnchor.MiddleCenter);
+            postMoveAbilityButton = HudButton("BtnPostMoveAbility", "ROLE ABILITY", postMoveCard.transform, new Vector2(0, 110), 340, 46, gold: true);
+            StyleSolidButton(postMoveAbilityButton, gold: true);
+            postMoveAbilityButton.onClick.AddListener(() => { audioService?.PlayButtonClick(); if (engine.UseRoleAbility()) AfterAction(); else RefreshHud(); });
+            postMoveReturnButton = HudButton("BtnPostMoveReturn", "RETURN RELIC", postMoveCard.transform, new Vector2(0, 56), 340, 46);
+            StyleSolidButton(postMoveReturnButton, gold: false);
+            postMoveReturnButton.onClick.AddListener(() =>
+            {
+                audioService?.PlayButtonClick();
+                var op = engine.ActiveOperative;
+                bool ok = op != null && op.CarriedArtifactsFifo.Count > 0 ? engine.ReturnCarriedArtifact() : engine.RetrieveDisplacedArtifact();
+                if (ok) AfterAction(); else RefreshHud();
+            });
+            postMoveTradeButton = HudButton("BtnPostMoveTrade", "TRADE ENERGY", postMoveCard.transform, new Vector2(0, 2), 340, 46);
+            StyleSolidButton(postMoveTradeButton, gold: false);
+            postMoveTradeButton.onClick.AddListener(() =>
+            {
+                audioService?.PlayButtonClick();
+                var target = SameTileTeammate();
+                if (target != null && engine.TradeEnergyWith(target.PlayerId, engine.ActiveOperative.Energy >= 2 ? 2 : 1)) AfterAction(); else RefreshHud();
+            });
+            postMoveCoopStabilizeButton = HudButton("BtnPostMoveCoopStab", "STABILIZE TIMELINE", postMoveCard.transform, new Vector2(0, -52), 340, 46);
+            StyleSolidButton(postMoveCoopStabilizeButton, gold: false);
+            postMoveCoopStabilizeButton.onClick.AddListener(() => { audioService?.PlayButtonClick(); if (engine.CoopStabilize()) AfterAction(); else RefreshHud(); });
+            postMoveCoopTransferButton = HudButton("BtnPostMoveCoopGift", "GIFT ENERGY", postMoveCard.transform, new Vector2(0, -106), 340, 46);
+            StyleSolidButton(postMoveCoopTransferButton, gold: false);
+            postMoveCoopTransferButton.onClick.AddListener(() =>
+            {
+                audioService?.PlayButtonClick();
+                var target = LowestEnergyUncompleted();
+                if (target != null && engine.CoopTransfer(target.PlayerId)) AfterAction(); else RefreshHud();
+            });
+            postMoveWarpButtons.Clear();
+            for (int e = 0; e < 4; e++)
+            {
+                EraId targetEra = (EraId)e;
+                var warpBtn = HudButton($"BtnPostMoveWarp_{targetEra}", targetEra.ToString().ToUpperInvariant(), postMoveCard.transform, new Vector2(0, -160), 128, 42);
+                StyleSolidButton(warpBtn, gold: false);
+                warpBtn.onClick.AddListener(() =>
+                {
+                    audioService?.PlayButtonClick();
+                    if (!engine.TryWarpThroughTimeGate(targetEra)) { RefreshHud(); return; }
+                    SafePublish();
+                    container.Session.FocusedSceneEra = targetEra;
+                    LoadEraScene(targetEra);
+                });
+                postMoveWarpButtons.Add(warpBtn);
+            }
+            postMoveRestButton = HudButton("BtnPostMoveRest", "REST (+3 ENERGY)", postMoveCard.transform, new Vector2(0, -214), 340, 46);
+            StyleSolidButton(postMoveRestButton, gold: false);
+            postMoveRestButton.onClick.AddListener(() => { audioService?.PlayButtonClick(); if (engine.RestCurrentOperative()) AfterAction(); else RefreshHud(); });
+            postMoveEndButton = HudButton("BtnPostMoveEnd", "END TURN", postMoveCard.transform, new Vector2(0, -268), 340, 52, gold: true);
+            StyleSolidButton(postMoveEndButton, gold: true);
+            postMoveEndButton.onClick.AddListener(() => { audioService?.PlayButtonClick(); engine.EndTurn(); AfterAction(); });
+            postMovePanel.SetActive(false);
 
             // Momentum pause panel
             momentumPanel = DuelystUiPrimitives.CreateRect("MomentumPanel", safe, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(640, 64), new Vector2(0, 290));
@@ -1065,6 +1197,26 @@ namespace Panahon.V2.UI.Gameplay
                 return;
             }
 
+            // Pre-move modal: Enter begins movement; other shortcuts stay blocked while up.
+            if (premovePanel != null && premovePanel.activeSelf
+                && !(settingsPanel != null && settingsPanel.activeSelf)
+                && !(manualPanel != null && manualPanel.activeSelf))
+            {
+                if (keyboard[endTurnKey].wasPressedThisFrame) InvokeShortcut(premoveBeginButton);
+                return;
+            }
+
+            // Post-move modal: ability/rest keys drive the modal buttons, Enter ends turn.
+            if (postMovePanel != null && postMovePanel.activeSelf
+                && !(settingsPanel != null && settingsPanel.activeSelf)
+                && !(manualPanel != null && manualPanel.activeSelf))
+            {
+                if (keyboard[abilityKey].wasPressedThisFrame) InvokeShortcut(postMoveAbilityButton);
+                else if (keyboard[restKey].wasPressedThisFrame) InvokeShortcut(postMoveRestButton);
+                else if (keyboard[endTurnKey].wasPressedThisFrame) InvokeShortcut(postMoveEndButton);
+                return;
+            }
+
             if (engine.HasPending
                 || manualPanel != null && manualPanel.activeSelf
                 || settingsPanel != null && settingsPanel.activeSelf
@@ -1142,6 +1294,45 @@ namespace Panahon.V2.UI.Gameplay
                 bool filled = i < value;
                 color.a = filled ? 1f : 0.22f;
                 segments[i].color = color;
+            }
+        }
+
+        // Solid high-contrast button for modal actions that sit on the panel skin:
+        // opaque background plus light text, readable in every skin state.
+        private static void StyleSolidButton(Button button, bool gold)
+        {
+            if (button == null) return;
+            var bg = button.GetComponent<Image>();
+            if (bg != null)
+            {
+                bg.sprite = null;
+                bg.type = Image.Type.Simple;
+                bg.color = gold ? new Color(0.42f, 0.29f, 0.08f, 1f) : DuelystUiPrimitives.BtnDark;
+            }
+            var label = button.GetComponentInChildren<Text>(true);
+            if (label != null) label.color = DuelystUiPrimitives.TextPrimary;
+        }
+
+        // The EventFrame skin already contains a gold action button. Keep a transparent
+        // clickable hitbox over it so ROLL / CONTINUE never draws a second button on top.
+        private static void StyleModalActionButton(Button button)
+        {
+            if (button == null) return;
+            var bg = button.GetComponent<Image>();
+            if (bg != null)
+            {
+                bg.sprite = null;
+                bg.type = Image.Type.Simple;
+                bg.color = Color.clear;
+            }
+            var outline = button.GetComponent<Outline>();
+            if (outline != null) outline.enabled = false;
+            button.transition = Selectable.Transition.None;
+            var label = button.GetComponentInChildren<Text>(true);
+            if (label != null)
+            {
+                label.color = new Color(0.24f, 0.16f, 0.09f, 1f);
+                label.fontStyle = FontStyle.Bold;
             }
         }
 
@@ -1332,9 +1523,34 @@ namespace Panahon.V2.UI.Gameplay
             if (initiativePanel != null) initiativePanel.SetActive(!state.InitiativeDone && AnyHumanOperative());
 
             var modal = state.PendingModal;
+            // Human cards open the center modal (with backdrop). Bot cards show only the
+            // single right-side card panel — no center popup, no backdrop dimming.
+            bool modalOwnerHuman = modal != null && ModalOwnerIsHuman(modal);
+            bool aiModal = modal != null && !modalOwnerHuman;
+            if (modalBackdrop != null) modalBackdrop.SetActive(modal != null && !aiModal);
+            if (aiCardPanel != null)
+            {
+                aiCardPanel.SetActive(aiModal);
+                if (aiModal)
+                {
+                    if (aiCardTitleText != null) aiCardTitleText.text = modal.Title;
+                    if (aiCardBodyText != null)
+                    {
+                        string body = modal.Body + (modal.NeedsRoll && modal.Rolled ? $"  (Rolled {modal.DiceRoll})" : "");
+                        aiCardBodyText.text = body.Length > 160 ? body.Substring(0, 157) + "..." : body;
+                    }
+                    if (aiCardImage != null)
+                    {
+                        Sprite cardSprite = ResolveModalCardSprite(modal);
+                        aiCardImage.sprite = cardSprite;
+                        aiCardImage.enabled = cardSprite != null;
+                        if (aiCardFrame != null) aiCardFrame.SetActive(cardSprite != null);
+                    }
+                }
+            }
             if (modalPanel != null)
             {
-                modalPanel.SetActive(modal != null);
+                modalPanel.SetActive(modal != null && !aiModal);
                 if (modal != null)
                 {
                     if (modalTitleText != null) modalTitleText.text = modal.Title;
@@ -1347,9 +1563,8 @@ namespace Panahon.V2.UI.Gameplay
                         modalCardImage.enabled = cardSprite != null;
                         if (modalCardFrame != null) modalCardFrame.SetActive(cardSprite != null);
                     }
-                    // Only the modal owner's side may roll/dismiss: during a bot turn the
-                    // human observer watches the large card but cannot drive it.
-                    bool modalOwnerHuman = ModalOwnerIsHuman(modal);
+                    // Only the modal owner's side may roll/dismiss. Bot modals never reach
+                    // this center panel; they render on the right-side card instead.
                     if (modalRollButton != null)
                     {
                         modalRollButton.gameObject.SetActive(modal.NeedsRoll && !modal.Rolled);
@@ -1402,12 +1617,86 @@ namespace Panahon.V2.UI.Gameplay
                 premovePanel.SetActive(showPreMove);
                 if (showPreMove && active != null)
                 {
+                    if (premoveLabelText != null)
+                        premoveLabelText.text = $"{active.PlayerName} rolled {engine.LastDiceRoll} · {engine.MovesRemaining} movement spaces\nDirection: {(engine.ReverseDirectionActive ? "Backward" : "Forward")}\nReverse Time or adjust Foresight, then Begin Movement.";
                     if (premoveReverseButton != null)
                         premoveReverseButton.interactable = active.Energy >= 3 && active.ReverseTimeCooldown <= 0 && !engine.ReverseDirectionActive;
                     bool isChrono = active.RoleId == OperativeRoleId.Chronomancer && active.TemporalForesightCooldown <= 0 && !active.UsedForesightThisTurn;
                     if (premoveForeDownButton != null) { premoveForeDownButton.gameObject.SetActive(isChrono); premoveForeDownButton.interactable = isChrono; }
                     if (premoveForeUpButton != null) { premoveForeUpButton.gameObject.SetActive(isChrono); premoveForeUpButton.interactable = isChrono; }
                 }
+            }
+
+            // Post-move action modal: after movement, Rest / Ability / End Turn (and the
+            // situational actions) are chosen in this popup, not the bottom dock.
+            bool showPostMove = postMovePanel != null && active != null && humanTurn && active.IsLocal
+                && state.InitiativeDone && !state.GameOver && !engine.HasPending
+                && engine.StateMachine.CurrentState == GameState.Exploring
+                && engine.StateMachine.SubPhase == ExploringSubPhase.PostMoveAction;
+            if (postMovePanel != null) postMovePanel.SetActive(showPostMove);
+            if (showPostMove)
+            {
+                var eraDefNow = container.Registry != null ? container.Registry.GetEra(active.CurrentEra) : null;
+                var tile = eraDefNow?.GetNode(active.TileIndex);
+                bool onArtifact = tile != null && tile.TileKind == TileKind.Artifact;
+                bool onGate = tile != null && tile.TileKind == TileKind.TimeGate;
+                if (postMoveBodyText != null)
+                    postMoveBodyText.text = $"{active.PlayerName} · HP {active.Health}/{OperativeMatchState.MaxHealth} · EN {active.Energy}\nTile: {(tile != null ? tile.TileKind.ToString() : "Unknown")} · {active.CurrentEra}\nUse an ability or rest, then End Turn.";
+
+                float stackY = 104f;
+                void Place(Button b, bool visible, bool interactable)
+                {
+                    if (b == null) return;
+                    b.gameObject.SetActive(visible);
+                    b.interactable = interactable;
+                    if (visible)
+                    {
+                        b.GetComponent<RectTransform>().anchoredPosition = new Vector2(0f, stackY);
+                        stackY -= 54f;
+                    }
+                }
+
+                bool canAbility = !active.UsedAbilityThisTurn && active.ActiveCooldown <= 0
+                    && active.RoleId != OperativeRoleId.Explorer;
+                if (canAbility && postMoveAbilityButton != null)
+                {
+                    var roleDefinition = container.Registry != null ? container.Registry.GetRole(active.RoleId) : null;
+                    SetButtonLabel(postMoveAbilityButton, roleDefinition != null && !string.IsNullOrEmpty(roleDefinition.ActiveName)
+                        ? roleDefinition.ActiveName.ToUpperInvariant()
+                        : "ROLE ABILITY");
+                }
+                Place(postMoveAbilityButton, canAbility, canAbility);
+
+                bool canReturn = false;
+                string returnLabel = "RETURN RELIC";
+                if (onArtifact)
+                {
+                    if (active.CarriedArtifactsFifo.Count > 0 && active.CurrentEra == active.CarriedArtifactsFifo[0].OriginEra) { canReturn = true; returnLabel = "RETURN RELIC"; }
+                    else if (active.CarriedArtifactsFifo.Count == 0 && active.Triangulation.IsComplete && active.CurrentEra == active.MissionDisplacedEra) { canReturn = true; returnLabel = "RETRIEVE RELIC"; }
+                }
+                if (canReturn) SetButtonLabel(postMoveReturnButton, returnLabel);
+                Place(postMoveReturnButton, canReturn, canReturn);
+
+                bool canTrade = SameTileTeammate() != null && active.Energy >= 1;
+                Place(postMoveTradeButton, canTrade, canTrade);
+
+                bool canCoopStab = active.Completed && active.Energy >= 2;
+                Place(postMoveCoopStabilizeButton, canCoopStab, canCoopStab);
+                bool canCoopGift = active.Completed && active.Energy >= 2 && LowestEnergyUncompleted() != null;
+                Place(postMoveCoopTransferButton, canCoopGift, canCoopGift);
+
+                for (int e = 0; e < postMoveWarpButtons.Count; e++)
+                {
+                    var warpBtn = postMoveWarpButtons[e];
+                    bool warEra = onGate && (EraId)e != active.CurrentEra;
+                    warpBtn.gameObject.SetActive(warEra);
+                    warpBtn.interactable = warEra;
+                    if (warEra) warpBtn.GetComponent<RectTransform>().anchoredPosition = new Vector2((e - 1.5f) * 138f, stackY);
+                }
+                if (onGate) stackY -= 54f;
+
+                Place(postMoveRestButton, true, !active.SkipNextTurn);
+                Place(postMoveEndButton, true, true);
             }
 
             if (momentumPanel != null) momentumPanel.SetActive(humanTurn && engine.MomentumPauseAvailable && !engine.HasPending);

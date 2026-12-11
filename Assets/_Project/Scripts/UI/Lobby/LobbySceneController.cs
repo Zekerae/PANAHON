@@ -122,7 +122,7 @@ namespace Panahon.V2.UI.Lobby
                 });
 
             DuelystUiPrimitives.CreateButton("BtnLaunch", "LAUNCH EXPEDITION", frame.transform, new Vector2(220, -366), 480, 46,
-                new Color(0.961f, 0.720f, 0.180f, 0.24f), DuelystUiPrimitives.GoldAccent, DuelystUiPrimitives.GoldAccent, 14)
+                new Color(0.961f, 0.720f, 0.180f, 0.24f), DuelystUiPrimitives.GoldAccent, new Color(0.24f, 0.16f, 0.09f, 1f), 14)
                 .onClick.AddListener(LaunchMatch);
         }
 
