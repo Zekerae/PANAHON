@@ -747,7 +747,7 @@ namespace Panahon.V2.UI.Gameplay
                 "<b>YOUR TURN</b>\nUse ROLL to roll the movement die, then MOVE one space at a time. Resolve tile cards and choices before using an action or END TURN.\n\n" +
                 "<b>TILE SYMBOLS</b>\nClue tiles reveal leads. Artifact tiles let you recover or return relics. Event, Danger, and Paradox tiles trigger cards and choices.\n\n" +
                 "<b>TIME GATES</b>\nYou can warp only from a Time Gate. Travel costs energy and may cause temporal contamination.\n\n" +
-                "<b>HEALTH & ENERGY</b>\nEvery operative starts with 10 Health and 10 Energy. Failed Danger checks cost Health. REST restores 1 Health and 3 Energy. At 0 Health, rest before moving again.\n\n" +
+                "<b>HEALTH & ENERGY</b>\nEvery operative starts with 10 Health and 10 Energy. Failed Danger checks cost Health. REST restores 3 Energy. At 0 Health, rest before moving again.\n\n" +
                 BuildRoleSkillSummary() + "\n\n" +
                 "<b>TEAMWORK</b>\nTeammates can trade energy, stabilize the timeline, or transfer energy to a stranded operative.\n\n" +
                 "Use the keybinds shown in Settings for camera and turn actions. Arrow keys also pan; middle mouse drag, scroll zoom, and touch gestures remain available.",
