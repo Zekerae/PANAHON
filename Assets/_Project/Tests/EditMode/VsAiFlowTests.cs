@@ -59,6 +59,71 @@ namespace Panahon.V2.Tests.EditMode
         }
 
         [Test]
+        public void ResolveChoice_RejectsActionsNotOfferedAndKeepsChoicePending()
+        {
+            var engine = CreateEngine(out _, out var match);
+            var operative = match.Operatives[0];
+            match.PendingChoice = new PendingChoiceState
+            {
+                Type = "anitoGrab",
+                PlayerId = operative.PlayerId,
+                OptionActions = new System.Collections.Generic.List<string> { "anito_decline" }
+            };
+            var pending = match.PendingChoice;
+
+            Assert.IsFalse(engine.ResolveChoice("anito_accept"));
+            Assert.AreSame(pending, match.PendingChoice, "Rejected actions must leave the active choice intact.");
+            Assert.AreEqual("anito_decline", match.PendingChoice.OptionActions[0]);
+        }
+
+        [Test]
+        public void ResolveChoice_RejectsChoicesWithUnknownOwner()
+        {
+            var engine = CreateEngine(out _, out var match);
+            match.PendingChoice = new PendingChoiceState
+            {
+                Type = "eventChoice",
+                PlayerId = int.MaxValue,
+                OptionActions = new System.Collections.Generic.List<string> { "drawClue" }
+            };
+
+            Assert.IsFalse(engine.ResolveChoice("drawClue"));
+            Assert.IsNotNull(match.PendingChoice, "An invalid owner must not resolve the choice as the active operative.");
+        }
+
+        [Test]
+        public void BuildResultSnapshot_ReportsVictoryCollapseAndTimerExpiry()
+        {
+            var engine = CreateEngine(out _, out var match);
+
+            match.PlacementQueue.AddRange(new[] { 2, 0, 3, 1 });
+            foreach (var operative in match.Operatives) operative.Completed = true;
+            match.GameOver = true;
+            match.EndReason = "allComplete";
+            var victory = engine.BuildResultSnapshot();
+            Assert.IsFalse(victory.IsTimelineCollapse);
+            Assert.AreEqual("allComplete", victory.EndReason);
+            CollectionAssert.AreEqual(new[] { 2, 0, 3, 1 }, victory.Rankings.ConvertAll(r => r.PlayerId));
+            CollectionAssert.AreEqual(new[] { 1, 2, 3, 4 }, victory.Rankings.ConvertAll(r => r.PlacementRank));
+            Assert.IsTrue(victory.Rankings.TrueForAll(r => r.Completed));
+
+            match.TimelineMeter = 6;
+            match.EndReason = "collapse";
+            var collapse = engine.BuildResultSnapshot();
+            Assert.IsTrue(collapse.IsTimelineCollapse);
+            Assert.AreEqual("collapse", collapse.EndReason);
+
+            match.TimelineMeter = 0;
+            match.EndReason = string.Empty;
+            match.GameOver = false;
+            match.MatchTimeRemainingSeconds = 1f;
+            engine.TickTimer(2f);
+            var expired = engine.BuildResultSnapshot();
+            Assert.IsFalse(expired.IsTimelineCollapse);
+            Assert.AreEqual("time", expired.EndReason);
+        }
+
+        [Test]
         public void Warp_RequiresTimeGateTile()
         {
             var engine = CreateEngine(out _, out var match);
@@ -103,7 +168,10 @@ namespace Panahon.V2.Tests.EditMode
             Assert.AreEqual("danger", match.PendingModal.Type);
             Assert.IsTrue(match.PendingModal.NeedsRoll);
             int playerIndexBefore = match.CurrentPlayerIndex;
-            Assert.IsFalse(engine.MoveOneStep(), "Movement must block while a modal is pending.");
+            var stateMachine = engine.StateMachine;
+            var decks = engine.Decks;
+            engine = new MatchEngine(engine.Registry, stateMachine, match, decks, new System.Random(match.MatchSeed));
+            Assert.IsFalse(engine.MoveOneStep(), "Movement must block while a modal is pending after a scene reload.");
             engine.EndTurn();
             Assert.AreEqual(playerIndexBefore, match.CurrentPlayerIndex, "EndTurn must block while a modal is pending.");
 

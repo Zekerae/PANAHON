@@ -42,14 +42,14 @@ namespace Panahon.V2.Gameplay.Paradox
         {
             if (operative == null) return;
             operative.Energy = Mathf.Clamp(operative.Energy + delta, 0, MaxEnergy);
-            if (operative.Energy <= 0 && !momentumActive)
-            {
-                operative.Stranded = true;
-            }
-            else if (operative.Energy > 0)
-            {
-                operative.Stranded = false;
-            }
+            operative.Stranded = operative.Health <= 0 || (operative.Energy <= 0 && !momentumActive);
+        }
+
+        public void ModifyHealth(OperativeMatchState operative, int delta)
+        {
+            if (operative == null) return;
+            operative.Health = Mathf.Clamp(operative.Health + delta, 0, OperativeMatchState.MaxHealth);
+            operative.Stranded = operative.Health <= 0 || operative.Energy <= 0;
         }
 
         public ParadoxOutcome ModifyParadox(MatchStateSnapshot match, OperativeMatchState operative, int delta, GameStateMachine stateMachine = null)

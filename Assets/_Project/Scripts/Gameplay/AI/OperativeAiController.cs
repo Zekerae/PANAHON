@@ -93,6 +93,7 @@ namespace Panahon.V2.Gameplay.AI
                 // 4. Moving phase.
                 if (sub == ExploringSubPhase.MoveSteps)
                 {
+                    if (op.Health <= 0 || op.Stranded) return engine.RestCurrentOperative();
                     if (engine.MomentumPauseAvailable)
                     {
                         var eraDef = engine.Registry?.GetEra(op.CurrentEra);

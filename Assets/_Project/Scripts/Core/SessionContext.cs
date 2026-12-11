@@ -120,6 +120,7 @@ namespace Panahon.V2.Core
                     CurrentEra = currentEra,
                     TileIndex = startTile,
                     PreviousTileIndex = -1,
+                    Health = OperativeMatchState.MaxHealth,
                     Energy = startEnergy,
                     Paradox = 0,
                     MissionArtifactId = relic != null ? relic.ArtifactId : $"relic_{playerNum}",

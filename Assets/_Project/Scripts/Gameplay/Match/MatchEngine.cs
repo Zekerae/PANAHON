@@ -70,6 +70,20 @@ namespace Panahon.V2.Gameplay.Match
             }
             // Era scene reloads recreate the engine around the persisted snapshot and the
             // persistent state machine. Keep the existing sub-phase (e.g. PostMoveAction after a warp).
+            if (State != null)
+            {
+                PendingChoiceState pendingChoice = State.PendingChoice;
+                PendingModalState pendingModal = State.PendingModal;
+                if (pendingChoice != null || pendingModal != null || State.ModalQueue.Count > 0)
+                {
+                    encounterActive = true;
+                    encounterReturnPhase = pendingChoice != null
+                        ? pendingChoice.ReturnPhase
+                        : pendingModal != null
+                            ? pendingModal.ReturnPhase
+                            : State.ModalQueue[0].ReturnPhase;
+                }
+            }
         }
 
         public OperativeMatchState ActiveOperative => State?.ActiveOperative;
@@ -214,7 +228,7 @@ namespace Panahon.V2.Gameplay.Match
 
         private OperativeMatchState OperativeById(int playerId)
         {
-            return State?.Operatives.Find(o => o.PlayerId == playerId) ?? ActiveOperative;
+            return State?.Operatives.Find(o => o.PlayerId == playerId);
         }
 
         private int RolePassiveCooldown(OperativeRoleId roleId)
@@ -242,6 +256,12 @@ namespace Panahon.V2.Gameplay.Match
             if (State == null || State.GameOver || HasPending || !StateMachine.CanRollDice) return 0;
             var op = ActiveOperative;
             if (op == null || op.SkipNextTurn) return 0;
+            if (op.Health <= 0)
+            {
+                op.Stranded = true;
+                EmitLog($"{op.PlayerName} has no Health remaining and must Rest.");
+                return 0;
+            }
             if (op.Energy <= 0 && !MomentumActive)
             {
                 op.Stranded = true;
@@ -321,8 +341,13 @@ namespace Panahon.V2.Gameplay.Match
         {
             if (State == null || State.GameOver || HasPending || !StateMachine.CanMove || MovesRemaining <= 0) return false;
             var op = ActiveOperative;
+            if (op == null || op.Health <= 0)
+            {
+                if (op != null) op.Stranded = true;
+                return false;
+            }
             var era = Registry?.GetEra(op.CurrentEra);
-            if (op == null || era == null) return false;
+            if (era == null) return false;
 
             if (State.MomentumPauseAvailable) State.MomentumPauseAvailable = false; // continue past the pause tile
 
@@ -893,6 +918,7 @@ namespace Panahon.V2.Gameplay.Match
         {
             if (State == null || State.PendingChoice == null || State.PendingModal != null) return false;
             var choice = State.PendingChoice;
+            if (string.IsNullOrEmpty(action) || choice.OptionActions == null || !choice.OptionActions.Contains(action)) return false;
             var op = OperativeById(choice.PlayerId);
             if (op == null) return false;
             State.PendingChoice = null;
@@ -1129,7 +1155,7 @@ namespace Panahon.V2.Gameplay.Match
             if (State == null || HasPending) return false;
             var op = ActiveOperative;
             if (op == null || !Abilities.TryRest(op, Paradox)) return false;
-            EmitLog($"{op.PlayerName} rested (+3 Energy).");
+            EmitLog($"{op.PlayerName} rested (+3 Energy, +1 Health).");
             return true;
         }
 

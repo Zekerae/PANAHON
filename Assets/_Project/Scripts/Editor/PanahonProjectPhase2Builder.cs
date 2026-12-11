@@ -111,6 +111,13 @@ namespace Panahon.V2.Editor
                 reg.FullMapWithTilesSprite = LoadSprite($"{AssetsBase}/Map/Full Map with Tiles.png");
                 reg.EnergyIcon = LoadSprite($"{AssetsBase}/Metrics/ENERGY.png");
                 reg.ParadoxIcon = LoadSprite($"{AssetsBase}/Metrics/PARADOX METER.jpeg");
+                reg.EmptyTileSprite = LoadSprite($"{AssetsBase}/Tiles/empty_tile.png");
+                reg.ClueTileSprite = LoadSprite($"{AssetsBase}/Tiles/clue_tile.png");
+                reg.ArtifactTileSprite = LoadSprite($"{AssetsBase}/Tiles/artifact_tile.png");
+                reg.EventTileSprite = LoadSprite($"{AssetsBase}/Tiles/event_tile.png");
+                reg.DangerTileSprite = LoadSprite($"{AssetsBase}/Tiles/danger_tile.png");
+                reg.TimeGateTileSprite = LoadSprite($"{AssetsBase}/Tiles/portal_tile.png");
+                reg.ParadoxTileSprite = LoadSprite($"{AssetsBase}/Tiles/paradox_tile.png");
                 reg.Eras = eras;
                 reg.Roles = roles;
                 reg.Artifacts = artifacts;

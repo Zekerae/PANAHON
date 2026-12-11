@@ -33,6 +33,11 @@ namespace Panahon.V2.Core
 
         public void ConfigureRuntime(PlayerSettingsData settings = null)
         {
+            if (settings != null && QualitySettings.names.Length > 0)
+            {
+                int qualityIndex = Mathf.Clamp(settings.QualityLevel, 0, QualitySettings.names.Length - 1);
+                QualitySettings.SetQualityLevel(qualityIndex, true);
+            }
             if (IsMobilePlatform)
             {
                 Screen.autorotateToLandscapeLeft = true;

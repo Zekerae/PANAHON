@@ -105,6 +105,14 @@ namespace Panahon.Core
             }
         }
 
+        public void StopBgMusic()
+        {
+            if (musicSource != null && musicSource.isPlaying)
+            {
+                musicSource.Stop();
+            }
+        }
+
         public bool ToggleMute()
         {
             SetMute(!isMuted);

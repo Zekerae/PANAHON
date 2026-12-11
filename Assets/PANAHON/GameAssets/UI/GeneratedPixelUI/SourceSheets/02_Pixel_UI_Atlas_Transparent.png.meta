@@ -1,0 +1,1319 @@
+fileFormatVersion: 2
+guid: e89eb056bb4d5d349b6106c8dfd62b70
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 2842587678385946470
+    second: 02_Pixel_UI_Atlas_Transparent_0
+  - first:
+      213: -8770177087992129189
+    second: 02_Pixel_UI_Atlas_Transparent_1
+  - first:
+      213: 7513328418617155456
+    second: 02_Pixel_UI_Atlas_Transparent_2
+  - first:
+      213: -2526214658332718558
+    second: 02_Pixel_UI_Atlas_Transparent_3
+  - first:
+      213: 8062321651688095409
+    second: 02_Pixel_UI_Atlas_Transparent_4
+  - first:
+      213: 4372084298072036132
+    second: 02_Pixel_UI_Atlas_Transparent_5
+  - first:
+      213: -3166984120736579179
+    second: 02_Pixel_UI_Atlas_Transparent_6
+  - first:
+      213: -9093119769166839519
+    second: 02_Pixel_UI_Atlas_Transparent_7
+  - first:
+      213: -3874645289621131504
+    second: 02_Pixel_UI_Atlas_Transparent_8
+  - first:
+      213: -6606797637407030038
+    second: 02_Pixel_UI_Atlas_Transparent_9
+  - first:
+      213: 1303103805483427331
+    second: 02_Pixel_UI_Atlas_Transparent_10
+  - first:
+      213: 2941289998051634616
+    second: 02_Pixel_UI_Atlas_Transparent_11
+  - first:
+      213: 6680228281656101373
+    second: 02_Pixel_UI_Atlas_Transparent_12
+  - first:
+      213: -3637897854356339841
+    second: 02_Pixel_UI_Atlas_Transparent_13
+  - first:
+      213: 8495412483579968929
+    second: 02_Pixel_UI_Atlas_Transparent_14
+  - first:
+      213: -2538268246128787236
+    second: 02_Pixel_UI_Atlas_Transparent_15
+  - first:
+      213: 4154590400023463536
+    second: 02_Pixel_UI_Atlas_Transparent_16
+  - first:
+      213: -4685948886777332934
+    second: 02_Pixel_UI_Atlas_Transparent_17
+  - first:
+      213: 1880450004566856169
+    second: 02_Pixel_UI_Atlas_Transparent_18
+  - first:
+      213: -4501666257927642351
+    second: 02_Pixel_UI_Atlas_Transparent_19
+  - first:
+      213: 1124255855723922830
+    second: 02_Pixel_UI_Atlas_Transparent_20
+  - first:
+      213: 8134079973169494993
+    second: 02_Pixel_UI_Atlas_Transparent_21
+  - first:
+      213: -2060042567933384996
+    second: 02_Pixel_UI_Atlas_Transparent_22
+  - first:
+      213: 7478401099500409273
+    second: 02_Pixel_UI_Atlas_Transparent_23
+  - first:
+      213: 9129203555658035160
+    second: 02_Pixel_UI_Atlas_Transparent_24
+  - first:
+      213: -3017169053006558675
+    second: 02_Pixel_UI_Atlas_Transparent_25
+  - first:
+      213: 2263060326737675140
+    second: 02_Pixel_UI_Atlas_Transparent_26
+  - first:
+      213: -7734249937105379131
+    second: 02_Pixel_UI_Atlas_Transparent_27
+  - first:
+      213: -5028524755544870125
+    second: 02_Pixel_UI_Atlas_Transparent_28
+  - first:
+      213: 2465377686163072785
+    second: 02_Pixel_UI_Atlas_Transparent_29
+  - first:
+      213: -7471332805985307799
+    second: 02_Pixel_UI_Atlas_Transparent_30
+  - first:
+      213: -5530120194330299593
+    second: 02_Pixel_UI_Atlas_Transparent_31
+  - first:
+      213: 3418929534291877790
+    second: 02_Pixel_UI_Atlas_Transparent_32
+  - first:
+      213: -8270908928366283999
+    second: 02_Pixel_UI_Atlas_Transparent_33
+  - first:
+      213: -4715052461060272059
+    second: 02_Pixel_UI_Atlas_Transparent_34
+  - first:
+      213: 2226833957234950376
+    second: 02_Pixel_UI_Atlas_Transparent_35
+  - first:
+      213: -5203405721901943180
+    second: 02_Pixel_UI_Atlas_Transparent_36
+  - first:
+      213: 869937983408327047
+    second: 02_Pixel_UI_Atlas_Transparent_37
+  - first:
+      213: 794753223081724820
+    second: 02_Pixel_UI_Atlas_Transparent_38
+  - first:
+      213: -3156011985025932724
+    second: 02_Pixel_UI_Atlas_Transparent_39
+  - first:
+      213: 9042449787818271143
+    second: 02_Pixel_UI_Atlas_Transparent_40
+  - first:
+      213: -5981006517138591637
+    second: 02_Pixel_UI_Atlas_Transparent_41
+  - first:
+      213: -3831358958854507615
+    second: 02_Pixel_UI_Atlas_Transparent_42
+  - first:
+      213: 7492163075401628289
+    second: 02_Pixel_UI_Atlas_Transparent_43
+  - first:
+      213: 6426351954947215103
+    second: 02_Pixel_UI_Atlas_Transparent_44
+  - first:
+      213: 6020871761985121264
+    second: 02_Pixel_UI_Atlas_Transparent_45
+  - first:
+      213: -5350709667668808576
+    second: 02_Pixel_UI_Atlas_Transparent_46
+  - first:
+      213: 7475805194904161579
+    second: 02_Pixel_UI_Atlas_Transparent_47
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 1
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: 02_Pixel_UI_Atlas_Transparent_0
+      rect:
+        serializedVersion: 2
+        x: 44
+        y: 1124
+        width: 2630
+        height: 406
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 66fb81dce66e27720800000000000000
+      internalID: 2842587678385946470
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 02_Pixel_UI_Atlas_Transparent_1
+      rect:
+        serializedVersion: 2
+        x: 426
+        y: 1520
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b5995f4a7621a4680800000000000000
+      internalID: -8770177087992129189
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 02_Pixel_UI_Atlas_Transparent_2
+      rect:
+        serializedVersion: 2
+        x: 2399
+        y: 1484
+        width: 140
+        height: 46
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 08fd580b364b44860800000000000000
+      internalID: 7513328418617155456
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 02_Pixel_UI_Atlas_Transparent_3
+      rect:
+        serializedVersion: 2
+        x: 2535
+        y: 1525
+        width: 6
+        height: 5
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 22a81b7172511fcd0800000000000000
+      internalID: -2526214658332718558
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 02_Pixel_UI_Atlas_Transparent_4
+      rect:
+        serializedVersion: 2
+        x: 2537
+        y: 1524
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1be3fc183de13ef60800000000000000
+      internalID: 8062321651688095409
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 02_Pixel_UI_Atlas_Transparent_5
+      rect:
+        serializedVersion: 2
+        x: 2538
+        y: 1517
+        width: 7
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 42395aa3183ccac30800000000000000
+      internalID: 4372084298072036132
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 02_Pixel_UI_Atlas_Transparent_6
+      rect:
+        serializedVersion: 2
+        x: 2542
+        y: 1524
+        width: 8
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 591813ab8bc9c04d0800000000000000
+      internalID: -3166984120736579179
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 02_Pixel_UI_Atlas_Transparent_7
+      rect:
+        serializedVersion: 2
+        x: 2567
+        y: 1521
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1218ab25fbfbec180800000000000000
+      internalID: -9093119769166839519
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 02_Pixel_UI_Atlas_Transparent_8
+      rect:
+        serializedVersion: 2
+        x: 2579
+        y: 1523
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 01fed7943ae7a3ac0800000000000000
+      internalID: -3874645289621131504
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 02_Pixel_UI_Atlas_Transparent_9
+      rect:
+        serializedVersion: 2
+        x: 2582
+        y: 1522
+        width: 8
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ae4c6779d80ff44a0800000000000000
+      internalID: -6606797637407030038
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 02_Pixel_UI_Atlas_Transparent_10
+      rect:
+        serializedVersion: 2
+        x: 2390
+        y: 1510
+        width: 13
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 306ac47c10e851210800000000000000
+      internalID: 1303103805483427331
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 02_Pixel_UI_Atlas_Transparent_11
+      rect:
+        serializedVersion: 2
+        x: 2538
+        y: 1505
+        width: 8
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8bde64b6baf81d820800000000000000
+      internalID: 2941289998051634616
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 02_Pixel_UI_Atlas_Transparent_12
+      rect:
+        serializedVersion: 2
+        x: 2544
+        y: 1511
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: df941a29a30f4bc50800000000000000
+      internalID: 6680228281656101373
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 02_Pixel_UI_Atlas_Transparent_13
+      rect:
+        serializedVersion: 2
+        x: 2556
+        y: 1508
+        width: 11
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f734fe50d27938dc0800000000000000
+      internalID: -3637897854356339841
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 02_Pixel_UI_Atlas_Transparent_14
+      rect:
+        serializedVersion: 2
+        x: 2567
+        y: 1514
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1adf338a4a4c5e570800000000000000
+      internalID: 8495412483579968929
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 02_Pixel_UI_Atlas_Transparent_15
+      rect:
+        serializedVersion: 2
+        x: 2571
+        y: 1507
+        width: 9
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cd007dc7a7246ccd0800000000000000
+      internalID: -2538268246128787236
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 02_Pixel_UI_Atlas_Transparent_16
+      rect:
+        serializedVersion: 2
+        x: 2542
+        y: 1495
+        width: 17
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 07685a4f4f118a930800000000000000
+      internalID: 4154590400023463536
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 02_Pixel_UI_Atlas_Transparent_17
+      rect:
+        serializedVersion: 2
+        x: 2559
+        y: 1503
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a3bffff805a28feb0800000000000000
+      internalID: -4685948886777332934
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 02_Pixel_UI_Atlas_Transparent_18
+      rect:
+        serializedVersion: 2
+        x: 2504
+        y: 1483
+        width: 9
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9e1d61ce053b81a10800000000000000
+      internalID: 1880450004566856169
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 02_Pixel_UI_Atlas_Transparent_19
+      rect:
+        serializedVersion: 2
+        x: 2
+        y: 396
+        width: 653
+        height: 839
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1136cd6a36ed681c0800000000000000
+      internalID: -4501666257927642351
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 02_Pixel_UI_Atlas_Transparent_20
+      rect:
+        serializedVersion: 2
+        x: 638
+        y: 1067
+        width: 367
+        height: 77
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e85c3158eb82a9f00800000000000000
+      internalID: 1124255855723922830
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 02_Pixel_UI_Atlas_Transparent_21
+      rect:
+        serializedVersion: 2
+        x: 638
+        y: 995
+        width: 367
+        height: 73
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1dbf26fa3ae02e070800000000000000
+      internalID: 8134079973169494993
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 02_Pixel_UI_Atlas_Transparent_22
+      rect:
+        serializedVersion: 2
+        x: 1069
+        y: 443
+        width: 580
+        height: 764
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cd6a524f2324963e0800000000000000
+      internalID: -2060042567933384996
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 02_Pixel_UI_Atlas_Transparent_23
+      rect:
+        serializedVersion: 2
+        x: 1707
+        y: 940
+        width: 366
+        height: 248
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9b1dc9f7d2e98c760800000000000000
+      internalID: 7478401099500409273
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 02_Pixel_UI_Atlas_Transparent_24
+      rect:
+        serializedVersion: 2
+        x: 2113
+        y: 460
+        width: 568
+        height: 769
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8dfea39e34271be70800000000000000
+      internalID: 9129203555658035160
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 02_Pixel_UI_Atlas_Transparent_25
+      rect:
+        serializedVersion: 2
+        x: 638
+        y: 842
+        width: 371
+        height: 74
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d2a0e306bbcd026d0800000000000000
+      internalID: -3017169053006558675
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 02_Pixel_UI_Atlas_Transparent_26
+      rect:
+        serializedVersion: 2
+        x: 1695
+        y: 804
+        width: 383
+        height: 111
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4838a708061086f10800000000000000
+      internalID: 2263060326737675140
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 02_Pixel_UI_Atlas_Transparent_27
+      rect:
+        serializedVersion: 2
+        x: 638
+        y: 764
+        width: 367
+        height: 71
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5c02fb6f8ac6aa490800000000000000
+      internalID: -7734249937105379131
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 02_Pixel_UI_Atlas_Transparent_28
+      rect:
+        serializedVersion: 2
+        x: 1703
+        y: 691
+        width: 368
+        height: 101
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3137d798067173ab0800000000000000
+      internalID: -5028524755544870125
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 02_Pixel_UI_Atlas_Transparent_29
+      rect:
+        serializedVersion: 2
+        x: 638
+        y: 611
+        width: 371
+        height: 75
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 117ace481f7c63220800000000000000
+      internalID: 2465377686163072785
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 02_Pixel_UI_Atlas_Transparent_30
+      rect:
+        serializedVersion: 2
+        x: 1707
+        y: 475
+        width: 180
+        height: 178
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 963f584d56e705890800000000000000
+      internalID: -7471332805985307799
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 02_Pixel_UI_Atlas_Transparent_31
+      rect:
+        serializedVersion: 2
+        x: 1899
+        y: 524
+        width: 127
+        height: 129
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7337abbabf01143b0800000000000000
+      internalID: -5530120194330299593
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 02_Pixel_UI_Atlas_Transparent_32
+      rect:
+        serializedVersion: 2
+        x: 638
+        y: 416
+        width: 371
+        height: 191
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e9f1f831c4a727f20800000000000000
+      internalID: 3418929534291877790
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 02_Pixel_UI_Atlas_Transparent_33
+      rect:
+        serializedVersion: 2
+        x: 1944
+        y: 477
+        width: 129
+        height: 131
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 123fe1b9624d73d80800000000000000
+      internalID: -8270908928366283999
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 02_Pixel_UI_Atlas_Transparent_34
+      rect:
+        serializedVersion: 2
+        x: 2052
+        y: 300
+        width: 419
+        height: 120
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 540db21a4c4c09eb0800000000000000
+      internalID: -4715052461060272059
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 02_Pixel_UI_Atlas_Transparent_35
+      rect:
+        serializedVersion: 2
+        x: 2495
+        y: 242
+        width: 181
+        height: 177
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8e044c29fad47ee10800000000000000
+      internalID: 2226833957234950376
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 02_Pixel_UI_Atlas_Transparent_36
+      rect:
+        serializedVersion: 2
+        x: 42
+        y: 226
+        width: 197
+        height: 158
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 476bcc3901ac9c7b0800000000000000
+      internalID: -5203405721901943180
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 02_Pixel_UI_Atlas_Transparent_37
+      rect:
+        serializedVersion: 2
+        x: 253
+        y: 220
+        width: 221
+        height: 168
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7894cad9cf3a21c00800000000000000
+      internalID: 869937983408327047
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 02_Pixel_UI_Atlas_Transparent_38
+      rect:
+        serializedVersion: 2
+        x: 497
+        y: 227
+        width: 190
+        height: 159
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 49b02e978d7870b00800000000000000
+      internalID: 794753223081724820
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 02_Pixel_UI_Atlas_Transparent_39
+      rect:
+        serializedVersion: 2
+        x: 545
+        y: 378
+        width: 7
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c4267a522d79334d0800000000000000
+      internalID: -3156011985025932724
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 02_Pixel_UI_Atlas_Transparent_40
+      rect:
+        serializedVersion: 2
+        x: 616
+        y: 0
+        width: 1486
+        height: 383
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7a1e63e4c2c3d7d70800000000000000
+      internalID: 9042449787818271143
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 02_Pixel_UI_Atlas_Transparent_41
+      rect:
+        serializedVersion: 2
+        x: 2070
+        y: 186
+        width: 385
+        height: 112
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b6078aae2423ffca0800000000000000
+      internalID: -5981006517138591637
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 02_Pixel_UI_Atlas_Transparent_42
+      rect:
+        serializedVersion: 2
+        x: 2504
+        y: 236
+        width: 68
+        height: 73
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1a3777a835744dac0800000000000000
+      internalID: -3831358958854507615
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 02_Pixel_UI_Atlas_Transparent_43
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 49
+        width: 217
+        height: 122
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 18abc943f9289f760800000000000000
+      internalID: 7492163075401628289
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 02_Pixel_UI_Atlas_Transparent_44
+      rect:
+        serializedVersion: 2
+        x: 244
+        y: 49
+        width: 165
+        height: 121
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ffe04440e0dfe2950800000000000000
+      internalID: 6426351954947215103
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 02_Pixel_UI_Atlas_Transparent_45
+      rect:
+        serializedVersion: 2
+        x: 438
+        y: 49
+        width: 158
+        height: 113
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0fbad43b7fe6e8350800000000000000
+      internalID: 6020871761985121264
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 02_Pixel_UI_Atlas_Transparent_46
+      rect:
+        serializedVersion: 2
+        x: 2110
+        y: 0
+        width: 383
+        height: 168
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 08c2a5218e57eb5b0800000000000000
+      internalID: -5350709667668808576
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 02_Pixel_UI_Atlas_Transparent_47
+      rect:
+        serializedVersion: 2
+        x: 2492
+        y: 0
+        width: 184
+        height: 217
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b2d484c57356fb760800000000000000
+      internalID: 7475805194904161579
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable: {}
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

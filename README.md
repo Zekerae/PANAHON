@@ -43,8 +43,15 @@ Native Unity `6000.6.10f1` (URP `17.6.0`, InputSystem `1.20.1`, Test Framework `
 
 ## Automated Verification (Unity `6000.6.10f1` Test Runner)
 
-- **EditMode (`Panahon.V2.Tests.EditMode`):** **17 / 17 Passed** (`GameStateMachineTests`, `Phase2RegistryAndSceneSpecTests`, `PerspectiveCameraMathTests`, `ParadoxAndTimelineTests`, `ArtifactFifoAndTriangulationTests`, `DeckAndRoleAbilityTests`, `MultiplayerSyncTests` incl. live 2-client WebSocket crossplay + host migration).
+- **EditMode (`Panahon.V2.Tests.EditMode`):** **24 / 24 Passed** in the last confirmed full run (`GameStateMachineTests`, `Phase2RegistryAndSceneSpecTests`, `PerspectiveCameraMathTests`, `ParadoxAndTimelineTests`, `ArtifactFifoAndTriangulationTests`, `DeckAndRoleAbilityTests`, `MultiplayerSyncTests`, and `VsAiFlowTests`).
 - **PlayMode (`Panahon.V2.Tests.PlayMode`):** **5 / 5 Passed** (`SceneFlowAndCrossplayPlayModeTests`: `Boot -> MainMenu`, all 4 Era scenes standalone isolation, 90° camera rotation lock, Time Gate Chrono-Warp VFX transition, and `MatchSummary` standalone).
+- These counts describe the last confirmed full run; rerun both suites after later code changes before treating them as verified.
+
+## Project README Guideline
+
+- Keep this README in sync with every project change. Update the relevant instructions or feature descriptions whenever gameplay rules, controls, UI labels, scenes, setup steps, supported platforms, networking, or verification workflows change.
+- When a change does not affect documented behavior or workflows, review the README and leave it unchanged rather than adding implementation details that do not help contributors or players.
+- After running tests, update the reported counts and coverage summary. Label older results as the last confirmed run until the suites have been rerun against the current code.
 
 ---
 

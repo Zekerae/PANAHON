@@ -67,6 +67,8 @@ namespace Panahon.V2.Gameplay.Cards
                 return outcome;
             }
 
+            paradox?.ModifyHealth(target, -1);
+
             bool hasAegis = target.RoleId == OperativeRoleId.Guardian;
             int reduction = hasAegis ? 1 : 0;
 
@@ -147,7 +149,7 @@ namespace Panahon.V2.Gameplay.Cards
                 }
             }
 
-            outcome.Summary = $"{target.PlayerName} rolled {d6Roll} and failed {card.CardName}: {card.FailMessage}";
+            outcome.Summary = $"{target.PlayerName} rolled {d6Roll} and failed {card.CardName}: {card.FailMessage} (-1 Health, {target.Health}/{OperativeMatchState.MaxHealth}).";
             return outcome;
         }
 
