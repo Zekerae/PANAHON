@@ -468,6 +468,27 @@ namespace Panahon.V2.UI.Gameplay
             return btn;
         }
 
+        private Button HudArtButton(string name, string label, Transform parent, Vector2 pos, float w, float h)
+        {
+            var button = DuelystUiPrimitives.CreateButton(name, label, parent, pos, w, h,
+                Color.clear, Color.clear, new Color(0.24f, 0.16f, 0.09f, 1f), 17);
+            var image = button.GetComponent<Image>();
+            image.sprite = null;
+            image.color = Color.clear;
+            button.transition = Selectable.Transition.None;
+            var outline = image.GetComponent<Outline>();
+            if (outline != null) outline.enabled = false;
+            var text = button.GetComponentInChildren<Text>();
+            if (text != null)
+            {
+                text.fontStyle = FontStyle.Bold;
+                text.resizeTextForBestFit = true;
+                text.resizeTextMinSize = 14;
+                text.resizeTextMaxSize = 17;
+            }
+            return button;
+        }
+
         private static void AnchorButtonToRight(Button button)
         {
             if (button == null) return;
@@ -752,7 +773,7 @@ namespace Panahon.V2.UI.Gameplay
                 "<b>TEAMWORK</b>\nTeammates can trade energy, stabilize the timeline, or transfer energy to a stranded operative.\n\n" +
                 "Use the keybinds shown in Settings for camera and turn actions. Arrow keys also pan; middle mouse drag, scroll zoom, and touch gestures remain available.",
                 12, DuelystUiPrimitives.TextPrimary, TextAnchor.UpperLeft);
-            var manualClose = HudButton("BtnManualClose", "BACK TO EXPEDITION", manualPanel.transform, new Vector2(0, -294), 240, 52, gold: true);
+            var manualClose = HudArtButton("BtnManualClose", "BACK TO EXPEDITION", manualPanel.transform, new Vector2(0, -294), 250, 44);
             manualClose.onClick.AddListener(() => { audioService?.PlayButtonClick(); manualPanel.SetActive(false); });
             manualPanel.SetActive(false);
 
@@ -784,7 +805,7 @@ namespace Panahon.V2.UI.Gameplay
                 "", 19, DuelystUiPrimitives.GoldAccent, TextAnchor.MiddleLeft, FontStyle.Bold);
             modalBodyText = DuelystUiPrimitives.AddText(DuelystUiPrimitives.CreateRect("Body", modalPanel.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(362, 320), new Vector2(155, -32)),
                 "", 15, DuelystUiPrimitives.TextPrimary, TextAnchor.UpperLeft);
-            modalRollButton = HudButton("BtnModalRoll", "ROLL D6", modalPanel.transform, new Vector2(155, -262), 260, 48, gold: true);
+            modalRollButton = HudArtButton("BtnModalRoll", "ROLL D6", modalPanel.transform, new Vector2(0, -262), 240, 44);
             modalRollButton.onClick.AddListener(() =>
             {
                 audioService?.PlayButtonClick();
@@ -793,7 +814,7 @@ namespace Panahon.V2.UI.Gameplay
                 bool ok = m.Type == "danger" ? engine.RollDangerDie() : engine.RollEventDie();
                 if (ok) AfterAction(); else RefreshHud();
             });
-            modalDismissButton = HudButton("BtnModalDismiss", "CONTINUE", modalPanel.transform, new Vector2(155, -262), 260, 48);
+            modalDismissButton = HudArtButton("BtnModalDismiss", "CONTINUE", modalPanel.transform, new Vector2(0, -262), 240, 44);
             modalDismissButton.onClick.AddListener(() =>
             {
                 audioService?.PlayButtonClick();
