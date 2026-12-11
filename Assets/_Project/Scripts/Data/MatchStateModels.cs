@@ -221,6 +221,11 @@ namespace Panahon.V2.Data
         public string RotateLeftKey = "Q";
         public string RotateRightKey = "E";
         public string FocusKey = "F";
+        public string RollKey = "Space";
+        public string StepKey = "X";
+        public string RestKey = "R";
+        public string EndTurnKey = "Enter";
+        public string AbilityKey = "Digit1";
         public string Callsign = "Operative One";
         public OperativeRoleId PreferredRole = OperativeRoleId.Historian;
         public string RelayServerUrl = "wss://panahon-relay-server.onrender.com";

@@ -13,7 +13,8 @@ namespace Panahon.V2.UI
         private static readonly string[] BindingFields =
         {
             "MoveForwardKey", "MoveBackwardKey", "MoveLeftKey", "MoveRightKey",
-            "RotateLeftKey", "RotateRightKey", "FocusKey"
+            "RotateLeftKey", "RotateRightKey", "FocusKey", "RollKey", "StepKey",
+            "RestKey", "EndTurnKey", "AbilityKey"
         };
 
         private string settingsField;
@@ -43,6 +44,8 @@ namespace Panahon.V2.UI
             if (!listening) return;
             var keyboard = Keyboard.current;
             if (keyboard == null) return;
+            if (label != null && label.text == "ALREADY USED" && keyboard.anyKey.wasReleasedThisFrame)
+                label.text = "PRESS KEY";
             if (keyboard.escapeKey.wasPressedThisFrame)
             {
                 listening = false;
@@ -80,7 +83,7 @@ namespace Panahon.V2.UI
             {
                 if (fieldName == settingsField) continue;
                 FieldInfo field = typeof(PlayerSettingsData).GetField(fieldName);
-                if (field != null && field.GetValue(settings.Current) as string == candidate) return true;
+                if (field != null && (field.GetValue(settings.Current) as string) == candidate) return true;
             }
             return false;
         }

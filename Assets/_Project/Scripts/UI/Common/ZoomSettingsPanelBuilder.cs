@@ -34,7 +34,7 @@ namespace Panahon.V2.UI
             scroll.scrollSensitivity = 35f;
 
             var contentObject = DuelystUiPrimitives.CreateRect("SettingsContent", viewportObject.transform,
-                new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0, 1120), Vector2.zero);
+                new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0, 1320), Vector2.zero);
             var content = contentObject.GetComponent<RectTransform>();
             content.pivot = new Vector2(0.5f, 1f);
             scroll.viewport = viewportObject.GetComponent<RectTransform>();
@@ -113,6 +113,13 @@ namespace Panahon.V2.UI
                 "Arrow keys also pan the map. Middle mouse drag and touch gestures remain available.",
                 10, DuelystUiPrimitives.TextSecondary, TextAnchor.MiddleCenter);
 
+            AddSection(content, "KEYBINDS · TURN ACTIONS", 946);
+            AddKeybindRow(content, "ROLL DICE", "RollKey", data.RollKey, settings, -982);
+            AddKeybindRow(content, "STEP", "StepKey", data.StepKey, settings, -1022);
+            AddKeybindRow(content, "REST", "RestKey", data.RestKey, settings, -1062);
+            AddKeybindRow(content, "END TURN", "EndTurnKey", data.EndTurnKey, settings, -1102);
+            AddKeybindRow(content, "ROLE ABILITY", "AbilityKey", data.AbilityKey, settings, -1142);
+
             var done = DuelystUiPrimitives.CreateButton("CloseSettings", "DONE", panel.transform,
                 new Vector2(0, -434), 180, 42, DuelystUiPrimitives.BtnDark,
                 DuelystUiPrimitives.GoldBorder, DuelystUiPrimitives.GoldAccent, 12);
@@ -189,7 +196,7 @@ namespace Panahon.V2.UI
             toggle.graphic = check.GetComponent<Image>();
             toggle.isOn = initial;
             DuelystUiPrimitives.AddText(DuelystUiPrimitives.CreateRect("Label", toggleRoot.transform,
-                new Vector2(0f, 0.5f), new Vector2(1f, 0.5f), new Vector2(470, 32), new Vector2(286, 0)),
+                new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(470, 32), new Vector2(56, 0)),
                 label, 11, DuelystUiPrimitives.TextPrimary, TextAnchor.MiddleLeft);
             toggle.onValueChanged.AddListener(value => onChanged?.Invoke(value));
         }

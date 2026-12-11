@@ -27,7 +27,18 @@ namespace Panahon.V2.UI.MainMenu
         {
             container = AppCompositionBootstrap.EnsureInitialized();
             container.TryGetService(out audioService);
+            if (audioService != null) audioService.OnMuteChanged += HandleMuteChanged;
             BuildUi();
+        }
+
+        private void OnDestroy()
+        {
+            if (audioService != null) audioService.OnMuteChanged -= HandleMuteChanged;
+        }
+
+        private void HandleMuteChanged(bool muted)
+        {
+            if (audioBtnText != null) audioBtnText.text = muted ? "AUDIO OFF" : "AUDIO ON";
         }
 
         private void Update()

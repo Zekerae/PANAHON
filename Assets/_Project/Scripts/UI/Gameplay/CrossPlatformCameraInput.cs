@@ -29,10 +29,18 @@ namespace Panahon.V2.UI.Gameplay
         private bool draggingMap;
         private Vector2 lastMousePosition;
         private bool trackingTwoFingerGesture;
+        private bool inputBlocked;
         private Vector2 lastTouchMidpoint;
         private float lastTouchDistance;
 
         public event Action FocusRequested;
+
+        public void SetInputBlocked(bool blocked)
+        {
+            inputBlocked = blocked;
+            draggingMap = false;
+            trackingTwoFingerGesture = false;
+        }
 
         public void Bind(PerspectiveCameraRig rig, SaveSettingsService settings)
         {
@@ -72,7 +80,7 @@ namespace Panahon.V2.UI.Gameplay
 
         private void Update()
         {
-            if (cameraRig == null || cameraRig.IsRotating) return;
+            if (cameraRig == null || cameraRig.IsRotating || inputBlocked) return;
 
             HandleKeyboardInput();
             HandleMouseInput();

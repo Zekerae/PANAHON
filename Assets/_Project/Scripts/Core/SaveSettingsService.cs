@@ -51,6 +51,11 @@ namespace Panahon.V2.Core
                             if (string.IsNullOrWhiteSpace(loaded.RotateLeftKey)) loaded.RotateLeftKey = "Q";
                             if (string.IsNullOrWhiteSpace(loaded.RotateRightKey)) loaded.RotateRightKey = "E";
                             if (string.IsNullOrWhiteSpace(loaded.FocusKey)) loaded.FocusKey = "F";
+                            if (string.IsNullOrWhiteSpace(loaded.RollKey)) loaded.RollKey = "Space";
+                            if (string.IsNullOrWhiteSpace(loaded.StepKey)) loaded.StepKey = "X";
+                            if (string.IsNullOrWhiteSpace(loaded.RestKey)) loaded.RestKey = "R";
+                            if (string.IsNullOrWhiteSpace(loaded.EndTurnKey)) loaded.EndTurnKey = "Enter";
+                            if (string.IsNullOrWhiteSpace(loaded.AbilityKey)) loaded.AbilityKey = "Digit1";
                             Current = loaded;
                             return Current;
                         }
