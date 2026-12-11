@@ -15,6 +15,12 @@ Native Unity `6000.6.12f1` (URP `17.6.0`, InputSystem `1.20.1`, Test Framework `
 3. **Standalone Scene Iteration:** Any Era scene (`Gameplay_Spanish`, `Gameplay_American`, `Gameplay_Japanese`, `Gameplay_Myth`), `Lobby`, or `MatchSummary` can also be opened and played directly in isolation — `AppCompositionBootstrap` and `SessionContext` auto-seed a mock 4-operative match.
 4. **Rebuild All ScriptableObjects & 8 Scenes:** Run **`Tools > P.A.N.A.H.O.N. > Phase 2 > Build All ScriptableObjects & 8 Scenes`**.
 
+### Turnover Archive
+
+- The compact source handoff is `PANAHON-Unity-Handoff.zip` in the repository root. Extract it, then open the extracted project folder in Unity Hub with Unity `6000.6.12f1`.
+- The archive contains the Unity project files, assets (including Git LFS artwork as full files), package manifest/lockfile, Project Settings, `.meta` files, and project documentation. It omits generated `Library`, `Temp`, `Logs`, local `UserSettings`, and Git history; Unity will recreate its import cache on first open.
+- Allow the first asset import and package resolution to finish before opening `Assets/_Project/Scenes/Boot.unity` and pressing Play.
+
 ### Matching the Gameplay View Across Team Checkouts
 
 - Start from `Assets/_Project/Scenes/Boot.unity` and press Play, or use the `Assets/_Project/Scenes/Gameplay_*.unity` scenes for direct gameplay testing. These scenes attach `EraSceneBootstrap`, which builds the perspective camera and 2.5D diorama at runtime.
