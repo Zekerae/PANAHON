@@ -49,6 +49,7 @@ namespace Panahon.V2.UI.Gameplay
         private Image audioButtonIcon;
         private float aiStepCooldown;
         private float humanStepCooldown;
+        private bool modalButtonActionPending;
         private Key rollKey = Key.Space;
         private Key stepKey = Key.X;
         private Key restKey = Key.R;
@@ -498,6 +499,61 @@ namespace Panahon.V2.UI.Gameplay
             return btn;
         }
 
+        private Button HudArtButton(string name, string label, Transform parent, Vector2 pos, float w, float h)
+        {
+            var button = DuelystUiPrimitives.CreateButton(name, label, parent, pos, w, h,
+                Color.clear, Color.clear, new Color(0.24f, 0.16f, 0.09f, 1f), 17);
+            DuelystUiPrimitives.ApplyPixelButtonSkin(button, true);
+            var image = button.GetComponent<Image>();
+            image.color = Color.clear;
+            button.transition = Selectable.Transition.ColorTint;
+            ColorBlock colors = button.colors;
+            colors.normalColor = Color.clear;
+            colors.highlightedColor = new Color(1f, 0.82f, 0.38f, 0.42f);
+            colors.pressedColor = new Color(0.48f, 0.29f, 0.10f, 0.70f);
+            colors.selectedColor = new Color(1f, 0.82f, 0.38f, 0.32f);
+            colors.disabledColor = Color.clear;
+            colors.fadeDuration = 0.08f;
+            button.colors = colors;
+            var outline = image.GetComponent<Outline>();
+            if (outline != null) outline.enabled = false;
+            button.gameObject.AddComponent<PixelButtonPressFeedback>();
+            var text = button.GetComponentInChildren<Text>();
+            if (text != null)
+            {
+                text.fontStyle = FontStyle.Bold;
+                text.resizeTextForBestFit = true;
+                text.resizeTextMinSize = 14;
+                text.resizeTextMaxSize = 17;
+            }
+            return button;
+        }
+
+        private IEnumerator CloseManualAfterButtonFeedback()
+        {
+            yield return new WaitForSecondsRealtime(0.14f);
+            if (manualPanel != null) manualPanel.SetActive(false);
+        }
+
+        private IEnumerator RollModalAfterButtonFeedback()
+        {
+            yield return new WaitForSecondsRealtime(0.14f);
+            modalButtonActionPending = false;
+            var modal = engine != null && engine.State != null ? engine.State.PendingModal : null;
+            if (modal == null || !ModalOwnerIsHuman(modal)) yield break;
+            bool ok = modal.Type == "danger" ? engine.RollDangerDie() : engine.RollEventDie();
+            if (ok) AfterAction(); else RefreshHud();
+        }
+
+        private IEnumerator DismissModalAfterButtonFeedback()
+        {
+            yield return new WaitForSecondsRealtime(0.14f);
+            modalButtonActionPending = false;
+            var modal = engine != null && engine.State != null ? engine.State.PendingModal : null;
+            if (modal == null || !ModalOwnerIsHuman(modal)) yield break;
+            if (engine.DismissModal()) AfterAction(); else RefreshHud();
+        }
+
         private static void AnchorButtonToRight(Button button)
         {
             if (button == null) return;
@@ -683,16 +739,8 @@ namespace Panahon.V2.UI.Gameplay
             logText.resizeTextForBestFit = true;
             logText.resizeTextMinSize = 13;
             logText.resizeTextMaxSize = 15;
-            var focusButton = DuelystUiPrimitives.CreateButton("BtnFocusFromDossier", "FOCUS HERO", rightPanel.transform,
-                new Vector2(0, -170), 150, 32, Color.clear, Color.clear, new Color(0.24f, 0.16f, 0.09f, 1f), 16);
-            var focusButtonImage = focusButton.GetComponent<Image>();
-            focusButtonImage.sprite = null;
-            focusButtonImage.color = Color.clear;
-            focusButton.transition = Selectable.Transition.None;
-            var focusButtonText = focusButton.GetComponentInChildren<Text>();
-            focusButtonText.resizeTextForBestFit = true;
-            focusButtonText.resizeTextMinSize = 14;
-            focusButtonText.resizeTextMaxSize = 16;
+            var focusButton = HudArtButton("BtnFocusFromDossier", "FOCUS HERO", rightPanel.transform,
+                new Vector2(0, -170), 150, 32);
             focusButton.onClick.AddListener(() => { audioService?.PlayButtonClick(); FocusActiveOperative(); });
 
             // Floating action dock: primary turn controls above, situational actions below.
@@ -783,8 +831,12 @@ namespace Panahon.V2.UI.Gameplay
                 "<b>TEAMWORK</b>\nTeammates can trade energy, stabilize the timeline, or transfer energy to a stranded operative.\n\n" +
                 "Use the keybinds shown in Settings for camera and turn actions. Arrow keys also pan; middle mouse drag, scroll zoom, and touch gestures remain available.",
                 12, DuelystUiPrimitives.TextPrimary, TextAnchor.UpperLeft);
-            var manualClose = HudButton("BtnManualClose", "BACK TO EXPEDITION", manualPanel.transform, new Vector2(0, -294), 240, 52, gold: true);
-            manualClose.onClick.AddListener(() => { audioService?.PlayButtonClick(); manualPanel.SetActive(false); });
+            var manualClose = HudArtButton("BtnManualClose", "BACK TO EXPEDITION", manualPanel.transform, new Vector2(0, -294), 250, 44);
+            manualClose.onClick.AddListener(() =>
+            {
+                audioService?.PlayButtonClick();
+                StartCoroutine(CloseManualAfterButtonFeedback());
+            });
             manualPanel.SetActive(false);
 
             // Initiative panel
@@ -823,24 +875,23 @@ namespace Panahon.V2.UI.Gameplay
                 "", 19, DuelystUiPrimitives.GoldAccent, TextAnchor.MiddleLeft, FontStyle.Bold);
             modalBodyText = DuelystUiPrimitives.AddText(DuelystUiPrimitives.CreateRect("Body", modalPanel.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(330, 280), new Vector2(165, -25)),
                 "", 15, DuelystUiPrimitives.TextPrimary, TextAnchor.UpperLeft);
-            modalRollButton = HudButton("BtnModalRoll", "ROLL D6", modalPanel.transform, new Vector2(0, -230), 260, 48, gold: true);
-            StyleModalActionButton(modalRollButton);
+            modalRollButton = HudArtButton("BtnModalRoll", "ROLL D6", modalPanel.transform, new Vector2(0, -262), 260, 48);
             modalRollButton.onClick.AddListener(() =>
             {
                 audioService?.PlayButtonClick();
                 var m = engine.State.PendingModal;
-                if (m == null || !ModalOwnerIsHuman(m)) return; // observer only on AI turns
-                bool ok = m.Type == "danger" ? engine.RollDangerDie() : engine.RollEventDie();
-                if (ok) AfterAction(); else RefreshHud();
+                if (modalButtonActionPending || m == null || !ModalOwnerIsHuman(m)) return; // observer only on AI turns
+                modalButtonActionPending = true;
+                StartCoroutine(RollModalAfterButtonFeedback());
             });
-            modalDismissButton = HudButton("BtnModalDismiss", "CONTINUE", modalPanel.transform, new Vector2(0, -230), 260, 48);
-            StyleModalActionButton(modalDismissButton);
+            modalDismissButton = HudArtButton("BtnModalDismiss", "CONTINUE", modalPanel.transform, new Vector2(0, -262), 260, 48);
             modalDismissButton.onClick.AddListener(() =>
             {
                 audioService?.PlayButtonClick();
                 var m = engine.State.PendingModal;
-                if (m == null || !ModalOwnerIsHuman(m)) return; // observer only on AI turns
-                if (engine.DismissModal()) AfterAction(); else RefreshHud();
+                if (modalButtonActionPending || m == null || !ModalOwnerIsHuman(m)) return; // observer only on AI turns
+                modalButtonActionPending = true;
+                StartCoroutine(DismissModalAfterButtonFeedback());
             });
             modalPanel.SetActive(false);
 

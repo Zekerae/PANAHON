@@ -15,6 +15,12 @@ Native Unity `6000.6.12f1` (URP `17.6.0`, InputSystem `1.20.1`, Test Framework `
 3. **Standalone Scene Iteration:** Any Era scene (`Gameplay_Spanish`, `Gameplay_American`, `Gameplay_Japanese`, `Gameplay_Myth`), `Lobby`, or `MatchSummary` can also be opened and played directly in isolation — `AppCompositionBootstrap` and `SessionContext` auto-seed a mock 4-operative match.
 4. **Rebuild All ScriptableObjects & 8 Scenes:** Run **`Tools > P.A.N.A.H.O.N. > Phase 2 > Build All ScriptableObjects & 8 Scenes`**.
 
+### Turnover Archive
+
+- The compact source handoff is `PANAHON-Unity-Handoff.zip` in the repository root. Extract it, then open the extracted project folder in Unity Hub with Unity `6000.6.12f1`.
+- The archive contains the Unity project files, assets (including Git LFS artwork as full files), package manifest/lockfile, Project Settings, `.meta` files, and project documentation. It omits generated `Library`, `Temp`, `Logs`, local `UserSettings`, and Git history; Unity will recreate its import cache on first open.
+- Allow the first asset import and package resolution to finish before opening `Assets/_Project/Scenes/Boot.unity` and pressing Play.
+
 ### Matching the Gameplay View Across Team Checkouts
 
 - Start from `Assets/_Project/Scenes/Boot.unity` and press Play, or use the `Assets/_Project/Scenes/Gameplay_*.unity` scenes for direct gameplay testing. These scenes attach `EraSceneBootstrap`, which builds the perspective camera and 2.5D diorama at runtime.
@@ -29,7 +35,7 @@ Native Unity `6000.6.12f1` (URP `17.6.0`, InputSystem `1.20.1`, Test Framework `
 - **`Boot.unity`** — Initializes `DontDestroyOnLoad` `ServiceContainer`, `GameRegistrySO`, `SaveSettingsService` (`Application.persistentDataPath`), `PlatformAdapter` (Android landscape lock + 60 FPS cap), `AudioService`, `MultiplayerServiceRouter`, `TimeWarpTransitionOverlay`, `SceneLoader`, and `GameStateMachine`, then loads `MainMenu`.
 - **`MainMenu.unity`** — Duelyst-style Title Screen with panning `Full Map.png`, `panahon_chrono_shift_logo.png`, Play Drawer (`Player vs AI`, `Online Multiplayer`, `Custom Game`, `Chrono Observatory`), Chrono Orb, Artifact Codex (`16 Relics`), Data Bank (`100 Cards`), Field Manual, Quests, Profile, and Settings. Utility controls use icon-only pixel-art buttons; navigation and drawer buttons share the matching pixel button frames.
 - **`Lobby.unity`** — Chrono Expedition Staging (4 slots `Human / AI / Deactivated`, 6 unique roles with auto-swap, presets, starting Era selector) + Online LAN/Cloud WebSocket room hosting.
-- **`Gameplay_Spanish.unity`, `Gameplay_American.unity`, `Gameplay_Japanese.unity`, `Gameplay_Myth.unity`** — Distinct 2.5D era dioramas with 25-node directed graphs (including Spanish crossroads & 6 junction rules), URP-safe materials, and a safe-area gameplay HUD. Pixel-art wood and parchment frames organize the header, operative roster, mission/log dossier, and action dock. Header utility controls use icon-only pixel-art buttons in a dark dock; the center plaque shows only the active operative and turn action. Operative cards show the name, role/clue count, and segmented health and energy; the dossier action label matches the `FOCUS HERO` command.
+- **`Gameplay_Spanish.unity`, `Gameplay_American.unity`, `Gameplay_Japanese.unity`, `Gameplay_Myth.unity`** — Distinct 2.5D era dioramas with 25-node directed graphs (including Spanish crossroads & 6 junction rules), URP-safe materials, and a safe-area gameplay HUD. Pixel-art wood and parchment frames organize the header, operative roster, mission/log dossier, and action dock. Header utility controls use icon-only pixel-art buttons in a dark dock; the center plaque shows only the active operative and turn action. Operative cards show the name, role/clue count, and segmented health and energy. The dossier's built-in action tab says `FOCUS HERO`; event and manual dialogs reuse that tab for their button label and click target. These art-backed buttons animate their hover/press scale and tint, with a short press beat before modal actions resolve.
 - **`MatchSummary.unity`** — FIFO placement leaderboard (`#1..#4`), Global Timeline Collapse debrief, Rematch (`Lobby`), and Return to `MainMenu`.
 
 ### 2. Core Gameplay Systems (`Panahon.V2.Gameplay`)
